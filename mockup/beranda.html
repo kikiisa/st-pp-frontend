@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="id" data-page="beranda">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Beranda · e-TPP</title>
+    <meta name="description" content="Ringkasan TPP Desember 2026: pagu, potongan, dan TPP bersih Rani Anggraini." />
+    <meta name="theme-color" content="#f7f5ef" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="assets/tailwind.config.js"></script>
+    <link rel="stylesheet" href="assets/app.css" />
+  </head>
+  <body class="font-sans text-ink antialiased">
+    <div class="ambient"></div>
+
+    <div class="relative z-10 flex min-h-[100dvh] justify-center sm:px-6 sm:py-6">
+      <div
+        class="app-shell relative flex h-[100dvh] w-full max-w-[430px] flex-col overflow-hidden bg-paper sm:h-[calc(100dvh-3rem)] sm:rounded-[2.25rem] sm:shadow-lift sm:ring-1 sm:ring-ink/10"
+      >
+        <a
+          href="#main"
+          class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:text-paper"
+          >Lewati ke konten</a
+        >
+
+        <header class="no-print shrink-0 px-5 pb-3 pt-5">
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div
+                class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand text-[12px] font-bold text-paper shadow-sm ring-2 ring-white"
+              >
+                RA
+              </div>
+              <div class="min-w-0">
+                <p class="text-[10px] font-medium text-muted">Sabtu, 12 Desember 2026</p>
+                <p class="truncate text-[14px] font-extrabold leading-tight">Rani Anggraini</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              data-dialog-open="notif-dialog"
+              class="icon-btn relative shrink-0"
+              aria-label="Buka notifikasi"
+            >
+              <i data-lucide="bell" class="h-5 w-5" aria-hidden="true"></i>
+              <span class="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-danger ring-2 ring-paper"></span>
+            </button>
+          </div>
+        </header>
+
+        <main id="main" class="app-scroll flex-1 overflow-y-auto px-5 pb-8">
+          <section class="enter" aria-labelledby="tpp-heading">
+            <div class="flex items-end justify-between gap-3">
+              <div>
+                <p class="eyebrow">Periode berjalan</p>
+                <h1 id="tpp-heading" class="mt-1 text-[1.3rem] font-extrabold leading-tight tracking-[-.02em]">
+                  TPP Desember 2026
+                </h1>
+              </div>
+              <a href="riwayat.html" class="chip shrink-0 hover:border-brand/30">
+                Ganti
+                <i data-lucide="chevron-down" class="h-3.5 w-3.5 text-muted" aria-hidden="true"></i>
+              </a>
+            </div>
+
+            <div class="relative mt-3 overflow-hidden rounded-[1.75rem] bg-brand-900 p-5 text-paper shadow-soft">
+              <svg
+                class="pointer-events-none absolute -right-14 -top-16 h-52 w-52 text-brand-100/10"
+                viewBox="0 0 100 100"
+                fill="none"
+                aria-hidden="true"
+              >
+                <circle cx="50" cy="50" r="48" stroke="currentColor" />
+                <circle cx="50" cy="50" r="34" stroke="currentColor" />
+                <circle cx="50" cy="50" r="20" stroke="currentColor" />
+              </svg>
+
+              <div class="relative flex items-center justify-between gap-3">
+                <p class="text-[9px] font-semibold uppercase tracking-[.16em] text-brand-100/70">TPP bersih diterima</p>
+                <span
+                  class="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[9px] font-semibold text-brand-100 ring-1 ring-white/15"
+                >
+                  <i data-lucide="circle-check" class="h-3 w-3 text-brand-200" aria-hidden="true"></i> Disalurkan
+                </span>
+              </div>
+
+              <p
+                class="relative mt-3 text-[2.2rem] font-extrabold leading-none tracking-[-.04em] tabular"
+                data-count="8642500"
+              >
+                Rp 8.642.500
+              </p>
+
+              <div class="relative mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[10.5px] text-brand-100/80">
+                <span>5 Desember 2026</span>
+                <span class="h-1 w-1 rounded-full bg-brand-100/40"></span>
+                <span class="text-[#f2c6b6]">−5,3% dari November</span>
+              </div>
+
+              <div class="relative mt-5 grid grid-cols-2 gap-2.5">
+                <div class="rounded-2xl bg-white/[.07] p-3 ring-1 ring-white/10">
+                  <p class="text-[9px] font-semibold uppercase tracking-wider text-brand-100/70">Pagu maksimal</p>
+                  <p class="mt-1 text-[13px] font-bold tabular">Rp 9.655.000</p>
+                </div>
+                <div class="rounded-2xl bg-white/[.07] p-3 ring-1 ring-white/10">
+                  <p class="text-[9px] font-semibold uppercase tracking-wider text-brand-100/70">Total potongan</p>
+                  <p class="mt-1 text-[13px] font-bold text-[#f2c6b6] tabular">−Rp 1.012.500</p>
+                </div>
+              </div>
+
+              <a
+                href="rincian.html"
+                class="group relative mt-4 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-paper text-[13px] font-bold text-ink transition hover:bg-white active:scale-[.99]"
+              >
+                Lihat rincian
+                <i data-lucide="arrow-right" class="arrow-slide h-4 w-4" aria-hidden="true"></i>
+              </a>
+            </div>
+          </section>
+
+          <section class="enter mt-6" style="--d: 0.08s" aria-labelledby="why-heading">
+            <div class="mb-2 flex items-center justify-between gap-3">
+              <h2 id="why-heading" class="text-[13px] font-extrabold">Kenapa TPP berkurang?</h2>
+              <a
+                href="rincian.html"
+                class="inline-flex min-h-[44px] items-center text-[11px] font-semibold text-brand underline-offset-2 hover:underline"
+                >Semua rincian</a
+              >
+            </div>
+
+            <div class="divide-y divide-line/80 rounded-[1.5rem] border border-line bg-white p-1.5 shadow-soft">
+              <div class="flex items-center gap-3 p-3">
+                <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-danger-soft text-danger">
+                  <i data-lucide="clock" class="h-4 w-4" aria-hidden="true"></i>
+                </span>
+                <div class="min-w-0 flex-1">
+                  <p class="truncate text-[12.5px] font-semibold leading-tight">Terlambat presensi</p>
+                  <p class="mt-0.5 text-[10.5px] text-muted">2 hari · 3 &amp; 17 Nov</p>
+                </div>
+                <p class="shrink-0 text-[12.5px] font-bold text-danger tabular">−Rp 300.000</p>
+              </div>
+
+              <div class="flex items-center gap-3 p-3">
+                <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-danger-soft text-danger">
+                  <i data-lucide="target" class="h-4 w-4" aria-hidden="true"></i>
+                </span>
+                <div class="min-w-0 flex-1">
+                  <p class="truncate text-[12.5px] font-semibold leading-tight">Capaian SKP 92%</p>
+                  <p class="mt-0.5 text-[10.5px] text-muted">Di bawah target 100%</p>
+                </div>
+                <p class="shrink-0 text-[12.5px] font-bold text-danger tabular">−Rp 180.000</p>
+              </div>
+
+              <div class="flex items-center gap-3 p-3">
+                <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand">
+                  <i data-lucide="percent" class="h-4 w-4" aria-hidden="true"></i>
+                </span>
+                <div class="min-w-0 flex-1">
+                  <p class="truncate text-[12.5px] font-semibold leading-tight">PPh 21</p>
+                  <p class="mt-0.5 text-[10.5px] text-muted">Tarif efektif 3,4%</p>
+                </div>
+                <p class="shrink-0 text-[12.5px] font-bold text-danger tabular">−Rp 312.500</p>
+              </div>
+
+              <div class="flex items-center justify-between gap-3 px-3 py-3">
+                <p class="flex items-center gap-1.5 text-[10px] text-muted">
+                  <i data-lucide="info" class="h-3.5 w-3.5 shrink-0" aria-hidden="true"></i>
+                  Termasuk pulang cepat &amp; koperasi
+                </p>
+                <p class="shrink-0 text-[11.5px] font-extrabold tabular">−Rp 1.012.500</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="enter mt-6" style="--d: 0.14s" aria-labelledby="actions-heading">
+            <h2 id="actions-heading" class="sr-only">Aksi cepat</h2>
+            <div class="grid grid-cols-3 gap-2.5">
+              <a
+                href="slip.html?print=1"
+                class="pressable flex min-h-[92px] flex-col items-start justify-between gap-3 rounded-2xl border border-line bg-white p-3 shadow-soft"
+              >
+                <span class="grid h-8 w-8 place-items-center rounded-lg bg-brand-50 text-brand">
+                  <i data-lucide="download" class="h-4 w-4" aria-hidden="true"></i>
+                </span>
+                <span>
+                  <span class="block text-[11.5px] font-bold leading-tight">Unduh slip</span>
+                  <span class="mt-0.5 block text-[9.5px] text-muted">PDF · Des 2026</span>
+                </span>
+              </a>
+
+              <a
+                href="riwayat.html"
+                class="pressable flex min-h-[92px] flex-col items-start justify-between gap-3 rounded-2xl border border-line bg-white p-3 shadow-soft"
+              >
+                <span class="grid h-8 w-8 place-items-center rounded-lg bg-brand-50 text-brand">
+                  <i data-lucide="history" class="h-4 w-4" aria-hidden="true"></i>
+                </span>
+                <span>
+                  <span class="block text-[11.5px] font-bold leading-tight">Riwayat</span>
+                  <span class="mt-0.5 block text-[9.5px] text-muted">12 bulan</span>
+                </span>
+              </a>
+
+              <a
+                href="bantuan.html"
+                class="pressable flex min-h-[92px] flex-col items-start justify-between gap-3 rounded-2xl border border-line bg-white p-3 shadow-soft"
+              >
+                <span class="grid h-8 w-8 place-items-center rounded-lg bg-brand-50 text-brand">
+                  <i data-lucide="life-buoy" class="h-4 w-4" aria-hidden="true"></i>
+                </span>
+                <span>
+                  <span class="block text-[11.5px] font-bold leading-tight">Pengaduan</span>
+                  <span class="mt-0.5 block text-[9.5px] text-muted">Alur resmi</span>
+                </span>
+              </a>
+            </div>
+          </section>
+
+          <section class="enter mt-4" style="--d: 0.2s" aria-label="Sumber dan sinkronisasi data">
+            <div class="rounded-3xl border border-brand-100 bg-brand-50/70 p-4">
+              <div class="flex gap-3">
+                <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white text-brand ring-1 ring-brand-100">
+                  <i data-lucide="shield-check" class="h-4 w-4" aria-hidden="true"></i>
+                </span>
+                <div class="min-w-0">
+                  <p class="text-[12px] font-extrabold">Angka ini dari sistem resmi</p>
+                  <p class="mt-1 text-[10.5px] leading-relaxed text-[#565163]">
+                    Data ditarik dari SIMGAJI dan SIMPEG. Aplikasi tidak mengubah nominal atau status kepegawaian.
+                  </p>
+                  <p class="mt-2 flex items-center gap-1.5 text-[9px] font-semibold uppercase tracking-wider text-brand/80">
+                    <i data-lucide="refresh-cw" class="h-3 w-3" aria-hidden="true"></i>
+                    Sinkron 12 Des 2026 · 08.12
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+        </main>
+
+        <nav class="no-print nav-safe shrink-0 border-t border-line/80 bg-paper/95 px-3 pt-2 backdrop-blur" aria-label="Navigasi utama">
+          <div class="flex items-stretch gap-1">
+            <a href="beranda.html" class="nav-item" aria-current="page">
+              <span class="nav-ico"><i data-lucide="house" aria-hidden="true"></i></span>
+              <span>Beranda</span>
+            </a>
+            <a href="riwayat.html" class="nav-item">
+              <span class="nav-ico"><i data-lucide="history" aria-hidden="true"></i></span>
+              <span>Riwayat</span>
+            </a>
+            <a href="rincian.html" class="nav-item">
+              <span class="nav-ico"><i data-lucide="receipt-text" aria-hidden="true"></i></span>
+              <span>Rincian</span>
+            </a>
+            <a href="profil.html" class="nav-item">
+              <span class="nav-ico"><i data-lucide="user-round" aria-hidden="true"></i></span>
+              <span>Profil</span>
+            </a>
+          </div>
+        </nav>
+      </div>
+    </div>
+
+    <dialog id="notif-dialog" aria-labelledby="notif-title">
+      <div class="dialog-card rounded-3xl bg-paper p-5 shadow-lift">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <p class="eyebrow">Kotak masuk</p>
+            <h2 id="notif-title" class="mt-1 text-lg font-extrabold">Notifikasi</h2>
+          </div>
+          <button type="button" data-dialog-close class="-mr-2 -mt-2 icon-btn" aria-label="Tutup notifikasi">
+            <i data-lucide="x" class="h-5 w-5" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <ul class="mt-4 space-y-2">
+          <li class="flex gap-3 rounded-2xl border border-line bg-white p-3.5">
+            <span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-brand-50 text-brand">
+              <i data-lucide="circle-check" class="h-4 w-4" aria-hidden="true"></i>
+            </span>
+            <div class="min-w-0">
+              <p class="text-[11.5px] font-bold leading-tight">TPP Desember telah disalurkan</p>
+              <p class="mt-1 text-[10px] leading-relaxed text-muted">Rp 8.642.500 masuk ke rekening Anda pada 5 Desember.</p>
+              <p class="mt-1 text-[9px] font-semibold uppercase tracking-wider text-muted/70">5 Des 2026</p>
+            </div>
+          </li>
+          <li class="flex gap-3 rounded-2xl border border-line bg-white p-3.5">
+            <span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-brand-50 text-brand">
+              <i data-lucide="refresh-cw" class="h-4 w-4" aria-hidden="true"></i>
+            </span>
+            <div class="min-w-0">
+              <p class="text-[11.5px] font-bold leading-tight">Rincian November diperbarui</p>
+              <p class="mt-1 text-[10px] leading-relaxed text-muted">Data potongan dari SIMGAJI sudah sinkron.</p>
+              <p class="mt-1 text-[9px] font-semibold uppercase tracking-wider text-muted/70">28 Nov 2026</p>
+            </div>
+          </li>
+          <li class="flex gap-3 rounded-2xl border border-line bg-white p-3.5">
+            <span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-danger-soft text-danger">
+              <i data-lucide="clock" class="h-4 w-4" aria-hidden="true"></i>
+            </span>
+            <div class="min-w-0">
+              <p class="text-[11.5px] font-bold leading-tight">2 keterlambatan tercatat</p>
+              <p class="mt-1 text-[10px] leading-relaxed text-muted">3 dan 17 November memengaruhi potongan TPP Anda.</p>
+              <p class="mt-1 text-[9px] font-semibold uppercase tracking-wider text-muted/70">18 Nov 2026</p>
+            </div>
+          </li>
+        </ul>
+
+        <a
+          href="riwayat.html"
+          class="pressable mt-4 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand text-[13px] font-bold text-paper"
+        >
+          Lihat riwayat
+          <i data-lucide="arrow-right" class="h-4 w-4" aria-hidden="true"></i>
+        </a>
+      </div>
+    </dialog>
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="assets/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,41 @@
+**Deskripsi PRD (Product Requirements Document)** untuk aplikasi **e-TPP Mobile** dirancang sebagai dokumen spesifikasi produk yang mendefinisikan visi, batasan, dan fungsionalitas utama aplikasi dalam format *mobile-first* yang ringan.
+
+---
+
+### Ringkasan Eksekutif & Deskripsi Produk
+
+**e-TPP Mobile** adalah aplikasi seluler berbasis *read-only* bagi Aparatur Sipil Negara (ASN) yang dirancang khusus untuk **transparansi rincian potongan dan pengurangan Tambahan Penghasilan Pegawai (TPP)** setiap bulan.
+
+Alih-alih menjadi aplikasi birokrasi yang berat dan penuh fitur input harian, produk ini memposisikan dirinya sebagai **asisten pengecekan rincian hak keuangan pegawai**—menjawab secara langsung pertanyaan *"Mengapa TPP saya bulan ini berkurang dan berapa rincian potongannya?"* dalam waktu kurang dari 5 detik sejak aplikasi dibuka.
+
+---
+
+### Struktur Deskripsi PRD
+
+#### 1. Latar Belakang & Masalah (*Problem Statement*)
+
+* **Kurangnya Transparansi Real-Time:** Pegawai sering menerima nominal pencairan TPP bersih tanpa mengetahui rincian pasti penyebab selisihnya (apakah akibat keterlambatan presensi, capaian kinerja/SKP, atau potongan pajak/koperasi).
+* **Beban Administrasi Pengelola:** Bagian kepegawaian dan bendahara pengeluaran terus-menerus melayani pertanyaan manual maupun komplain berulang setiap periode pencairan gaji/TPP.
+
+#### 2. Solusi & Nilai Utama (*Value Proposition*)
+
+* **Fokus Tunggal (*Single-Purpose Utility*):** Hanya menampilkan komponen Pagu Maksimal, Pengurangan Disiplin/Kinerja, Potongan Wajib/Pihak Ketiga, dan Take-Home Pay (TPP Bersih).
+* **Penjelasan Berbasis Regulasi:** Setiap angka potongan disertai keterangan penyebab spesifik (misalnya tanggal keterlambatan atau tarif PPh 21) beserta dasar regulasi yang berlaku sehingga meminimalkan sengketa.
+
+#### 3. Target Pengguna (*User Persona*)
+
+* **Pengguna Utama (ASN / Pegawai):** Membutuhkan pengecekan cepat melalui ponsel pribadi dengan login NIP/biometrik dan kemampuan mengunduh bukti rincian (PDF).
+* **Penerima Manfaat Tidak Langsung (Admin Kepegawaian & Bendahara):** Berkurangnya tiket pertanyaan manual karena seluruh data telah tersaji secara mandiri (*self-service*).
+
+#### 4. Batasan Produk (*Out of Scope*)
+
+Untuk menjaga kecepatan akses dan kesederhanaan antarmuka, aplikasi **tidak** mencakup:
+
+* Pencatatan presensi/absensi wajah atau GPS.
+* Input Laporan Kinerja Harian (LKH) maupun pengajuan cuti/izin.
+* Pengajuan sanggahan/banding potongan secara langsung di dalam aplikasi (cukup menampilkan informasi kontak/alur pengaduan resmi jika ditemukan ketidaksesuaian).
+
+#### 5. Kriteria Keberhasilan (*Definition of Done*)
+
+* Seluruh perhitungan pengurangan persentase dan nominal potongan sinkron 100% dengan sistem penggajian induk (SIMGAJI/SIMPEG).
+* Pegawai dapat melihat riwayat potongan minimal 12 bulan ke belakang dan mengunduh slip rincian resmi dalam format PDF dalam satu kali ketuk.

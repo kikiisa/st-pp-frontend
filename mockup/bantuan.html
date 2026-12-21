@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="id" data-page="bantuan">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Bantuan &amp; alur pengaduan · e-TPP</title>
+    <meta
+      name="description"
+      content="Panduan jika rincian potongan TPP tidak sesuai: cek rincian, hubungi kepegawaian, dan ajukan sanggahan lewat kanal resmi."
+    />
+    <meta name="theme-color" content="#f7f5ef" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="assets/tailwind.config.js"></script>
+    <link rel="stylesheet" href="assets/app.css" />
+  </head>
+  <body class="font-sans text-ink antialiased">
+    <div class="ambient"></div>
+
+    <div class="relative z-10 flex min-h-[100dvh] justify-center sm:px-6 sm:py-6">
+      <div
+        class="app-shell relative flex h-[100dvh] w-full max-w-[430px] flex-col overflow-hidden bg-paper sm:h-[calc(100dvh-3rem)] sm:rounded-[2.25rem] sm:shadow-lift sm:ring-1 sm:ring-ink/10"
+      >
+        <a
+          href="#main"
+          class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:text-paper"
+          >Lewati ke konten</a
+        >
+
+        <header class="no-print flex shrink-0 items-center justify-between px-4 pb-1 pt-4">
+          <a href="profil.html" class="icon-btn" aria-label="Kembali ke profil">
+            <i data-lucide="arrow-left" class="h-5 w-5" aria-hidden="true"></i>
+          </a>
+          <p class="text-[13px] font-extrabold">Bantuan</p>
+          <span class="inline-flex h-11 w-11 items-center justify-center" aria-hidden="true">
+            <i data-lucide="life-buoy" class="h-5 w-5 text-muted"></i>
+          </span>
+        </header>
+
+        <main id="main" class="app-scroll flex-1 overflow-y-auto px-5 pb-8 pt-3">
+          <section class="enter" aria-labelledby="help-title">
+            <p class="eyebrow">Panduan</p>
+            <h1 id="help-title" class="mt-1.5 text-balance text-[1.65rem] font-extrabold leading-[1.1] tracking-[-.03em]">
+              Kalau angkanya terasa
+              <span class="font-serif text-[1.9rem] font-normal italic text-brand">tidak sesuai</span>.
+            </h1>
+            <p class="mt-2.5 max-w-[36ch] text-[12px] leading-relaxed text-muted">
+              e-TPP hanya menampilkan data. Sanggahan resmi tetap diajukan melalui kanal kepegawaian, bukan di aplikasi ini.
+            </p>
+
+            <div class="mt-4 flex gap-2.5 rounded-2xl border border-line bg-white/80 p-3.5">
+              <i data-lucide="info" class="mt-0.5 h-4 w-4 shrink-0 text-brand" aria-hidden="true"></i>
+              <p class="text-[10.5px] leading-relaxed text-[#565163]">
+                Aplikasi read-only: tidak ada tombol banding, input presensi, LKH, atau pengajuan cuti.
+              </p>
+            </div>
+          </section>
+
+          <section class="enter mt-6" style="--d: 0.06s" aria-labelledby="steps-heading">
+            <h2 id="steps-heading" class="mb-2 text-[13px] font-extrabold">Tiga langkah menindaklanjuti</h2>
+
+            <ol class="space-y-2.5">
+              <li class="rounded-3xl border border-line bg-white p-4 shadow-soft">
+                <div class="flex gap-3.5">
+                  <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-50 font-serif text-lg italic text-brand">01</span>
+                  <div class="min-w-0 flex-1">
+                    <p class="text-[12.5px] font-bold leading-tight">Cek rincian dan dasar regulasi</p>
+                    <p class="mt-1 text-[10.5px] leading-relaxed text-muted">
+                      Buka rincian potongan. Setiap baris memuat penyebab, tanggal, nominal, dan dasar aturan yang dipakai.
+                    </p>
+                    <a
+                      href="rincian.html"
+                      class="mt-1 inline-flex min-h-[44px] items-center gap-1 text-[10.5px] font-semibold text-brand hover:underline"
+                    >
+                      Buka rincian
+                      <i data-lucide="arrow-right" class="h-3.5 w-3.5" aria-hidden="true"></i>
+                    </a>
+                  </div>
+                </div>
+              </li>
+
+              <li class="rounded-3xl border border-line bg-white p-4 shadow-soft">
+                <div class="flex gap-3.5">
+                  <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-50 font-serif text-lg italic text-brand">02</span>
+                  <div class="min-w-0 flex-1">
+                    <p class="text-[12.5px] font-bold leading-tight">Hubungi verifikator kepegawaian</p>
+                    <p class="mt-1 text-[10.5px] leading-relaxed text-muted">
+                      Siapkan periode, jenis potongan, dan tangkapan layar rincian. Sampaikan lewat kontak resmi di bawah.
+                    </p>
+                    <a
+                      href="#kontak"
+                      class="mt-1 inline-flex min-h-[44px] items-center gap-1 text-[10.5px] font-semibold text-brand hover:underline"
+                    >
+                      Lihat kontak
+                      <i data-lucide="arrow-right" class="h-3.5 w-3.5" aria-hidden="true"></i>
+                    </a>
+                  </div>
+                </div>
+              </li>
+
+              <li class="rounded-3xl border border-line bg-white p-4 shadow-soft">
+                <div class="flex gap-3.5">
+                  <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-50 font-serif text-lg italic text-brand">03</span>
+                  <div class="min-w-0 flex-1">
+                    <p class="text-[12.5px] font-bold leading-tight">Ajukan sanggahan resmi</p>
+                    <p class="mt-1 text-[10.5px] leading-relaxed text-muted">
+                      Gunakan kanal resmi instansi, seperti e-office atau helpdesk kepegawaian. e-TPP tidak menerima pengajuan
+                      langsung.
+                    </p>
+                  </div>
+                </div>
+              </li>
+            </ol>
+          </section>
+
+          <section id="kontak" class="enter mt-5 scroll-mt-4" style="--d: 0.12s" aria-labelledby="contact-heading">
+            <div class="relative overflow-hidden rounded-3xl bg-brand-900 p-5 text-paper shadow-soft">
+              <svg
+                class="pointer-events-none absolute -right-12 -top-14 h-44 w-44 text-brand-100/10"
+                viewBox="0 0 100 100"
+                fill="none"
+                aria-hidden="true"
+              >
+                <circle cx="50" cy="50" r="48" stroke="currentColor" />
+                <circle cx="50" cy="50" r="33" stroke="currentColor" />
+                <circle cx="50" cy="50" r="18" stroke="currentColor" />
+              </svg>
+
+              <p class="relative text-[9px] font-semibold uppercase tracking-[.16em] text-brand-100/70">Kontak kepegawaian</p>
+              <h2 id="contact-heading" class="relative mt-1 text-[15px] font-extrabold">Bagian Kepegawaian</h2>
+              <p class="relative mt-1 text-[10.5px] text-brand-100/75">Dinas Pendidikan · Kota Bandung</p>
+
+              <div class="relative mt-4 space-y-2.5 text-[11px] text-brand-100/90">
+                <p class="flex items-center gap-2.5">
+                  <i data-lucide="mail" class="h-4 w-4 shrink-0 text-accent" aria-hidden="true"></i>
+                  kepegawaian@etpp.example
+                </p>
+                <p class="flex items-center gap-2.5">
+                  <i data-lucide="clock-3" class="h-4 w-4 shrink-0 text-accent" aria-hidden="true"></i>
+                  Senin–Jumat, 08.00–15.00 WIB
+                </p>
+                <p class="flex items-center gap-2.5">
+                  <i data-lucide="map-pin" class="h-4 w-4 shrink-0 text-accent" aria-hidden="true"></i>
+                  Kantor Dinas, lantai 2
+                </p>
+              </div>
+
+              <a
+                href="mailto:kepegawaian@etpp.example"
+                class="pressable relative mt-4 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-paper text-[12.5px] font-bold text-ink transition hover:bg-white"
+              >
+                <i data-lucide="send" class="h-4 w-4" aria-hidden="true"></i>
+                Kirim email
+              </a>
+              <p class="relative mt-2 text-[9px] text-brand-100/55">Alamat email contoh untuk keperluan prototipe.</p>
+            </div>
+          </section>
+
+          <section id="faq" class="enter mt-6 scroll-mt-4" style="--d: 0.18s" aria-labelledby="faq-heading">
+            <h2 id="faq-heading" class="mb-2 text-[13px] font-extrabold">Pertanyaan umum</h2>
+
+            <div class="divide-y divide-line/80 overflow-hidden rounded-3xl border border-line bg-white shadow-soft">
+              <details>
+                <summary class="flex items-center gap-3 px-4 py-3.5">
+                  <span class="min-w-0 flex-1 text-[12px] font-semibold leading-snug">Mengapa TPP saya berkurang?</span>
+                  <i data-lucide="chevron-down" class="chev h-4 w-4 shrink-0 text-muted" aria-hidden="true"></i>
+                </summary>
+                <div class="detail-body border-t border-line/70 bg-paper/50 px-4 py-3.5">
+                  <p class="text-[10.5px] leading-relaxed text-muted">
+                    Ada tiga kelompok potongan: disiplin dan kinerja (keterlambatan, pulang cepat, capaian SKP), potongan
+                    wajib (PPh 21), serta pihak ketiga (iuran koperasi). Rincian per komponen ada di halaman rincian.
+                  </p>
+                </div>
+              </details>
+
+              <details>
+                <summary class="flex items-center gap-3 px-4 py-3.5">
+                  <span class="min-w-0 flex-1 text-[12px] font-semibold leading-snug">Berapa lama data diperbarui?</span>
+                  <i data-lucide="chevron-down" class="chev h-4 w-4 shrink-0 text-muted" aria-hidden="true"></i>
+                </summary>
+                <div class="detail-body border-t border-line/70 bg-paper/50 px-4 py-3.5">
+                  <p class="text-[10.5px] leading-relaxed text-muted">
+                    Setelah verifikasi kepegawaian dan proses penggajian selesai. Waktu sinkron terakhir tertera di beranda dan
+                    halaman rincian.
+                  </p>
+                </div>
+              </details>
+
+              <details>
+                <summary class="flex items-center gap-3 px-4 py-3.5">
+                  <span class="min-w-0 flex-1 text-[12px] font-semibold leading-snug">Apakah slip bisa diunduh?</span>
+                  <i data-lucide="chevron-down" class="chev h-4 w-4 shrink-0 text-muted" aria-hidden="true"></i>
+                </summary>
+                <div class="detail-body border-t border-line/70 bg-paper/50 px-4 py-3.5">
+                  <p class="text-[10.5px] leading-relaxed text-muted">
+                    Bisa. Buka slip dari halaman rincian atau beranda, lalu pilih “Simpan sebagai PDF” pada dialog cetak
+                    perangkat.
+                  </p>
+                </div>
+              </details>
+
+              <details>
+                <summary class="flex items-center gap-3 px-4 py-3.5">
+                  <span class="min-w-0 flex-1 text-[12px] font-semibold leading-snug">Kenapa data tidak bisa diubah di sini?</span>
+                  <i data-lucide="chevron-down" class="chev h-4 w-4 shrink-0 text-muted" aria-hidden="true"></i>
+                </summary>
+                <div class="detail-body border-t border-line/70 bg-paper/50 px-4 py-3.5">
+                  <p class="text-[10.5px] leading-relaxed text-muted">
+                    e-TPP read-only. Perubahan nominal, presensi, atau status kepegawaian hanya dapat dilakukan lewat
+                    SIMGAJI/SIMPEG oleh operator berwenang.
+                  </p>
+                </div>
+              </details>
+
+              <details>
+                <summary class="flex items-center gap-3 px-4 py-3.5">
+                  <span class="min-w-0 flex-1 text-[12px] font-semibold leading-snug">Bagaimana jika PIN saya lupa?</span>
+                  <i data-lucide="chevron-down" class="chev h-4 w-4 shrink-0 text-muted" aria-hidden="true"></i>
+                </summary>
+                <div class="detail-body border-t border-line/70 bg-paper/50 px-4 py-3.5">
+                  <p class="text-[10.5px] leading-relaxed text-muted">
+                    Hubungi Bagian Kepegawaian untuk verifikasi identitas dan penetapan ulang PIN. Siapkan NIP dan kartu identitas.
+                  </p>
+                </div>
+              </details>
+            </div>
+          </section>
+
+          <section id="istilah" class="enter mt-6 scroll-mt-4" style="--d: 0.24s" aria-labelledby="terms-heading">
+            <h2 id="terms-heading" class="mb-2 text-[13px] font-extrabold">Istilah di e-TPP</h2>
+            <dl class="divide-y divide-line/80 overflow-hidden rounded-3xl border border-line bg-white shadow-soft">
+              <div class="px-4 py-3.5">
+                <dt class="text-[11.5px] font-bold">Pagu Maksimal</dt>
+                <dd class="mt-0.5 text-[10.5px] leading-relaxed text-muted">Batas tertinggi TPP sebelum dikurangi potongan.</dd>
+              </div>
+              <div class="px-4 py-3.5">
+                <dt class="text-[11.5px] font-bold">Pengurangan Disiplin/Kinerja</dt>
+                <dd class="mt-0.5 text-[10.5px] leading-relaxed text-muted">Potongan karena kehadiran dan capaian SKP.</dd>
+              </div>
+              <div class="px-4 py-3.5">
+                <dt class="text-[11.5px] font-bold">Potongan Wajib/Pihak Ketiga</dt>
+                <dd class="mt-0.5 text-[10.5px] leading-relaxed text-muted">PPh 21, iuran koperasi, dan potongan sah lainnya.</dd>
+              </div>
+              <div class="px-4 py-3.5">
+                <dt class="text-[11.5px] font-bold">TPP Bersih</dt>
+                <dd class="mt-0.5 text-[10.5px] leading-relaxed text-muted">Nominal yang diterima setelah seluruh potongan.</dd>
+              </div>
+            </dl>
+          </section>
+
+          <div class="enter mt-5 flex gap-2.5 rounded-2xl bg-brand-50/60 p-3.5 ring-1 ring-brand-100" style="--d: 0.3s">
+            <i data-lucide="shield-check" class="mt-0.5 h-4 w-4 shrink-0 text-brand" aria-hidden="true"></i>
+            <p class="text-[10px] leading-relaxed text-[#565163]">
+              Data berasal dari SIMGAJI dan SIMPEG. Jika tetap ada selisih, sertakan periode dan tangkapan layar saat
+              menghubungi kepegawaian.
+            </p>
+          </div>
+
+          <p class="mt-4 text-center text-[9px] text-muted">e-TPP v1.0.0 · Prototipe antarmuka, data contoh</p>
+        </main>
+
+        <nav class="no-print nav-safe shrink-0 border-t border-line/80 bg-paper/95 px-3 pt-2 backdrop-blur" aria-label="Navigasi utama">
+          <div class="flex items-stretch gap-1">
+            <a href="beranda.html" class="nav-item">
+              <span class="nav-ico"><i data-lucide="house" aria-hidden="true"></i></span>
+              <span>Beranda</span>
+            </a>
+            <a href="riwayat.html" class="nav-item">
+              <span class="nav-ico"><i data-lucide="history" aria-hidden="true"></i></span>
+              <span>Riwayat</span>
+            </a>
+            <a href="rincian.html" class="nav-item">
+              <span class="nav-ico"><i data-lucide="receipt-text" aria-hidden="true"></i></span>
+              <span>Rincian</span>
+            </a>
+            <a href="profil.html" class="nav-item" aria-current="page">
+              <span class="nav-ico"><i data-lucide="user-round" aria-hidden="true"></i></span>
+              <span>Profil</span>
+            </a>
+          </div>
+        </nav>
+      </div>
+    </div>
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="assets/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="id" data-page="profil">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Profil · e-TPP</title>
+    <meta name="description" content="Data kepegawaian dan bantuan akun e-TPP." />
+    <meta name="theme-color" content="#f7f5ef" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="assets/tailwind.config.js"></script>
+    <link rel="stylesheet" href="assets/app.css" />
+  </head>
+  <body class="font-sans text-ink antialiased">
+    <div class="ambient"></div>
+
+    <div class="relative z-10 flex min-h-[100dvh] justify-center sm:px-6 sm:py-6">
+      <div
+        class="app-shell relative flex h-[100dvh] w-full max-w-[430px] flex-col overflow-hidden bg-paper sm:h-[calc(100dvh-3rem)] sm:rounded-[2.25rem] sm:shadow-lift sm:ring-1 sm:ring-ink/10"
+      >
+        <a
+          href="#main"
+          class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:text-paper"
+          >Lewati ke konten</a
+        >
+
+        <header class="no-print flex shrink-0 items-center justify-between px-5 pb-2 pt-5">
+          <div>
+            <p class="eyebrow">Akun</p>
+            <h1 class="mt-1 text-lg font-extrabold tracking-[-.02em]">Profil</h1>
+          </div>
+          <button type="button" data-dialog-open="about-dialog" class="icon-btn" aria-label="Tentang aplikasi e-TPP">
+            <i data-lucide="info" class="h-5 w-5" aria-hidden="true"></i>
+          </button>
+        </header>
+
+        <main id="main" class="app-scroll flex-1 overflow-y-auto px-5 pb-8 pt-2">
+          <section class="enter" aria-labelledby="profile-name">
+            <div class="rounded-3xl border border-line bg-white p-5 shadow-soft">
+              <div class="flex items-start gap-4">
+                <div
+                  class="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-brand text-xl font-extrabold text-paper shadow-sm"
+                >
+                  RA
+                </div>
+                <div class="min-w-0 flex-1">
+                  <h2 id="profile-name" class="text-[16px] font-extrabold leading-tight">Rani Anggraini, S.Kom.</h2>
+                  <p class="mt-1 text-[11px] text-muted">Analis Kepegawaian Ahli Muda</p>
+                  <p class="mt-1 flex items-center gap-1.5 text-[10.5px] text-muted">
+                    <i data-lucide="building-2" class="h-3.5 w-3.5 shrink-0" aria-hidden="true"></i>
+                    Dinas Pendidikan · Kota Bandung
+                  </p>
+                  <div class="mt-2.5 flex flex-wrap gap-1.5">
+                    <span class="inline-flex items-center gap-1 rounded-full bg-brand-50 px-2 py-0.5 text-[9px] font-bold text-brand ring-1 ring-brand-100">
+                      <span class="h-1.5 w-1.5 rounded-full bg-ok"></span> PNS aktif
+                    </span>
+                    <span class="inline-flex items-center rounded-full bg-paper px-2 py-0.5 text-[9px] font-bold text-muted ring-1 ring-line">
+                      Gol. III/c
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-4 flex items-center justify-between gap-3 rounded-2xl bg-paper/80 p-3">
+                <div class="min-w-0">
+                  <p class="text-[9px] font-semibold uppercase tracking-wider text-muted">NIP</p>
+                  <p class="mt-0.5 text-[11.5px] font-semibold tabular">19920315 201001 2 002</p>
+                </div>
+                <button
+                  type="button"
+                  data-copy="19920315 201001 2 002"
+                  class="icon-btn shrink-0"
+                  aria-label="Salin NIP"
+                >
+                  <i data-lucide="copy" class="h-4 w-4" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <section class="enter mt-5" style="--d: 0.06s" aria-labelledby="help-heading">
+            <h2 id="help-heading" class="mb-2 text-[13px] font-extrabold">Bantuan &amp; informasi</h2>
+
+            <div class="divide-y divide-line/80 overflow-hidden rounded-3xl border border-line bg-white shadow-soft">
+              <a href="bantuan.html" class="pressable flex min-h-[64px] items-center gap-3 p-4">
+                <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand">
+                  <i data-lucide="life-buoy" class="h-4 w-4" aria-hidden="true"></i>
+                </span>
+                <span class="min-w-0 flex-1">
+                  <span class="block text-[12.5px] font-semibold leading-tight">Alur pengaduan</span>
+                  <span class="mt-0.5 block text-[10px] leading-relaxed text-muted">Langkah dan kontak kepegawaian.</span>
+                </span>
+                <i data-lucide="chevron-right" class="h-4 w-4 shrink-0 text-muted" aria-hidden="true"></i>
+              </a>
+
+              <a href="bantuan.html#faq" class="pressable flex min-h-[64px] items-center gap-3 p-4">
+                <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand">
+                  <i data-lucide="circle-help" class="h-4 w-4" aria-hidden="true"></i>
+                </span>
+                <span class="min-w-0 flex-1">
+                  <span class="block text-[12.5px] font-semibold leading-tight">Pertanyaan umum</span>
+                  <span class="mt-0.5 block text-[10px] leading-relaxed text-muted">Potongan, sinkronisasi, dan unduhan.</span>
+                </span>
+                <i data-lucide="chevron-right" class="h-4 w-4 shrink-0 text-muted" aria-hidden="true"></i>
+              </a>
+
+              <button
+                type="button"
+                data-dialog-open="about-dialog"
+                class="pressable flex min-h-[64px] w-full items-center gap-3 p-4 text-left"
+              >
+                <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand">
+                  <i data-lucide="receipt-text" class="h-4 w-4" aria-hidden="true"></i>
+                </span>
+                <span class="min-w-0 flex-1">
+                  <span class="block text-[12.5px] font-semibold leading-tight">Tentang e-TPP</span>
+                  <span class="mt-0.5 block text-[10px] leading-relaxed text-muted">Versi, sumber data, dan cakupan aplikasi.</span>
+                </span>
+                <i data-lucide="chevron-right" class="h-4 w-4 shrink-0 text-muted" aria-hidden="true"></i>
+              </button>
+            </div>
+          </section>
+
+          <div class="enter mt-4 flex gap-2.5 rounded-2xl bg-brand-50/60 p-3.5 ring-1 ring-brand-100" style="--d: 0.12s">
+            <i data-lucide="shield-check" class="mt-0.5 h-4 w-4 shrink-0 text-brand" aria-hidden="true"></i>
+            <p class="text-[10px] leading-relaxed text-[#565163]">
+              e-TPP bersifat read-only. Perubahan data kepegawaian hanya dilakukan lewat SIMGAJI dan SIMPEG oleh operator
+              berwenang.
+            </p>
+          </div>
+
+          <div class="enter mt-5" style="--d: 0.18s">
+            <button
+              type="button"
+              data-dialog-open="logout-dialog"
+              class="flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-danger/25 bg-white text-[13px] font-bold text-danger transition hover:bg-danger-soft/50 active:scale-[.99]"
+            >
+              <i data-lucide="log-out" class="h-4 w-4" aria-hidden="true"></i>
+              Keluar
+            </button>
+            <p class="mt-3 text-center text-[9px] text-muted">e-TPP v1.0.0 · Prototipe antarmuka, data contoh</p>
+          </div>
+        </main>
+
+        <nav class="no-print nav-safe shrink-0 border-t border-line/80 bg-paper/95 px-3 pt-2 backdrop-blur" aria-label="Navigasi utama">
+          <div class="flex items-stretch gap-1">
+            <a href="beranda.html" class="nav-item">
+              <span class="nav-ico"><i data-lucide="house" aria-hidden="true"></i></span>
+              <span>Beranda</span>
+            </a>
+            <a href="riwayat.html" class="nav-item">
+              <span class="nav-ico"><i data-lucide="history" aria-hidden="true"></i></span>
+              <span>Riwayat</span>
+            </a>
+            <a href="rincian.html" class="nav-item">
+              <span class="nav-ico"><i data-lucide="receipt-text" aria-hidden="true"></i></span>
+              <span>Rincian</span>
+            </a>
+            <a href="profil.html" class="nav-item" aria-current="page">
+              <span class="nav-ico"><i data-lucide="user-round" aria-hidden="true"></i></span>
+              <span>Profil</span>
+            </a>
+          </div>
+        </nav>
+      </div>
+    </div>
+
+    <dialog id="about-dialog" aria-labelledby="about-title">
+      <div class="dialog-card rounded-3xl bg-paper p-5 shadow-lift">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <p class="eyebrow">Tentang</p>
+            <h2 id="about-title" class="mt-1 text-lg font-extrabold">e-TPP</h2>
+          </div>
+          <button type="button" data-dialog-close class="-mr-2 -mt-2 icon-btn" aria-label="Tutup tentang aplikasi">
+            <i data-lucide="x" class="h-5 w-5" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <p class="mt-2 text-[11.5px] leading-relaxed text-muted">
+          Asisten pengecekan rincian TPP untuk ASN. Aplikasi menampilkan pagu, potongan, dan TPP bersih tanpa fitur input
+          kehadiran atau pengajuan.
+        </p>
+
+        <dl class="mt-4 space-y-2 text-[11px]">
+          <div class="flex items-center justify-between gap-3 rounded-xl bg-white px-3 py-2.5 ring-1 ring-line">
+            <dt class="text-muted">Versi aplikasi</dt>
+            <dd class="font-semibold">1.0.0</dd>
+          </div>
+          <div class="flex items-center justify-between gap-3 rounded-xl bg-white px-3 py-2.5 ring-1 ring-line">
+            <dt class="text-muted">Sumber data</dt>
+            <dd class="font-semibold">SIMGAJI &amp; SIMPEG</dd>
+          </div>
+          <div class="flex items-center justify-between gap-3 rounded-xl bg-white px-3 py-2.5 ring-1 ring-line">
+            <dt class="text-muted">Hak akses</dt>
+            <dd class="font-semibold">Read-only</dd>
+          </div>
+          <div class="flex items-center justify-between gap-3 rounded-xl bg-white px-3 py-2.5 ring-1 ring-line">
+            <dt class="text-muted">Sinkron terakhir</dt>
+            <dd class="font-semibold">12 Des 2026</dd>
+          </div>
+        </dl>
+
+        <button
+          type="button"
+          data-dialog-close
+          class="mt-4 h-11 w-full rounded-xl bg-brand text-[12.5px] font-bold text-paper transition hover:bg-brand-600 active:scale-[.99]"
+        >
+          Tutup
+        </button>
+      </div>
+    </dialog>
+
+    <dialog id="logout-dialog" aria-labelledby="logout-title">
+      <div class="dialog-card rounded-3xl bg-paper p-5 shadow-lift">
+        <span class="grid h-11 w-11 place-items-center rounded-2xl bg-danger-soft text-danger">
+          <i data-lucide="log-out" class="h-5 w-5" aria-hidden="true"></i>
+        </span>
+        <h2 id="logout-title" class="mt-3 text-lg font-extrabold">Keluar dari e-TPP?</h2>
+        <p class="mt-1 text-[11.5px] leading-relaxed text-muted">
+          Anda perlu masuk kembali dengan NIP dan PIN untuk melihat rincian TPP.
+        </p>
+        <div class="mt-5 grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            data-dialog-close
+            class="h-11 rounded-xl border border-line bg-white text-[12.5px] font-bold text-ink transition hover:bg-paper"
+          >
+            Batal
+          </button>
+          <a
+            href="index.html"
+            class="flex h-11 items-center justify-center rounded-xl bg-danger text-[12.5px] font-bold text-white transition hover:bg-danger/90"
+          >
+            Keluar
+          </a>
+        </div>
+      </div>
+    </dialog>
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="assets/app.js"></script>
+  </body>
+</html>

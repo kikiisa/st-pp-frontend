@@ -1,0 +1,793 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "e-TPP Biometric API",
+    "version": "1.0.0",
+    "description": "Spesifikasi API biometrik perangkat (WebAuthn) untuk aplikasi e-TPP Kabupaten Gorontalo. Data biometrik mentah tidak pernah dikirim ke server; browser dan sistem operasi memverifikasi fingerprint, Face ID, Windows Hello, atau PIN perangkat, lalu hanya credential ID WebAuthn, kunci publik, dan metadata perangkat yang disimpan."
+  },
+  "servers": [
+    {
+      "url": "https://sso-bkpsdm.gorontalokab.go.id",
+      "description": "Produksi"
+    },
+    {
+      "url": "http://localhost:8000",
+      "description": "Pengembangan lokal"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Pendaftaran Biometrik",
+      "description": "Pendaftaran, status, pencabutan, dan audit credential biometrik perangkat."
+    }
+  ],
+  "paths": {
+    "/auth/biometric/device/register": {
+      "post": {
+        "tags": ["Pendaftaran Biometrik"],
+        "summary": "Daftarkan biometrik perangkat (WebAuthn)",
+        "description": "Mendaftarkan credential WebAuthn yang dibuat oleh browser melalui `navigator.credentials.create` dengan platform authenticator (fingerprint, Face ID, Windows Hello, atau PIN perangkat). Server hanya menyimpan credential ID, kunci publik, dan metadata perangkat. Jika pegawai sudah memiliki credential aktif, permintaan ditolak dengan 409 kecuali `timpa` bernilai true.",
+        "operationId": "registerDeviceBiometric",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceRegisterRequest"
+              },
+              "example": {
+                "metode": "perangkat",
+                "credentialId": "9c9f3aV2rQ8mS4kP1xW7nJ6bH5tY0zL2dF8gA3cE",
+                "publicKey": "pQECAyYgASFYIF7c2m1n...",
+                "perangkat": {
+                  "platform": "Android",
+                  "userAgent": "Mozilla/5.0 (Linux; Android 14)"
+                },
+                "timpa": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Credential biometrik perangkat berhasil disimpan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceCredentialResponse"
+                },
+                "example": {
+                  "data": {
+                    "id": "bio_01JHF8Z6Q4X9R2T7V3M5N8K1P0",
+                    "pegawaiId": "pgw_001",
+                    "metode": "perangkat",
+                    "credentialId": "9c9f3aV2rQ8mS4kP1xW7nJ6bH5tY0zL2dF8gA3cE",
+                    "status": "aktif",
+                    "perangkat": {
+                      "platform": "Android",
+                      "userAgent": "Mozilla/5.0 (Linux; Android 14)"
+                    },
+                    "terdaftarPada": "2026-12-16T08:30:00+08:00",
+                    "diperbaruiPada": "2026-12-16T08:30:00+08:00"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Credential atau metode tidak valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Credential biometrik perangkat tidak valid."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token akses tidak ada atau kedaluwarsa.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "code": "UNAUTHORIZED",
+                  "message": "Token tidak valid."
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Biometrik perangkat untuk pegawai sudah terdaftar.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "code": "BIOMETRIC_ALREADY_REGISTERED",
+                  "message": "Biometrik perangkat sudah terdaftar."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan internal server.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "code": "INTERNAL_ERROR",
+                  "message": "Terjadi kesalahan pada server."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/biometric/status": {
+      "get": {
+        "tags": ["Pendaftaran Biometrik"],
+        "summary": "Cek status biometrik perangkat",
+        "description": "Mengembalikan status pendaftaran biometrik perangkat milik pegawai yang sedang terautentikasi. Hanya metadata credential yang dikembalikan; kunci privat tidak pernah dikirim ke server maupun klien.",
+        "operationId": "getBiometricStatus",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Status biometrik perangkat pegawai.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BiometricStatusResponse"
+                },
+                "example": {
+                  "data": {
+                    "terdaftar": true,
+                    "kredensial": {
+                      "id": "bio_01JHF8Z6Q4X9R2T7V3M5N8K1P0",
+                      "pegawaiId": "pgw_001",
+                      "metode": "perangkat",
+                      "credentialId": "9c9f3aV2rQ8mS4kP1xW7nJ6bH5tY0zL2dF8gA3cE",
+                      "status": "aktif",
+                      "perangkat": {
+                        "platform": "Android",
+                        "userAgent": "Mozilla/5.0 (Linux; Android 14)"
+                      },
+                      "terdaftarPada": "2026-12-16T08:30:00+08:00",
+                      "diperbaruiPada": "2026-12-16T08:30:00+08:00"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token akses tidak ada atau kedaluwarsa.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan internal server.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Pendaftaran Biometrik"],
+        "summary": "Cabut biometrik perangkat pegawai",
+        "description": "Menonaktifkan credential biometrik perangkat aktif milik pegawai. Operasi ini dicatat di audit log. Credential privat di perangkat tidak dapat dihapus oleh server, tetapi tidak lagi dianggap aktif untuk akun ini.",
+        "operationId": "revokeDeviceBiometric",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Biometrik perangkat berhasil dicabut."
+          },
+          "401": {
+            "description": "Token akses tidak ada atau kedaluwarsa.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Biometrik perangkat tidak ditemukan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "code": "BIOMETRIC_NOT_FOUND",
+                  "message": "Biometrik perangkat belum terdaftar."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan internal server.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/biometric/audit-logs": {
+      "get": {
+        "tags": ["Pendaftaran Biometrik"],
+        "summary": "Riwayat aktivitas biometrik pegawai",
+        "description": "Menampilkan audit log pendaftaran, pendaftaran ulang, dan pencabutan biometrik perangkat milik pegawai yang sedang terautentikasi.",
+        "operationId": "listBiometricAuditLogs",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Jumlah maksimum baris yang dikembalikan.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "sebelum",
+            "in": "query",
+            "required": false,
+            "description": "Cursor ISO-8601 untuk paginasi ke belakang.",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar audit log biometrik perangkat.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BiometricAuditLogListResponse"
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "bal_01JHF9A1B2C3D4E5F6G7H8J9K0",
+                      "aksi": "daftar",
+                      "hasil": "berhasil",
+                      "skorKecocokan": null,
+                      "alamatIp": "10.10.1.25",
+                      "dibuatPada": "2026-12-16T08:30:00+08:00"
+                    },
+                    {
+                      "id": "bal_01JHF9B2C3D4E5F6G7H8J9K0L1",
+                      "aksi": "cabut",
+                      "hasil": "berhasil",
+                      "skorKecocokan": null,
+                      "alamatIp": "10.10.1.25",
+                      "dibuatPada": "2026-12-16T09:12:00+08:00"
+                    }
+                  ],
+                  "meta": {
+                    "jumlah": 2,
+                    "berikutnya": "2026-12-16T09:12:00+08:00"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token akses tidak ada atau kedaluwarsa.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan internal server.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "DeviceInfo": {
+        "type": "object",
+        "description": "Informasi perangkat klien untuk keperluan audit.",
+        "properties": {
+          "platform": {
+            "type": "string",
+            "example": "Android"
+          },
+          "userAgent": {
+            "type": "string",
+            "example": "Mozilla/5.0 (Linux; Android 14)"
+          }
+        }
+      },
+      "DeviceRegisterRequest": {
+        "type": "object",
+        "required": ["metode", "credentialId"],
+        "properties": {
+          "metode": {
+            "type": "string",
+            "enum": ["perangkat"],
+            "description": "Metode biometrik perangkat."
+          },
+          "credentialId": {
+            "type": "string",
+            "description": "Credential ID WebAuthn dalam format base64url yang dihasilkan browser dari `navigator.credentials.create`.",
+            "example": "9c9f3aV2rQ8mS4kP1xW7nJ6bH5tY0zL2dF8gA3cE"
+          },
+          "publicKey": {
+            "type": "string",
+            "nullable": true,
+            "description": "Kunci publik WebAuthn (COSE) dalam format base64url, jika tersedia.",
+            "example": "pQECAyYgASFYIF7c2m1n..."
+          },
+          "perangkat": {
+            "$ref": "#/components/schemas/DeviceInfo"
+          },
+          "timpa": {
+            "type": "boolean",
+            "default": false,
+            "description": "Jika true, credential aktif yang sudah ada akan diganti dengan credential baru."
+          }
+        }
+      },
+      "DeviceCredential": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "bio_01JHF8Z6Q4X9R2T7V3M5N8K1P0"
+          },
+          "pegawaiId": {
+            "type": "string",
+            "example": "pgw_001"
+          },
+          "metode": {
+            "type": "string",
+            "enum": ["perangkat"],
+            "example": "perangkat"
+          },
+          "credentialId": {
+            "type": "string",
+            "description": "Credential ID WebAuthn yang tersimpan.",
+            "example": "9c9f3aV2rQ8mS4kP1xW7nJ6bH5tY0zL2dF8gA3cE"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["aktif", "dicabut"],
+            "example": "aktif"
+          },
+          "perangkat": {
+            "$ref": "#/components/schemas/DeviceInfo"
+          },
+          "terdaftarPada": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-16T08:30:00+08:00"
+          },
+          "diperbaruiPada": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-16T08:30:00+08:00"
+          }
+        }
+      },
+      "DeviceCredentialResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/DeviceCredential"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        }
+      },
+      "BiometricStatusResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "terdaftar": {
+                "type": "boolean",
+                "example": true
+              },
+              "kredensial": {
+                "nullable": true,
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/DeviceCredential"
+                  }
+                ]
+              }
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        }
+      },
+      "BiometricAuditLog": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "bal_01JHF9A1B2C3D4E5F6G7H8J9K0"
+          },
+          "aksi": {
+            "type": "string",
+            "enum": ["daftar", "daftar_ulang", "cabut"],
+            "example": "daftar"
+          },
+          "hasil": {
+            "type": "string",
+            "enum": ["berhasil", "gagal"],
+            "example": "berhasil"
+          },
+          "skorKecocokan": {
+            "type": "number",
+            "nullable": true,
+            "example": null
+          },
+          "alamatIp": {
+            "type": "string",
+            "example": "10.10.1.25"
+          },
+          "dibuatPada": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-16T08:30:00+08:00"
+          }
+        }
+      },
+      "BiometricAuditLogListResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BiometricAuditLog"
+            }
+          },
+          "meta": {
+            "type": "object",
+            "properties": {
+              "jumlah": {
+                "type": "integer",
+                "example": 2
+              },
+              "berikutnya": {
+                "type": "string",
+                "nullable": true,
+                "format": "date-time",
+                "example": "2026-12-16T09:12:00+08:00"
+              }
+            }
+          }
+        }
+      },
+      "Meta": {
+        "type": "object",
+        "properties": {
+          "sinkron": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-12T08:12:00+08:00"
+          },
+          "sumber": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": ["SIMGAJI", "SIMPEG"]
+          },
+          "requestId": {
+            "type": "string",
+            "example": "req_mxqvyxdg"
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": ["error"],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": ["code", "message"],
+            "properties": {
+              "code": {
+                "type": "string",
+                "example": "BIOMETRIC_NOT_FOUND"
+              },
+              "message": {
+                "type": "string",
+                "example": "Biometrik perangkat belum terdaftar."
+              },
+              "details": {
+                "nullable": true,
+                "description": "Detail tambahan kesalahan, misalnya daftar field tidak valid.",
+                "example": null
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "x-database": {
+    "engine": "MySQL 8 / MariaDB 10.6+",
+    "name": "etpp",
+    "tables": {
+      "biometric_credentials": {
+        "description": "Menyimpan satu credential WebAuthn aktif per pegawai. Tidak ada data biometrik mentah yang disimpan.",
+        "columns": [
+          {
+            "name": "id",
+            "type": "CHAR(26)",
+            "constraints": "PRIMARY KEY"
+          },
+          {
+            "name": "pegawai_id",
+            "type": "CHAR(26)",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "metode",
+            "type": "ENUM('perangkat')",
+            "constraints": "NOT NULL DEFAULT 'perangkat'"
+          },
+          {
+            "name": "credential_id",
+            "type": "VARCHAR(1024)",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "public_key",
+            "type": "TEXT",
+            "constraints": "NULL"
+          },
+          {
+            "name": "perangkat_platform",
+            "type": "VARCHAR(64)",
+            "constraints": "NULL"
+          },
+          {
+            "name": "perangkat_user_agent",
+            "type": "VARCHAR(255)",
+            "constraints": "NULL"
+          },
+          {
+            "name": "status",
+            "type": "ENUM('aktif','dicabut')",
+            "constraints": "NOT NULL DEFAULT 'aktif'"
+          },
+          {
+            "name": "terdaftar_pada",
+            "type": "DATETIME",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "diperbarui_pada",
+            "type": "DATETIME",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "dicabut_pada",
+            "type": "DATETIME",
+            "constraints": "NULL"
+          }
+        ],
+        "indexes": [
+          {
+            "name": "uq_biometric_pegawai_metode",
+            "unique": true,
+            "columns": ["pegawai_id", "metode"]
+          },
+          {
+            "name": "uq_biometric_credential_id",
+            "unique": true,
+            "columns": ["credential_id"]
+          },
+          {
+            "name": "idx_biometric_status",
+            "unique": false,
+            "columns": ["status"]
+          }
+        ],
+        "foreignKeys": [
+          {
+            "name": "fk_biometric_pegawai",
+            "columns": ["pegawai_id"],
+            "references": "pegawai(id)",
+            "onDelete": "CASCADE",
+            "onUpdate": "RESTRICT"
+          }
+        ]
+      },
+      "biometric_audit_logs": {
+        "description": "Catatan aktivitas biometrik perangkat tanpa data biometrik mentah.",
+        "columns": [
+          {
+            "name": "id",
+            "type": "CHAR(26)",
+            "constraints": "PRIMARY KEY"
+          },
+          {
+            "name": "pegawai_id",
+            "type": "CHAR(26)",
+            "constraints": "NULL"
+          },
+          {
+            "name": "credential_id",
+            "type": "CHAR(26)",
+            "constraints": "NULL"
+          },
+          {
+            "name": "aksi",
+            "type": "ENUM('daftar','daftar_ulang','cabut')",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "hasil",
+            "type": "ENUM('berhasil','gagal')",
+            "constraints": "NOT NULL"
+          },
+          {
+            "name": "skor_kecocokan",
+            "type": "DECIMAL(5,4)",
+            "constraints": "NULL"
+          },
+          {
+            "name": "alamat_ip",
+            "type": "VARCHAR(45)",
+            "constraints": "NULL"
+          },
+          {
+            "name": "user_agent",
+            "type": "VARCHAR(255)",
+            "constraints": "NULL"
+          },
+          {
+            "name": "pesan_kesalahan",
+            "type": "VARCHAR(255)",
+            "constraints": "NULL"
+          },
+          {
+            "name": "dibuat_pada",
+            "type": "DATETIME",
+            "constraints": "NOT NULL"
+          }
+        ],
+        "indexes": [
+          {
+            "name": "idx_biometric_audit_pegawai_waktu",
+            "unique": false,
+            "columns": ["pegawai_id", "dibuat_pada"]
+          },
+          {
+            "name": "idx_biometric_audit_aksi",
+            "unique": false,
+            "columns": ["aksi", "dibuat_pada"]
+          }
+        ],
+        "foreignKeys": [
+          {
+            "name": "fk_biometric_audit_pegawai",
+            "columns": ["pegawai_id"],
+            "references": "pegawai(id)",
+            "onDelete": "SET NULL",
+            "onUpdate": "RESTRICT"
+          }
+        ]
+      }
+    },
+    "ddl": [
+      "CREATE TABLE biometric_credentials (",
+      "  id CHAR(26) PRIMARY KEY,",
+      "  pegawai_id CHAR(26) NOT NULL,",
+      "  metode ENUM('perangkat') NOT NULL DEFAULT 'perangkat',",
+      "  credential_id VARCHAR(1024) NOT NULL,",
+      "  public_key TEXT NULL,",
+      "  perangkat_platform VARCHAR(64) NULL,",
+      "  perangkat_user_agent VARCHAR(255) NULL,",
+      "  status ENUM('aktif','dicabut') NOT NULL DEFAULT 'aktif',",
+      "  terdaftar_pada DATETIME NOT NULL,",
+      "  diperbarui_pada DATETIME NOT NULL,",
+      "  dicabut_pada DATETIME NULL,",
+      "  UNIQUE KEY uq_biometric_pegawai_metode (pegawai_id, metode),",
+      "  UNIQUE KEY uq_biometric_credential_id (credential_id),",
+      "  KEY idx_biometric_status (status),",
+      "  CONSTRAINT fk_biometric_pegawai FOREIGN KEY (pegawai_id) REFERENCES pegawai(id) ON DELETE CASCADE ON UPDATE RESTRICT",
+      ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;",
+      "",
+      "CREATE TABLE biometric_audit_logs (",
+      "  id CHAR(26) PRIMARY KEY,",
+      "  pegawai_id CHAR(26) NULL,",
+      "  credential_id CHAR(26) NULL,",
+      "  aksi ENUM('daftar','daftar_ulang','cabut') NOT NULL,",
+      "  hasil ENUM('berhasil','gagal') NOT NULL,",
+      "  skor_kecocokan DECIMAL(5,4) NULL,",
+      "  alamat_ip VARCHAR(45) NULL,",
+      "  user_agent VARCHAR(255) NULL,",
+      "  pesan_kesalahan VARCHAR(255) NULL,",
+      "  dibuat_pada DATETIME NOT NULL,",
+      "  KEY idx_biometric_audit_pegawai_waktu (pegawai_id, dibuat_pada),",
+      "  KEY idx_biometric_audit_aksi (aksi, dibuat_pada),",
+      "  CONSTRAINT fk_biometric_audit_pegawai FOREIGN KEY (pegawai_id) REFERENCES pegawai(id) ON DELETE SET NULL ON UPDATE RESTRICT",
+      ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;"
+    ],
+    "retention": {
+      "dataBiometrik": "Tidak pernah dikirim ke server; verifikasi dilakukan oleh authenticator pada perangkat.",
+      "credential": "Disimpan selama status pegawai aktif; dicabut saat pengguna menonaktifkan biometrik perangkat.",
+      "auditLog": "Disimpan minimal 12 bulan untuk kebutuhan audit keamanan."
+    }
+  }
+}

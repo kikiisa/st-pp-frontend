@@ -1,0 +1,510 @@
+{
+  "pegawai": [
+    {
+      "id": "pgw_001",
+      "nama": "Rani Anggraini, S.Kom.",
+      "inisial": "RA",
+      "nip": "19920315 201001 2 002",
+      "jabatan": "Analis Kepegawaian Ahli Muda",
+      "unitKerja": "Dinas Pendidikan",
+      "instansi": "Pemerintah Kabupaten Gorontalo",
+      "statusPegawai": "PNS aktif",
+      "golongan": "III/c",
+      "pangkat": "Penata",
+      "email": "rani.anggraini@gorontalokab.go.id",
+      "telepon": "0812-3456-7890",
+      "alamat": "Kabupaten Gorontalo, Gorontalo"
+    }
+  ],
+  "app_info": [
+    {
+      "id": "app_001",
+      "nama": "e-TPP",
+      "deskripsi": "Asisten pengecekan rincian TPP untuk ASN.",
+      "versi": "1.0.0",
+      "sumberData": [
+        "SIMGAJI",
+        "SIMPEG"
+      ],
+      "hakAkses": "read-only",
+      "sinkronTerakhir": "2026-12-12T08:12:00+08:00"
+    }
+  ],
+  "periode_tpp": [
+    {
+      "id": "tpp_2026_01",
+      "periode": "2026-01",
+      "label": "Januari 2026",
+      "singkatan": "JAN",
+      "status": "disalurkan",
+      "tanggalSalur": "2026-01-05",
+      "paguMaksimal": 9655000,
+      "totalPotongan": 705000,
+      "tppBersih": 8950000
+    },
+    {
+      "id": "tpp_2026_02",
+      "periode": "2026-02",
+      "label": "Februari 2026",
+      "singkatan": "FEB",
+      "status": "disalurkan",
+      "tanggalSalur": "2026-02-05",
+      "paguMaksimal": 9655000,
+      "totalPotongan": 475000,
+      "tppBersih": 9180000
+    },
+    {
+      "id": "tpp_2026_03",
+      "periode": "2026-03",
+      "label": "Maret 2026",
+      "singkatan": "MAR",
+      "status": "disalurkan",
+      "tanggalSalur": "2026-03-05",
+      "paguMaksimal": 9655000,
+      "totalPotongan": 935000,
+      "tppBersih": 8720000
+    },
+    {
+      "id": "tpp_2026_04",
+      "periode": "2026-04",
+      "label": "April 2026",
+      "singkatan": "APR",
+      "status": "disalurkan",
+      "tanggalSalur": "2026-04-05",
+      "paguMaksimal": 9655000,
+      "totalPotongan": 1225000,
+      "tppBersih": 8430000
+    },
+    {
+      "id": "tpp_2026_05",
+      "periode": "2026-05",
+      "label": "Mei 2026",
+      "singkatan": "MEI",
+      "status": "disalurkan",
+      "tanggalSalur": "2026-05-05",
+      "paguMaksimal": 9655000,
+      "totalPotongan": 645000,
+      "tppBersih": 9010000
+    },
+    {
+      "id": "tpp_2026_06",
+      "periode": "2026-06",
+      "label": "Juni 2026",
+      "singkatan": "JUN",
+      "status": "disalurkan",
+      "tanggalSalur": "2026-06-05",
+      "paguMaksimal": 9655000,
+      "totalPotongan": 815000,
+      "tppBersih": 8840000
+    },
+    {
+      "id": "tpp_2026_07",
+      "periode": "2026-07",
+      "label": "Juli 2026",
+      "singkatan": "JUL",
+      "status": "disalurkan",
+      "tanggalSalur": "2026-07-05",
+      "paguMaksimal": 9655000,
+      "totalPotongan": 535000,
+      "tppBersih": 9120000
+    },
+    {
+      "id": "tpp_2026_08",
+      "periode": "2026-08",
+      "label": "Agustus 2026",
+      "singkatan": "AGU",
+      "status": "disalurkan",
+      "tanggalSalur": "2026-08-05",
+      "paguMaksimal": 9655000,
+      "totalPotongan": 1035000,
+      "tppBersih": 8620000
+    },
+    {
+      "id": "tpp_2026_09",
+      "periode": "2026-09",
+      "label": "September 2026",
+      "singkatan": "SEP",
+      "status": "disalurkan",
+      "tanggalSalur": "2026-09-05",
+      "paguMaksimal": 9655000,
+      "totalPotongan": 745000,
+      "tppBersih": 8910000
+    },
+    {
+      "id": "tpp_2026_10",
+      "periode": "2026-10",
+      "label": "Oktober 2026",
+      "singkatan": "OKT",
+      "status": "disalurkan",
+      "tanggalSalur": "2026-10-05",
+      "paguMaksimal": 9655000,
+      "totalPotongan": 620000,
+      "tppBersih": 9020000
+    },
+    {
+      "id": "tpp_2026_11",
+      "periode": "2026-11",
+      "label": "November 2026",
+      "singkatan": "NOV",
+      "status": "disalurkan",
+      "tanggalSalur": "2026-11-05",
+      "paguMaksimal": 9655000,
+      "totalPotongan": 525000,
+      "tppBersih": 9130000
+    },
+    {
+      "id": "tpp_2026_12",
+      "periode": "2026-12",
+      "label": "Desember 2026",
+      "singkatan": "DES",
+      "status": "disalurkan",
+      "tanggalSalur": "2026-12-05",
+      "paguMaksimal": 9655000,
+      "totalPotongan": 1012500,
+      "tppBersih": 8642500,
+      "komposisi": {
+        "diterimaPersen": 89.5,
+        "disiplinKinerjaPersen": 6.2,
+        "wajibPersen": 4.3
+      },
+      "komponen": [
+        {
+          "kode": "TERLAMBAT_PRESENSI",
+          "label": "Terlambat presensi",
+          "ringkasan": "2 hari · 3 & 17 Nov",
+          "nominal": 300000,
+          "rincian": "Tercatat dua kali: 3 November (12 menit) dan 17 November (8 menit). Potongan Rp 150.000 per kejadian.",
+          "dasarRegulasi": "Ketentuan TPP instansi · Pasal 12 ayat (2)",
+          "kategori": "disiplin_kinerja",
+          "meta": {
+            "jumlahHari": 2,
+            "tanggal": [
+              "2026-11-03",
+              "2026-11-17"
+            ]
+          }
+        },
+        {
+          "kode": "PULANG_CEPAT",
+          "label": "Pulang cepat",
+          "ringkasan": "1 hari · 21 Nov",
+          "nominal": 120000,
+          "rincian": "Satu kejadian pada 21 November 2026. Potongan Rp 120.000 sesuai ketentuan kehadiran.",
+          "dasarRegulasi": "Ketentuan TPP instansi · Pasal 12 ayat (3)",
+          "kategori": "disiplin_kinerja",
+          "meta": {
+            "jumlahHari": 1,
+            "tanggal": [
+              "2026-11-21"
+            ]
+          }
+        },
+        {
+          "kode": "CAPAIAN_SKP",
+          "label": "Capaian SKP",
+          "ringkasan": "92% dari target",
+          "nominal": 180000,
+          "rincian": "Capaian SKP 92% dari target 100%. Selisih 8 poin dikonversi Rp 22.500 per poin pada komponen kinerja.",
+          "dasarRegulasi": "Penilaian kinerja BKN · komponen SKP",
+          "kategori": "disiplin_kinerja",
+          "meta": {
+            "capaianPersen": 92,
+            "targetPersen": 100
+          }
+        },
+        {
+          "kode": "PPH21",
+          "label": "PPh 21",
+          "ringkasan": "Tarif efektif 3,4%",
+          "nominal": 312500,
+          "rincian": "Dipotong otomatis dari TPP sesuai tarif efektif PPh 21 untuk pegawai tetap dengan penghasilan teratur.",
+          "dasarRegulasi": "PMK 168/PMK.03/2023 · PPh 21",
+          "kategori": "wajib_pihak_ketiga",
+          "meta": {
+            "tarifPersen": 3.4
+          }
+        },
+        {
+          "kode": "IURAN_KOPERASI",
+          "label": "Iuran koperasi",
+          "ringkasan": "Anggota Koperasi Sejahtera",
+          "nominal": 100000,
+          "rincian": "Iuran wajib anggota, disetorkan ke koperasi setiap bulan. Besaran mengikuti keputusan anggota.",
+          "dasarRegulasi": "Anggaran Dasar Koperasi · Pasal 8",
+          "kategori": "wajib_pihak_ketiga",
+          "meta": {
+            "namaKoperasi": "Koperasi Sejahtera"
+          }
+        }
+      ]
+    }
+  ],
+  "notifikasi": [
+    {
+      "id": "ntf_001",
+      "tipe": "success",
+      "ikon": "circle-check",
+      "judul": "TPP Desember telah disalurkan",
+      "isi": "Rp 8.642.500 masuk ke rekening Anda pada 5 Desember.",
+      "tanggal": "2026-12-05",
+      "dibaca": false,
+      "tautan": "riwayat.html"
+    },
+    {
+      "id": "ntf_002",
+      "tipe": "info",
+      "ikon": "refresh-cw",
+      "judul": "Rincian November diperbarui",
+      "isi": "Data potongan dari SIMGAJI sudah sinkron.",
+      "tanggal": "2026-11-28",
+      "dibaca": false,
+      "tautan": null
+    },
+    {
+      "id": "ntf_003",
+      "tipe": "warning",
+      "ikon": "clock",
+      "judul": "2 keterlambatan tercatat",
+      "isi": "3 dan 17 November memengaruhi potongan TPP Anda.",
+      "tanggal": "2026-11-18",
+      "dibaca": true,
+      "tautan": "rincian.html"
+    }
+  ],
+  "bantuan_kontak": [
+    {
+      "id": "kontak_001",
+      "bagian": "Bagian Kepegawaian",
+      "unit": "Dinas Pendidikan · Kabupaten Gorontalo",
+      "email": "kepegawaian@etpp.example",
+      "telepon": "(0435) 123456",
+      "jamLayanan": "Senin–Jumat, 08.00–15.00 WITA",
+      "lokasi": "Kantor Dinas, lantai 2"
+    }
+  ],
+  "bantuan_faq": [
+    {
+      "id": "faq_001",
+      "pertanyaan": "Mengapa TPP saya berkurang?",
+      "jawaban": "Ada tiga kelompok potongan: disiplin dan kinerja (keterlambatan, pulang cepat, capaian SKP), potongan wajib (PPh 21), serta pihak ketiga (iuran koperasi). Rincian per komponen ada di halaman rincian."
+    },
+    {
+      "id": "faq_002",
+      "pertanyaan": "Berapa lama data diperbarui?",
+      "jawaban": "Setelah verifikasi kepegawaian dan proses penggajian selesai. Waktu sinkron terakhir tertera di beranda dan halaman rincian."
+    },
+    {
+      "id": "faq_003",
+      "pertanyaan": "Apakah slip bisa diunduh?",
+      "jawaban": "Bisa. Buka slip dari halaman rincian atau beranda, lalu pilih “Simpan sebagai PDF” pada dialog cetak perangkat."
+    },
+    {
+      "id": "faq_004",
+      "pertanyaan": "Kenapa data tidak bisa diubah di sini?",
+      "jawaban": "e-TPP read-only. Perubahan nominal, presensi, atau status kepegawaian hanya dapat dilakukan lewat SIMGAJI/SIMPEG oleh operator berwenang."
+    },
+    {
+      "id": "faq_005",
+      "pertanyaan": "Bagaimana jika PIN saya lupa?",
+      "jawaban": "Hubungi Bagian Kepegawaian untuk verifikasi identitas dan penetapan ulang PIN. Siapkan NIP dan kartu identitas."
+    }
+  ],
+  "bantuan_istilah": [
+    {
+      "id": "istilah_001",
+      "istilah": "Pagu Maksimal",
+      "definisi": "Batas tertinggi TPP sebelum dikurangi potongan."
+    },
+    {
+      "id": "istilah_002",
+      "istilah": "Pengurangan Disiplin/Kinerja",
+      "definisi": "Potongan karena kehadiran dan capaian SKP."
+    },
+    {
+      "id": "istilah_003",
+      "istilah": "Potongan Wajib/Pihak Ketiga",
+      "definisi": "PPh 21, iuran koperasi, dan potongan sah lainnya."
+    },
+    {
+      "id": "istilah_004",
+      "istilah": "TPP Bersih",
+      "definisi": "Nominal yang diterima setelah seluruh potongan."
+    }
+  ],
+  "biometric_credentials": [
+    {
+      "id": "bio_01JHF8Z6Q4X9R2T7V3M5N8K1P0",
+      "pegawaiId": "pgw_001",
+      "metode": "wajah",
+      "templateHash": "d2af99f59fb1657d52bdff4146aa55d61c07ce3cf40ee579e0591d5659096858",
+      "dimensi": 512,
+      "versiModel": "face-embedding-v1",
+      "kualitas": 0.95,
+      "skorLiveness": 0.97,
+      "status": "dicabut",
+      "gagalVerifikasiBerturut": 0,
+      "terkunciSampai": null,
+      "terdaftarPada": "2026-12-17T10:28:33+08:00",
+      "diperbaruiPada": "2026-12-18T10:11:56+08:00",
+      "dicabutPada": "2026-12-18T10:11:56+08:00"
+    }
+  ],
+  "biometric_audit_logs": [
+    {
+      "id": "bal_01JHF9A1B2C3D4E5F6G7H8J9K0",
+      "pegawaiId": "pgw_001",
+      "credentialId": "bio_01JHF8Z6Q4X9R2T7V3M5N8K1P0",
+      "aksi": "daftar",
+      "hasil": "berhasil",
+      "skorKecocokan": null,
+      "alamatIp": "10.10.1.25",
+      "userAgent": "Mozilla/5.0 (Linux; Android 14)",
+      "pesanKesalahan": null,
+      "dibuatPada": "2026-12-16T08:30:00+08:00"
+    },
+    {
+      "id": "bal_01MA0V8T5XVVJ98GE1G41SHVWG",
+      "pegawaiId": "pgw_001",
+      "credentialId": "bio_01JHF8Z6Q4X9R2T7V3M5N8K1P0",
+      "aksi": "verifikasi",
+      "hasil": "berhasil",
+      "skorKecocokan": 0.94,
+      "alamatIp": "127.0.0.1",
+      "userAgent": "curl/8.5.0",
+      "pesanKesalahan": null,
+      "dibuatPada": "2026-12-17T09:53:33+08:00"
+    },
+    {
+      "id": "bal_01MA0VFND0P40H6A1SQVC2NS9E",
+      "pegawaiId": "pgw_001",
+      "credentialId": "bio_01JHF8Z6Q4X9R2T7V3M5N8K1P0",
+      "aksi": "verifikasi",
+      "hasil": "berhasil",
+      "skorKecocokan": 0.94,
+      "alamatIp": "127.0.0.1",
+      "userAgent": "curl/8.5.0",
+      "pesanKesalahan": null,
+      "dibuatPada": "2026-12-17T09:57:18+08:00"
+    },
+    {
+      "id": "bal_01MA0VFNKRWPXKNE9TMNGEMXYH",
+      "pegawaiId": "pgw_001",
+      "credentialId": "bio_01JHF8Z6Q4X9R2T7V3M5N8K1P0",
+      "aksi": "daftar_ulang",
+      "hasil": "berhasil",
+      "skorKecocokan": null,
+      "alamatIp": "127.0.0.1",
+      "userAgent": "curl/8.5.0",
+      "pesanKesalahan": null,
+      "dibuatPada": "2026-12-17T09:57:18+08:00"
+    },
+    {
+      "id": "bal_01MA0VFNMMDAN3DKWN6MD8HT2H",
+      "pegawaiId": "pgw_001",
+      "credentialId": "bio_01JHF8Z6Q4X9R2T7V3M5N8K1P0",
+      "aksi": "cabut",
+      "hasil": "berhasil",
+      "skorKecocokan": null,
+      "alamatIp": "127.0.0.1",
+      "userAgent": "curl/8.5.0",
+      "pesanKesalahan": null,
+      "dibuatPada": "2026-12-17T09:57:18+08:00"
+    },
+    {
+      "id": "bal_01MA0VG68QJNQ725RT2WB1R6J7",
+      "pegawaiId": "pgw_001",
+      "credentialId": "bio_01JHF8Z6Q4X9R2T7V3M5N8K1P0",
+      "aksi": "daftar",
+      "hasil": "berhasil",
+      "skorKecocokan": null,
+      "alamatIp": "127.0.0.1",
+      "userAgent": "node",
+      "pesanKesalahan": null,
+      "dibuatPada": "2026-12-17T09:57:35+08:00"
+    },
+    {
+      "id": "bal_01MA0VS004APCMJ681P1YXFSBJ",
+      "pegawaiId": "pgw_001",
+      "credentialId": "bio_01JHF8Z6Q4X9R2T7V3M5N8K1P0",
+      "aksi": "verifikasi",
+      "hasil": "berhasil",
+      "skorKecocokan": 0.94,
+      "alamatIp": "127.0.0.1",
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36",
+      "pesanKesalahan": null,
+      "dibuatPada": "2026-12-17T10:02:24+08:00"
+    },
+    {
+      "id": "bal_01MA0VZ8PR1D803B69QWHHT1WA",
+      "pegawaiId": "pgw_001",
+      "credentialId": "bio_01JHF8Z6Q4X9R2T7V3M5N8K1P0",
+      "aksi": "cabut",
+      "hasil": "berhasil",
+      "skorKecocokan": null,
+      "alamatIp": "127.0.0.1",
+      "userAgent": "Mozilla/5.0 (Linux; Android 16; Pixel 10) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36",
+      "pesanKesalahan": null,
+      "dibuatPada": "2026-12-17T10:05:49+08:00"
+    },
+    {
+      "id": "bal_01MA0X8WHMKNQHK59QXRZPYP5B",
+      "pegawaiId": "pgw_001",
+      "credentialId": "bio_01JHF8Z6Q4X9R2T7V3M5N8K1P0",
+      "aksi": "daftar",
+      "hasil": "berhasil",
+      "skorKecocokan": null,
+      "alamatIp": "127.0.0.1",
+      "userAgent": "Mozilla/5.0 (Linux; Android 16; Pixel 10) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36",
+      "pesanKesalahan": null,
+      "dibuatPada": "2026-12-17T10:28:33+08:00"
+    },
+    {
+      "id": "bal_01MA0XAGWH7MP1DYGBYRRFTYJ0",
+      "pegawaiId": "pgw_001",
+      "credentialId": "bio_01JHF8Z6Q4X9R2T7V3M5N8K1P0",
+      "aksi": "verifikasi",
+      "hasil": "berhasil",
+      "skorKecocokan": 0.94,
+      "alamatIp": "127.0.0.1",
+      "userAgent": "Mozilla/5.0 (Linux; Android 16; Pixel 10) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36",
+      "pesanKesalahan": null,
+      "dibuatPada": "2026-12-17T10:29:27+08:00"
+    },
+    {
+      "id": "bal_01MA0XBQQNK89RN992S3M4QEHQ",
+      "pegawaiId": "pgw_001",
+      "credentialId": "bio_01JHF8Z6Q4X9R2T7V3M5N8K1P0",
+      "aksi": "verifikasi",
+      "hasil": "berhasil",
+      "skorKecocokan": 0.94,
+      "alamatIp": "127.0.0.1",
+      "userAgent": "Mozilla/5.0 (Linux; Android 16; Pixel 10) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36",
+      "pesanKesalahan": null,
+      "dibuatPada": "2026-12-17T10:30:06+08:00"
+    },
+    {
+      "id": "bal_01MA0XGXKN0DGER1DE598PC7VJ",
+      "pegawaiId": "pgw_001",
+      "credentialId": "bio_01JHF8Z6Q4X9R2T7V3M5N8K1P0",
+      "aksi": "daftar_ulang",
+      "hasil": "berhasil",
+      "skorKecocokan": null,
+      "alamatIp": "127.0.0.1",
+      "userAgent": "Mozilla/5.0 (Linux; Android 16; Pixel 10) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36",
+      "pesanKesalahan": null,
+      "dibuatPada": "2026-12-17T10:32:56+08:00"
+    },
+    {
+      "id": "bal_01MA3EQ6A5DTQ9MFFSYWW9K4CT",
+      "pegawaiId": "pgw_001",
+      "credentialId": "bio_01JHF8Z6Q4X9R2T7V3M5N8K1P0",
+      "aksi": "cabut",
+      "hasil": "berhasil",
+      "skorKecocokan": null,
+      "alamatIp": "127.0.0.1",
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36",
+      "pesanKesalahan": null,
+      "dibuatPada": "2026-12-18T10:11:56+08:00"
+    }
+  ]
+}

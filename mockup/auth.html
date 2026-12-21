@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="id" data-page="masuk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Masuk · e-TPP</title>
+    <meta
+      name="description"
+      content="e-TPP menampilkan rincian potongan dan TPP bersih ASN Kabupaten Gorontalo setiap bulan. Masuk dengan SSO Kabupaten Gorontalo untuk melihat rincian Anda."
+    />
+    <meta name="theme-color" content="#f7f5ef" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="assets/tailwind.config.js"></script>
+    <link rel="stylesheet" href="assets/app.css" />
+  </head>
+  <body class="font-sans text-ink antialiased">
+    <div class="ambient"></div>
+
+    <div class="relative z-10 flex min-h-[100dvh] justify-center sm:px-6 sm:py-6">
+      <div
+        class="app-shell relative flex h-[100dvh] w-full max-w-[430px] flex-col overflow-hidden bg-paper sm:h-[calc(100dvh-3rem)] sm:rounded-[2.25rem] sm:shadow-lift sm:ring-1 sm:ring-ink/10"
+      >
+        <a
+          href="#main"
+          class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:text-paper"
+          >Lewati ke konten</a
+        >
+
+        <main id="main" class="app-scroll flex flex-1 flex-col px-6 pb-10 pt-7">
+          <header class="enter flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <div class="relative grid h-10 w-10 place-items-center rounded-[13px] bg-brand text-paper shadow-sm">
+                <span class="-translate-y-px font-serif text-[23px] italic leading-none">e</span>
+                <span class="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-accent"></span>
+              </div>
+              <div>
+                <p class="text-[15px] font-extrabold leading-none tracking-tight">e-TPP</p>
+                <p class="mt-1 text-[9px] font-semibold uppercase tracking-[.14em] text-muted">Kab. Gorontalo</p>
+              </div>
+            </div>
+            <span
+              class="inline-flex items-center gap-1.5 rounded-full bg-white/80 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-brand ring-1 ring-brand-100"
+            >
+              <span class="h-1.5 w-1.5 rounded-full bg-ok"></span> Layanan aktif
+            </span>
+          </header>
+
+          <div class="enter flex flex-1 flex-col justify-center" style="--d: 0.06s">
+            <section aria-labelledby="sso-title">
+              <div class="rounded-3xl border border-line bg-white p-5 shadow-soft">
+                <div class="flex items-center gap-3">
+                  <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand ring-1 ring-brand-100">
+                    <i data-lucide="building-2" class="h-4 w-4" aria-hidden="true"></i>
+                  </span>
+                  <h1 id="sso-title" class="text-[15px] font-extrabold leading-tight">Masuk dengan akun resmi</h1>
+                </div>
+
+                <button
+                  type="button"
+                  data-sso-login
+                  class="group mt-4 flex w-full items-center justify-between gap-3 rounded-2xl bg-brand p-2 pl-4 text-left text-paper shadow-sm transition hover:bg-brand-600 active:scale-[.99] disabled:cursor-not-allowed disabled:opacity-80"
+                >
+                  <span class="flex min-w-0 items-center gap-3">
+                    <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/10 ring-1 ring-white/15">
+                      <i data-lucide="shield-check" class="h-5 w-5 text-brand-100" aria-hidden="true"></i>
+                    </span>
+                    <span class="min-w-0">
+                      <span class="block text-[9px] font-bold uppercase tracking-[.14em] text-brand-100/80">Masuk dengan</span>
+                      <span data-sso-text class="block truncate text-[13.5px] font-extrabold leading-tight"
+                        >SSO Kabupaten Gorontalo</span
+                      >
+                    </span>
+                  </span>
+                  <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-paper text-brand">
+                    <i data-lucide="arrow-right" class="arrow-slide h-4 w-4" aria-hidden="true"></i>
+                  </span>
+                </button>
+              </div>
+            </section>
+
+            <section
+              class="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[9.5px] font-semibold text-muted"
+              style="--d: 0.18s"
+              aria-label="Keunggulan layanan"
+            >
+              <span class="inline-flex items-center gap-1.5">
+                <i data-lucide="shield-check" class="h-3.5 w-3.5 text-brand" aria-hidden="true"></i> SSO resmi
+              </span>
+              <span class="h-1 w-1 rounded-full bg-muted/30"></span>
+              <span class="inline-flex items-center gap-1.5">
+                <i data-lucide="database" class="h-3.5 w-3.5 text-brand" aria-hidden="true"></i> Data SIMGAJI
+              </span>
+              <span class="h-1 w-1 rounded-full bg-muted/30"></span>
+              <span class="inline-flex items-center gap-1.5">
+                <i data-lucide="eye" class="h-3.5 w-3.5 text-brand" aria-hidden="true"></i> Hanya baca
+              </span>
+            </section>
+          </div>
+
+          <footer class="enter pt-8 text-center" style="--d: 0.24s">
+            <p class="text-[10px] font-semibold text-muted">Sumber data: SIMGAJI &amp; SIMPEG</p>
+            <p class="mt-1 text-[10px] text-muted/80">e-TPP v1.0.0 · Prototipe antarmuka, data contoh</p>
+            <p class="mt-2">
+              <a href="bantuan.html" class="inline-flex min-h-[44px] items-center text-[11px] font-semibold text-brand hover:underline"
+                >Butuh bantuan? Hubungi kepegawaian</a
+              >
+            </p>
+          </footer>
+        </main>
+      </div>
+    </div>
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="assets/app.js"></script>
+  </body>
+</html>

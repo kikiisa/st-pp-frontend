@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cek Sidik Jari &amp; Face ID</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#134e4a">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-900 dark:bg-slate-900 dark:text-slate-100">
+<main class="mx-auto max-w-md px-5 py-8 space-y-5">
+  <header>
+    <h1 class="text-2xl font-bold">Cek Sidik Jari &amp; Face ID</h1>
+    <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">Verifikasi dengan kunci biometrik HP Anda untuk menampilkan ID.</p>
+  </header>
+
+  <p id="status" role="status" class="rounded-lg border-l-4 border-slate-400 bg-white p-3 text-sm dark:bg-slate-800">Memeriksa perangkat…</p>
+
+  <section class="rounded-2xl bg-teal-900 p-5 text-white">
+    <p class="text-sm text-teal-200">ID Biometrik</p>
+    <p id="shortId" class="mt-1 font-mono text-2xl font-bold break-all">Belum ada</p>
+    <p class="mt-4 text-sm text-teal-200">Credential ID</p>
+    <p id="credId" class="font-mono text-xs break-all">-</p>
+    <p id="time" class="mt-3 text-xs text-teal-200"></p>
+  </section>
+
+  <div class="space-y-3">
+    <button id="btnReg" disabled class="w-full rounded-xl bg-teal-600 py-3 font-semibold text-white disabled:opacity-40">Daftarkan perangkat</button>
+    <button id="btnVer" disabled class="w-full rounded-xl border-2 border-teal-600 py-3 font-semibold disabled:opacity-40">Verifikasi biometrik</button>
+    <button id="btnInstall" hidden class="w-full rounded-xl bg-slate-800 py-3 font-semibold text-white">Pasang aplikasi</button>
+    <button id="btnDel" class="w-full py-2 text-sm underline">Hapus ID tersimpan</button>
+  </div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const KEY = 'bio_cred_id';
+let saved = null, ready = false;
+try { saved = localStorage.getItem(KEY); } catch (e) {}
+
+const rand = n => crypto.getRandomValues(new Uint8Array(n));
+const toB64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)))
+  .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const fromB64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+
+function status(text, color = 'slate') {
+  const border = { slate: 'border-slate-400', green: 'border-green-500', red: 'border-red-500' };
+  $('status').textContent = text;
+  $('status').className = 'rounded-lg border-l-4 bg-white p-3 text-sm dark:bg-slate-800 ' + border[color];
+}
+
+function buttons(busy = false) {
+  $('btnReg').disabled = busy || !ready || !!saved;
+  $('btnVer').disabled = busy || !ready || !saved;
+}
+
+async function showId(id, verified) {
+  const hash = await crypto.subtle.digest('SHA-256', fromB64(id));
+  const hex = [...new Uint8Array(hash)].slice(0, 6)
+    .map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+  $('shortId').textContent = 'BIO-' + hex.match(/.{4}/g).join('-');
+  $('credId').textContent = id;
+  $('time').textContent = verified ? 'Terverifikasi: ' + new Date().toLocaleString('id-ID') : 'Belum diverifikasi';
+}
+
+async function run(task) {
+  buttons(true);
+  status('Ikuti permintaan sidik jari / wajah di layar…');
+  try { await task(); }
+  catch (e) {
+    status(e.name === 'NotAllowedError'
+      ? 'Dibatalkan, waktu habis, atau ditolak. Coba lagi.'
+      : 'Gagal: ' + e.message, 'red');
+  }
+  buttons();
+}
+
+$('btnReg').onclick = () => run(async () => {
+  const cred = await navigator.credentials.create({ publicKey: {
+    challenge: rand(32),
+    rp: { name: 'Cek Biometrik' },
+    user: { id: rand(16), name: 'pengguna', displayName: 'Pengguna' },
+    pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+    authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
+    timeout: 60000
+  }});
+  saved = toB64(cred.rawId);
+  try { localStorage.setItem(KEY, saved); } catch (e) {}
+  await showId(saved, true);
+  status('Perangkat berhasil didaftarkan.', 'green');
+});
+
+$('btnVer').onclick = () => run(async () => {
+  const res = await navigator.credentials.get({ publicKey: {
+    challenge: rand(32),
+    allowCredentials: [{ type: 'public-key', id: fromB64(saved), transports: ['internal'] }],
+    userVerification: 'required',
+    timeout: 60000
+  }});
+  await showId(toB64(res.rawId), true);
+  status('Verifikasi berhasil.', 'green');
+});
+
+$('btnDel').onclick = () => {
+  try { localStorage.removeItem(KEY); } catch (e) {}
+  saved = null;
+  $('shortId').textContent = 'Belum ada';
+  $('credId').textContent = '-';
+  $('time').textContent = '';
+  status('ID dihapus dari halaman ini. Passkey di HP dihapus lewat pengaturan pengelola sandi.');
+  buttons();
+};
+
+(async () => {
+  if (!window.isSecureContext) return status('Buka halaman lewat HTTPS atau localhost.', 'red');
+  if (!window.PublicKeyCredential) return status('Browser ini tidak mendukung WebAuthn.', 'red');
+  ready = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().catch(() => false);
+  if (!ready) return status('Biometrik atau kunci layar belum tersedia di perangkat ini.', 'red');
+  status(saved ? 'Perangkat sudah terdaftar. Silakan verifikasi.' : 'Perangkat mendukung. Silakan daftarkan.', 'green');
+  if (saved) await showId(saved, false);
+  buttons();
+})();
+
+if (matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.classList.add('dark');
+tailwind.config = { darkMode: 'class' };
+</script>
+<script>
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(console.error);
+let prompter;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompter = e; $('btnInstall').hidden = false; });
+$('btnInstall').onclick = async () => { await prompter.prompt(); $('btnInstall').hidden = true; };
+</script>
+</body>
+</html>

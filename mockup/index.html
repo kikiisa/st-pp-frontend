@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="id" data-page="splash">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>e-TPP · Kabupaten Gorontalo</title>
+    <meta
+      name="description"
+      content="e-TPP menampilkan rincian potongan dan TPP bersih ASN Kabupaten Gorontalo setiap bulan."
+    />
+    <meta name="theme-color" content="#1b143d" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="assets/tailwind.config.js"></script>
+    <link rel="stylesheet" href="assets/app.css" />
+    <style>
+      @keyframes splashbar {
+        0% {
+          transform: translateX(-120%);
+        }
+        100% {
+          transform: translateX(320%);
+        }
+      }
+      .splash-bar {
+        animation: splashbar 1.5s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+      }
+    </style>
+  </head>
+  <body class="font-sans text-ink antialiased">
+    <div class="ambient"></div>
+
+    <div class="relative z-10 flex min-h-[100dvh] justify-center sm:px-6 sm:py-6">
+      <div
+        class="app-shell relative flex h-[100dvh] w-full max-w-[430px] flex-col overflow-hidden bg-brand-900 text-paper sm:h-[calc(100dvh-3rem)] sm:rounded-[2.25rem] sm:shadow-lift sm:ring-1 sm:ring-ink/10"
+      >
+        <div
+          class="pointer-events-none absolute inset-0"
+          aria-hidden="true"
+          style="background: radial-gradient(34rem 26rem at 50% 24%, rgba(68, 49, 153, 0.55), transparent 66%), radial-gradient(26rem 20rem at 80% 92%, rgba(223, 48, 28, 0.18), transparent 62%)"
+        ></div>
+
+        <main
+          class="app-scroll relative flex flex-1 flex-col items-center justify-center px-8 text-center"
+          role="status"
+          aria-live="polite"
+          aria-label="Menyiapkan layanan e-TPP"
+        >
+          <div class="enter" style="--d: 0.04s">
+            <div
+              class="relative mx-auto grid h-20 w-20 place-items-center rounded-[26px] bg-white/10 text-paper shadow-lift ring-1 ring-white/15 backdrop-blur"
+            >
+              <span class="-translate-y-0.5 font-serif text-[44px] italic leading-none">e</span>
+              <span class="absolute right-3 top-3 h-2.5 w-2.5 rounded-full bg-accent"></span>
+            </div>
+
+            <p class="mt-6 font-serif text-[42px] italic leading-none tracking-tight">e-TPP</p>
+            <p class="mt-2.5 text-[9.5px] font-bold uppercase tracking-[.24em] text-brand-200">Kabupaten Gorontalo</p>
+            <p class="mx-auto mt-5 max-w-[17rem] text-[11.5px] leading-relaxed text-paper/65">
+              Rincian TPP dan potongan ASN dalam satu tampilan yang ringkas.
+            </p>
+          </div>
+
+          <div class="enter mt-12" style="--d: 0.28s">
+            <div class="mx-auto h-1 w-40 overflow-hidden rounded-full bg-white/15">
+              <div class="splash-bar h-full w-1/2 rounded-full bg-paper"></div>
+            </div>
+            <p class="mt-3.5 text-[9px] font-semibold uppercase tracking-[.2em] text-brand-200">Menyiapkan layanan</p>
+          </div>
+
+          <noscript>
+            <div class="mt-10 rounded-2xl bg-white/10 p-4 text-[11px] leading-relaxed text-paper/80 ring-1 ring-white/15">
+              JavaScript nonaktif.
+              <a href="auth.html" class="font-bold text-paper underline">Lanjut ke halaman masuk</a>
+            </div>
+          </noscript>
+        </main>
+
+        <footer class="relative shrink-0 pb-8 text-center">
+          <p class="text-[9px] text-paper/45">e-TPP v1.0.0 · Prototipe antarmuka</p>
+          <p class="mt-2">
+            <a
+              href="auth.html"
+              class="inline-flex min-h-[44px] items-center text-[10.5px] font-semibold text-paper/70 transition hover:text-paper"
+              >Lanjut tanpa menunggu</a
+            >
+          </p>
+        </footer>
+      </div>
+    </div>
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="assets/app.js"></script>
+    <script>
+      window.setTimeout(function () {
+        window.location.replace("auth.html");
+      }, 1800);
+    </script>
+  </body>
+</html>
