@@ -259,7 +259,7 @@ onMounted(() => {
         aria-labelledby="bio-heading"
       >
         <h2 id="bio-heading" class="mb-2 text-[13px] font-extrabold">
-          Keamanan biometrik
+          Pengaturan biometrik
         </h2>
 
         <div class="rounded-3xl border border-line bg-white p-4 shadow-soft">
@@ -294,7 +294,7 @@ onMounted(() => {
             class="pressable mt-3 flex h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-line bg-white text-[12px] font-bold text-ink transition hover:bg-brand-50"
             @click="openBiometric"
           >
-            Kelola biometrik
+            Atur biometrik
             <ChevronRight class="h-4 w-4 text-muted" aria-hidden="true" />
           </button>
         </div>

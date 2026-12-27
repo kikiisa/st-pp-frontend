@@ -229,6 +229,14 @@ export async function getBiometricStatus() {
   }
 }
 
+export async function revokeBiometric() {
+  try {
+    await http.delete('/biometric/status')
+  } catch (error) {
+    throw toBiometricError(error, 'REVOKE_FAILED')
+  }
+}
+
 export async function checkBiometricDevice(credentialId) {
   try {
     const { data } = await http.post('/auth/biometric/device/check', {

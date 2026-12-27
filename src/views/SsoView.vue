@@ -2,8 +2,6 @@
 import { computed, ref } from 'vue'
 import {
   ArrowRight,
-  Database,
-  Eye,
   LoaderCircle,
   LockKeyhole,
   ShieldCheck,
@@ -20,69 +18,28 @@ const router = useRouter()
 const loading = ref(false)
 const loginError = ref('')
 
-const mode = computed(() => {
-  if (auth.phase === 'awaiting-biometric') {
-    return auth.biometricAction === 'register' ? 'register' : 'verify'
-  }
-
-  if (auth.hasToken && auth.phase === 'error') {
-    return 'resume'
-  }
-
-  return 'login'
-})
-
-const busy = computed(() => loading.value || auth.isBusy)
-
-const title = computed(() => {
-  if (auth.phase === 'checking') return 'Memeriksa sesi'
-  if (mode.value === 'verify') return 'Verifikasi biometrik'
-  if (mode.value === 'register') return 'Aktifkan biometrik perangkat'
-  return 'Pilih metode masuk'
-})
-
-const description = computed(() => {
-  if (auth.phase === 'checking') {
-    return 'Memeriksa token SSO dan status perangkat Anda.'
-  }
-  if (mode.value === 'verify') {
-    return 'Gunakan sidik jari, Face ID, atau PIN perangkat untuk membuka sesi.'
-  }
-  if (mode.value === 'register') {
-    return 'Daftarkan sidik jari atau Face ID perangkat ini setelah masuk.'
-  }
-  return 'Gunakan akun resmi Kabupaten Gorontalo.'
-})
+const busy = computed(() => loading.value || auth.phase === 'loading')
+const retrying = computed(() => auth.hasToken && auth.phase === 'error')
+const displayError = computed(() => loginError.value || auth.error)
 
 const buttonEyebrow = computed(() => {
-  if (mode.value === 'verify') return 'Verifikasi dengan'
-  if (mode.value === 'register') return 'Aktifkan'
-  if (mode.value === 'resume') return 'Lanjutkan'
+  if (busy.value) return 'Memproses'
+  if (retrying.value) return 'Lanjutkan'
   return 'Masuk dengan'
 })
 
 const buttonLabel = computed(() => {
-  if (busy.value) {
-    if (auth.phase === 'checking') return 'Memeriksa perangkat'
-    if (mode.value === 'register') return 'Mendaftarkan perangkat'
-    return 'Memverifikasi biometrik'
-  }
-  if (mode.value === 'verify') return 'Biometrik Perangkat'
-  if (mode.value === 'register') return 'Fingerprint / Face ID'
-  if (mode.value === 'resume') return 'Cek Ulang Sesi'
+  if (busy.value) return 'Memuat sesi'
+  if (retrying.value) return 'Cek Ulang Sesi'
   return 'SSO Kabupaten Gorontalo'
 })
-
-const displayError = computed(() => loginError.value || auth.error)
 
 async function handleLogin() {
   loginError.value = ''
   loading.value = true
 
   try {
-    if (mode.value === 'verify' || mode.value === 'register') {
-      await auth.continueBiometric()
-    } else if (mode.value === 'resume') {
+    if (retrying.value) {
       await auth.resume()
     } else {
       auth.loginWithSso()
@@ -107,12 +64,6 @@ async function handleLogin() {
     loading.value = false
   }
 }
-
-const highlights = [
-  { icon: ShieldCheck, label: 'SSO resmi' },
-  { icon: Database, label: 'Data SIMGAJI' },
-  { icon: Eye, label: 'Hanya baca' },
-]
 </script>
 
 <template>
@@ -168,10 +119,10 @@ const highlights = [
                   id="sso-title"
                   class="text-[15px] leading-tight font-extrabold"
                 >
-                  {{ title }}
+                  Pilih metode masuk
                 </h1>
                 <p class="mt-0.5 text-[10.5px] text-muted">
-                  {{ description }}
+                  Gunakan akun resmi Kabupaten Gorontalo.
                 </p>
               </div>
             </div>
@@ -229,7 +180,7 @@ const highlights = [
 
             <p class="mt-3 flex items-start gap-1.5 text-[10px] leading-relaxed text-muted">
               <ShieldCheck class="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand" aria-hidden="true" />
-              Token SSO disimpan di cookie aman dan sesi diverifikasi dengan biometrik perangkat.
+              Fingerprint atau biometrik perangkat dapat didaftarkan dan dihapus setelah masuk melalui Pengaturan Profil.
             </p>
           </div>
         </section>

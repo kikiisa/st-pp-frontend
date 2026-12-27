@@ -7,6 +7,7 @@ import {
   Fingerprint,
   LoaderCircle,
   ShieldCheck,
+  Trash2,
   TriangleAlert,
 } from '@lucide/vue'
 import AppShell from '../components/AppShell.vue'
@@ -18,8 +19,10 @@ const auth = useAuthStore()
 const status = ref({ terdaftar: false, kredensial: null })
 const loading = ref(true)
 const registering = ref(false)
+const revoking = ref(false)
 const error = ref('')
 const actionMessage = ref('')
+const revokeDialog = ref(null)
 
 const registered = computed(() => Boolean(status.value.terdaftar))
 const credential = computed(() => status.value.kredensial)
@@ -62,6 +65,30 @@ async function registerDevice() {
   }
 }
 
+function openRevoke() {
+  revokeDialog.value?.showModal()
+}
+
+function closeRevoke() {
+  revokeDialog.value?.close()
+}
+
+async function confirmRevoke() {
+  revoking.value = true
+  error.value = ''
+  actionMessage.value = ''
+  try {
+    await auth.removeBiometric()
+    closeRevoke()
+    await loadStatus()
+    actionMessage.value = 'Biometrik perangkat berhasil dihapus.'
+  } catch (err) {
+    error.value = normalizeError(err).message
+  } finally {
+    revoking.value = false
+  }
+}
+
 onMounted(loadStatus)
 </script>
 
@@ -72,7 +99,7 @@ onMounted(loadStatus)
         <ArrowLeft class="h-5 w-5" aria-hidden="true" />
       </RouterLink>
       <div>
-        <p class="eyebrow">Keamanan akun</p>
+        <p class="eyebrow">Pengaturan profil</p>
         <h1 class="mt-0.5 text-lg font-extrabold tracking-[-.02em]">Biometrik Perangkat</h1>
       </div>
     </header>
@@ -118,13 +145,47 @@ onMounted(loadStatus)
         >
           <LoaderCircle v-if="registering" class="h-4 w-4 animate-spin" aria-hidden="true" />
           <Fingerprint v-else class="h-4 w-4" aria-hidden="true" />
-          {{ registering ? 'Meminta verifikasi perangkat…' : 'Aktifkan Fingerprint' }}
+          {{ registering ? 'Meminta verifikasi perangkat…' : 'Daftarkan Biometrik' }}
         </button>
-        <p v-else-if="registered" class="mt-3 flex items-start gap-1.5 rounded-xl bg-brand-50/60 p-3 text-[10.5px] leading-relaxed text-[#565163]">
-          <ShieldCheck class="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand" aria-hidden="true" />
-          Perangkat ini sudah terdaftar dan akan diverifikasi biometrik setiap kali aplikasi dibuka kembali.
-        </p>
+        <template v-else-if="registered">
+          <p class="mt-3 flex items-start gap-1.5 rounded-xl bg-brand-50/60 p-3 text-[10.5px] leading-relaxed text-[#565163]">
+            <ShieldCheck class="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand" aria-hidden="true" />
+            Biometrik perangkat aktif. Anda dapat menghapusnya kapan saja melalui pengaturan ini.
+          </p>
+          <button
+            type="button"
+            class="mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-danger/25 bg-white text-[12px] font-bold text-danger disabled:opacity-70"
+            :disabled="revoking"
+            @click="openRevoke"
+          >
+            <Trash2 class="h-4 w-4" aria-hidden="true" />
+            Hapus Biometrik
+          </button>
+        </template>
       </section>
     </main>
+
+    <dialog ref="revokeDialog" aria-labelledby="revoke-title" @click.self="closeRevoke">
+      <div class="dialog-card rounded-3xl bg-paper p-5 shadow-lift">
+        <Trash2 class="h-5 w-5 text-danger" aria-hidden="true" />
+        <h2 id="revoke-title" class="mt-3 text-lg font-extrabold">Hapus biometrik perangkat?</h2>
+        <p class="mt-1 text-[11.5px] leading-relaxed text-muted">
+          Credential perangkat akan dihapus dari akun ini dan perlu didaftarkan ulang untuk mengaktifkannya kembali.
+        </p>
+        <div class="mt-5 grid grid-cols-2 gap-2">
+          <button type="button" class="h-11 rounded-xl border border-line bg-white text-[12.5px] font-bold" @click="closeRevoke">
+            Batal
+          </button>
+          <button
+            type="button"
+            class="h-11 rounded-xl bg-danger text-[12.5px] font-bold text-white disabled:opacity-70"
+            :disabled="revoking"
+            @click="confirmRevoke"
+          >
+            {{ revoking ? 'Memproses…' : 'Hapus' }}
+          </button>
+        </div>
+      </div>
+    </dialog>
   </AppShell>
 </template>
