@@ -1,0 +1,72 @@
+
+name: Deploy STPP FE
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-frontend
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Build STPP FE
+        run: npm run build
+
+      - name: Create Deployment Archive
+        run: |
+          tar czf deploy.tar.gz dist
+
+      - name: Upload to VPS
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_PRIVATE_KEY }}
+          source: deploy.tar.gz
+          target: /www/wwwroot/stpp-fe.artva.my.id
+
+      - name: Deploy on VPS
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_PRIVATE_KEY }}
+          script: |
+            set -e
+
+            cd /www/wwwroot/stpp-fe.artva.my.id
+
+            echo "Extracting deployment archive..."
+
+            rm -rf dist
+            tar xzf deploy.tar.gz
+
+            rm -f deploy.tar.gz
+
+            echo "Deployment completed successfully!"
+
+      - name: Deployment Success
+        if: success()
+        run: echo "STPP FE successfully deployed!"
