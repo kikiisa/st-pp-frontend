@@ -34,9 +34,16 @@ jobs:
       - name: Build STPP FE
         run: npm run build
 
+      - name: Verify Build
+        run: |
+          test -d dist
+          test -f dist/index.html
+          echo "Build verified successfully!"
+
       - name: Create Deployment Archive
         run: |
           tar czf deploy.tar.gz dist
+          test -s deploy.tar.gz
 
       - name: Upload to VPS
         uses: appleboy/scp-action@v0.1.7
