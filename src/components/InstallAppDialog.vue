@@ -7,7 +7,7 @@ import {
   LoaderCircle,
   X,
 } from '@lucide/vue'
-import { installApp, pwaState } from '../services/pwa'
+import { installApp, getInstallHint, pwaState } from '../services/pwa'
 
 const emit = defineEmits(['close'])
 const dialogRef = ref(null)
@@ -16,6 +16,7 @@ const message = ref('')
 const error = ref('')
 
 const canInstall = computed(() => pwaState.installable)
+const installHint = computed(() => getInstallHint())
 
 onMounted(() => {
   dialogRef.value?.showModal()
@@ -109,8 +110,7 @@ async function handleInstall() {
       >
         <Info class="mt-0.5 h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
         <span>
-          Opsi pasang otomatis belum tersedia di browser ini. Gunakan menu
-          browser seperti “Instal aplikasi” atau “Tambahkan ke Layar Utama”.
+          {{ installHint }}
         </span>
       </div>
 

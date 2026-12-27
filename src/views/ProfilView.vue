@@ -24,7 +24,7 @@ import { useAuthStore } from '../stores/auth'
 import { getAppInfo, getProfil } from '../services/app.service'
 import { getBiometricStatus } from '../services/biometric.service'
 import { normalizeError } from '../services/error'
-import { installApp, pwaState } from '../services/pwa'
+import { getInstallHint, installApp, pwaState } from '../services/pwa'
 
 const router = useRouter()
 const auth = useAuthStore()
@@ -36,6 +36,7 @@ const loadError = ref('')
 const biometric = ref({ terdaftar: false, kredensial: null })
 const bioLoading = ref(true)
 const bioError = ref('')
+const installMessage = ref('')
 
 const displayName = computed(
   () => profil.value?.nama || auth.displayName || 'Pengguna e-TPP',
@@ -143,6 +144,20 @@ function openBiometric() {
 
 function openBantuan() {
   router.push({ name: 'bantuan' })
+}
+
+async function handleInstallApp() {
+  installMessage.value = ''
+
+  try {
+    const installed = await installApp()
+
+    installMessage.value = installed
+      ? 'Aplikasi e-TPP berhasil dipasang.'
+      : getInstallHint()
+  } catch {
+    installMessage.value = 'Gagal memasang aplikasi. Silakan coba lagi.'
+  }
 }
 
 onMounted(() => {
@@ -361,10 +376,10 @@ onMounted(() => {
           </a>
 
           <button
-            v-if="pwaState.installable && !pwaState.installed"
+            v-if="!pwaState.installed && !pwaState.standalone"
             type="button"
             class="pressable flex min-h-[64px] w-full items-center gap-3 p-4 text-left"
-            @click="installApp"
+            @click="handleInstallApp"
           >
             <span
               class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand"
@@ -384,6 +399,12 @@ onMounted(() => {
               aria-hidden="true"
             />
           </button>
+          <p
+            v-if="installMessage"
+            class="px-4 pb-3 text-[10px] leading-relaxed text-muted"
+          >
+            {{ installMessage }}
+          </p>
 
           <button
             type="button"

@@ -13,7 +13,7 @@ import {
 import { useRoute, useRouter } from 'vue-router'
 import AppShell from '../components/AppShell.vue'
 import logoKabGor from '../assets/logokabgor.png'
-import { installApp, pwaState } from '../services/pwa'
+import { getInstallHint, installApp, pwaState } from '../services/pwa'
 import { useAuthStore } from '../stores/auth'
 
 const auth = useAuthStore()
@@ -142,8 +142,7 @@ async function handleInstall() {
       return
     }
 
-    installMessage.value =
-      'Gunakan menu browser seperti “Instal aplikasi” atau “Tambahkan ke Layar Utama”.'
+    installMessage.value = getInstallHint()
   } catch {
     installError.value = 'Gagal memasang aplikasi. Silakan coba lagi.'
   }
