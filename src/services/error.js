@@ -13,6 +13,19 @@ export function normalizeError(error) {
     return error
   }
 
+  if (
+    error instanceof Error &&
+    typeof error.code === 'string' &&
+    typeof error.status === 'number' &&
+    !error.response
+  ) {
+    return new ApiError(error.message || 'Terjadi kesalahan. Silakan coba lagi.', {
+      code: error.code,
+      status: error.status,
+      details: error.details ?? null,
+    })
+  }
+
   const response = error?.response
 
   if (!response) {

@@ -40,7 +40,7 @@ defineEmits(['skip'])
         <p
           class="mt-6 font-serif text-[42px] leading-none tracking-tight italic"
         >
-          STPP
+          ST-TPP
         </p>
         <p
           class="mt-2.5 text-[9.5px] font-bold tracking-[.24em] text-brand-200 uppercase"

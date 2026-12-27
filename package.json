@@ -22,6 +22,7 @@
   "devDependencies": {
     "@vitejs/plugin-vue": "^6.0.1",
     "json-server": "^0.17.4",
+    "pdfkit": "^0.21.0",
     "swagger-ui-express": "^5.0.1",
     "vite": "^7.1.2"
   }

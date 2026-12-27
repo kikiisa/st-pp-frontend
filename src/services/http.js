@@ -1,15 +1,16 @@
 import axios from 'axios'
-import { clearToken, getToken } from './token'
+import { clearSsoToken, getSsoToken } from './session'
 
 const http = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || 'https://sso-bkpsdm.gorontalokab.go.id',
+  baseURL:
+    import.meta.env.VITE_API_BASE_URL || 'https://stpp-stg.artva.my.id/v1',
   headers: {
     Accept: 'application/json',
   },
 })
 
 http.interceptors.request.use((config) => {
-  const token = getToken()
+  const token = getSsoToken()
 
   if (token) {
     config.headers.Authorization = `Bearer ${token}`
@@ -21,17 +22,13 @@ http.interceptors.request.use((config) => {
 http.interceptors.response.use(
   (response) => response,
   (error) => {
-    const url = error.config?.url || ''
-    const isCredentialAttempt = /\/auth\/(biometric|pin)\//.test(url)
-    const isBiometricRequest = /(^|\/)biometric(\/|$)/.test(url)
-    const code =
-      error.response?.data?.error?.code || error.response?.data?.code
+    const code = error.response?.data?.error?.code || error.response?.data?.code
     const sessionExpired =
       error.response?.status === 401 &&
-      (!code || code === 'UNAUTHORIZED' || code === 'TOKEN_EXPIRED')
+      code !== 'BIOMETRIC_FAILED'
 
-    if (sessionExpired && !isCredentialAttempt && !isBiometricRequest) {
-      clearToken()
+    if (sessionExpired) {
+      clearSsoToken()
 
       if (window.location.pathname !== '/masuk') {
         window.location.assign('/masuk')

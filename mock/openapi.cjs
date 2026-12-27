@@ -116,7 +116,7 @@ function buildOpenApi(port) {
     description: [
       'Dokumentasi interaktif mock API e-TPP Kabupaten Gorontalo.',
       '',
-      'Mencakup endpoint biometrik perangkat WebAuthn serta endpoint data TPP, notifikasi, dan bantuan yang disimulasikan dari `mock/db.json`.',
+      'Mencakup endpoint biometrik perangkat WebAuthn serta endpoint data TPP, notifikasi, bantuan, dan tugas tambahan (tindak lanjut) yang disimulasikan dari `mock/db.json`.',
       '',
       '**Privasi:** mock hanya menyimpan credential ID WebAuthn, kunci publik, metadata perangkat, dan audit log. Data biometrik mentah tidak pernah diterima.',
     ].join('\n'),
@@ -137,6 +137,11 @@ function buildOpenApi(port) {
     { name: 'TPP', description: 'Data ringkasan, riwayat, rincian, dan slip TPP.' },
     { name: 'Notifikasi', description: 'Daftar dan status baca notifikasi.' },
     { name: 'Bantuan', description: 'Kontak, FAQ, dan istilah.' },
+    {
+      name: 'Tugas Tambahan',
+      description:
+        'Tugas tambahan pegawai beserta tindak lanjut pemotongan TPP berjenjang.',
+    },
   ]
 
   const metaExample = {
@@ -805,6 +810,211 @@ function buildOpenApi(port) {
     },
   }
 
+  spec.paths['/tugas-tambahan'] = {
+    get: {
+      tags: ['Tugas Tambahan'],
+      summary: 'Daftar tugas tambahan (tindak lanjut)',
+      description:
+        'Daftar tugas tambahan yang ditugaskan kepada pegawai yang sedang terautentikasi, diurutkan berdasarkan status dan tenggat waktu.',
+      operationId: 'getTugasTambahan',
+      security: [{ bearerAuth: [] }],
+      parameters: [
+        {
+          name: 'status',
+          in: 'query',
+          required: false,
+          description: 'Filter status tindak lanjut tugas.',
+          schema: {
+            type: 'string',
+            enum: ['belum_selesai', 'terlambat', 'selesai'],
+          },
+        },
+        {
+          name: 'page',
+          in: 'query',
+          required: false,
+          schema: { type: 'integer', minimum: 1, default: 1 },
+        },
+        {
+          name: 'per_page',
+          in: 'query',
+          required: false,
+          schema: { type: 'integer', minimum: 1, maximum: 50, default: 20 },
+        },
+      ],
+      responses: {
+        200: ok(
+          'Daftar tugas tambahan.',
+          {
+            type: 'object',
+            properties: {
+              data: {
+                type: 'array',
+                items: { $ref: '#/components/schemas/TugasTambahanRingkas' },
+              },
+              meta: {
+                type: 'object',
+                properties: {
+                  page: { type: 'integer', example: 1 },
+                  per_page: { type: 'integer', example: 20 },
+                  total: { type: 'integer', example: 3 },
+                  total_pages: { type: 'integer', example: 1 },
+                  belumSelesai: { type: 'integer', example: 2 },
+                },
+              },
+            },
+          },
+          {
+            data: [
+              {
+                id: 'tt_001',
+                kode: 'TT-2026-001',
+                judul: 'Penyusunan Laporan Evaluasi Kinerja Triwulan IV',
+                ringkasan:
+                  'Menyusun laporan evaluasi capaian kinerja pegawai triwulan IV berdasarkan data SKP, presensi, dan realisasi program pada Bidang Pembinaan Ketenagaan.',
+                opd: 'Dinas Pendidikan',
+                bidang: 'Bidang Pembinaan Ketenagaan',
+                prioritas: 'tinggi',
+                tanggalMulai: '2026-12-18',
+                tenggatWaktu: '2026-12-27T16:00:00+08:00',
+                status: 'belum_selesai',
+                peranSaya: 'Analis Kepegawaian Ahli Muda',
+                jumlahPelaksana: 3,
+                daftarPelaksana: [
+                  { id: 'pgw_001', nama: 'Rani Anggraini, S.Kom.' },
+                ],
+                laporan: null,
+              },
+            ],
+            meta: {
+              page: 1,
+              per_page: 20,
+              total: 3,
+              total_pages: 1,
+              belumSelesai: 2,
+            },
+          },
+        ),
+        401: error('Token tidak valid atau sudah kedaluwarsa.', {
+          code: 'UNAUTHORIZED',
+          message: 'Autentikasi diperlukan.',
+        }),
+      },
+    },
+  }
+
+  spec.paths['/tugas-tambahan/{id}'] = {
+    get: {
+      tags: ['Tugas Tambahan'],
+      summary: 'Detail tugas tambahan (tindak lanjut)',
+      description:
+        'Detail satu tugas tambahan beserta pelaksana, laporan, dan skema pemotongan TPP berjenjang.',
+      operationId: 'getTugasTambahanDetail',
+      security: [{ bearerAuth: [] }],
+      parameters: [
+        {
+          name: 'id',
+          in: 'path',
+          required: true,
+          schema: { type: 'string', example: 'tt_001' },
+        },
+      ],
+      responses: {
+        200: ok(
+          'Detail tugas tambahan.',
+          {
+            type: 'object',
+            properties: {
+              data: { $ref: '#/components/schemas/TugasTambahanDetail' },
+              meta: { $ref: '#/components/schemas/Meta' },
+            },
+          },
+          {
+            data: {
+              id: 'tt_001',
+              kode: 'TT-2026-001',
+              judul: 'Penyusunan Laporan Evaluasi Kinerja Triwulan IV',
+              ringkasan:
+                'Menyusun laporan evaluasi capaian kinerja pegawai triwulan IV berdasarkan data SKP, presensi, dan realisasi program pada Bidang Pembinaan Ketenagaan.',
+              deskripsi:
+                'Menyusun laporan evaluasi capaian kinerja pegawai triwulan IV berdasarkan data SKP, presensi, dan realisasi program pada Bidang Pembinaan Ketenagaan.',
+              opd: 'Dinas Pendidikan',
+              bidang: 'Bidang Pembinaan Ketenagaan',
+              prioritas: 'tinggi',
+              tanggalMulai: '2026-12-18',
+              tenggatWaktu: '2026-12-27T16:00:00+08:00',
+              status: 'belum_selesai',
+              peranSaya: 'Analis Kepegawaian Ahli Muda',
+              jumlahPelaksana: 3,
+              daftarPelaksana: [
+                { id: 'pgw_001', nama: 'Rani Anggraini, S.Kom.' },
+              ],
+              laporan: null,
+              catatanDisposisi:
+                'Mohon utamakan penyusunan data capaian kinerja. Koordinasikan dengan seluruh pengelola kepegawaian bidang sebelum laporan diserahkan.',
+              lampiran: {
+                nama: 'Surat Tugas dan Format Laporan TT-2026-001.pdf',
+                ukuran: '248 KB',
+                url: '#',
+              },
+              kaban: {
+                nama: 'Drs. Hasanudin Mappalewa, M.Si.',
+                nip: '19680512 199003 1 004',
+                jabatan: 'Kepala Dinas Pendidikan',
+                persentase: 15,
+              },
+              sekretaris: {
+                nama: 'Dra. Sri Wahyuni, M.Pd.',
+                nip: '19720308 199803 2 003',
+                jabatan: 'Sekretaris Dinas Pendidikan',
+                persentase: 10,
+              },
+              kabid: {
+                nama: 'Drs. Abdul Rahman, M.Pd.',
+                nip: '19750921 200003 1 002',
+                jabatan: 'Kepala Bidang Pembinaan Ketenagaan',
+                persentase: 10,
+              },
+              pelaksana: [
+                {
+                  id: 'pgw_001',
+                  nama: 'Rani Anggraini, S.Kom.',
+                  nip: '19920315 201001 2 002',
+                  jabatan: 'Analis Kepegawaian Ahli Muda',
+                  persentase: 5,
+                  saya: true,
+                },
+              ],
+              statusPemotongan: 'bersyarat',
+              pemotongan: [
+                {
+                  urutan: 1,
+                  jabatan: 'Kaban / Kadis',
+                  nama: 'Drs. Hasanudin Mappalewa, M.Si.',
+                  nip: '19680512 199003 1 004',
+                  persentase: 15,
+                },
+              ],
+            },
+            meta: metaExample,
+          },
+        ),
+        401: error('Token tidak valid atau sudah kedaluwarsa.', {
+          code: 'UNAUTHORIZED',
+          message: 'Autentikasi diperlukan.',
+        }),
+        403: error('Pegawai bukan pelaksana tugas tambahan ini.', {
+          code: 'FORBIDDEN',
+          message: 'Anda tidak terdaftar sebagai pelaksana tugas tambahan ini.',
+        }),
+        404: error('Tugas tambahan tidak ditemukan.', {
+          code: 'TUGAS_NOT_FOUND',
+          message: 'Tugas tambahan tidak ditemukan.',
+        }),
+      },
+    },
+  }
+
   spec.components.schemas = {
     ...spec.components.schemas,
     Meta: metaSchema(),
@@ -1094,6 +1304,147 @@ function buildOpenApi(port) {
         istilah: { type: 'string' },
         definisi: { type: 'string' },
       },
+    },
+    TugasTambahanRingkas: {
+      type: 'object',
+      properties: {
+        id: { type: 'string', example: 'tt_001' },
+        kode: { type: 'string', example: 'TT-2026-001' },
+        judul: { type: 'string' },
+        ringkasan: { type: 'string' },
+        opd: { type: 'string' },
+        bidang: { type: 'string' },
+        prioritas: {
+          type: 'string',
+          enum: ['tinggi', 'sedang', 'rendah'],
+        },
+        tanggalMulai: { type: 'string', format: 'date' },
+        tenggatWaktu: { type: 'string', format: 'date-time' },
+        status: {
+          type: 'string',
+          enum: ['belum_selesai', 'terlambat', 'selesai'],
+        },
+        peranSaya: { type: 'string', nullable: true },
+        jumlahPelaksana: { type: 'integer', example: 3 },
+        daftarPelaksana: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              id: { type: 'string', example: 'pgw_001' },
+              nama: { type: 'string' },
+            },
+          },
+        },
+        laporan: {
+          nullable: true,
+          type: 'object',
+          properties: {
+            ringkasanHasil: { type: 'string' },
+            tanggalSelesai: { type: 'string', format: 'date-time' },
+          },
+        },
+      },
+    },
+    TugasPejabat: {
+      type: 'object',
+      properties: {
+        nama: { type: 'string' },
+        nip: { type: 'string' },
+        jabatan: { type: 'string' },
+        persentase: { type: 'number', example: 15 },
+      },
+    },
+    TugasPelaksana: {
+      type: 'object',
+      properties: {
+        id: { type: 'string', example: 'pgw_001' },
+        nama: { type: 'string' },
+        nip: { type: 'string' },
+        jabatan: { type: 'string' },
+        persentase: { type: 'number', example: 5 },
+        saya: { type: 'boolean' },
+      },
+    },
+    TugasPemotongan: {
+      type: 'object',
+      properties: {
+        urutan: { type: 'integer', example: 1 },
+        jabatan: { type: 'string', example: 'Kaban / Kadis' },
+        nama: { type: 'string', nullable: true },
+        nip: { type: 'string', nullable: true },
+        persentase: { type: 'number', example: 15 },
+        daftar: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              id: { type: 'string' },
+              nama: { type: 'string' },
+              nip: { type: 'string' },
+              saya: { type: 'boolean' },
+            },
+          },
+        },
+      },
+    },
+    TugasLaporan: {
+      nullable: true,
+      type: 'object',
+      properties: {
+        ringkasanHasil: { type: 'string' },
+        tanggalSelesai: { type: 'string', format: 'date-time' },
+        bukti: {
+          nullable: true,
+          type: 'object',
+          properties: {
+            nama: { type: 'string' },
+            ukuran: { type: 'string' },
+            url: { type: 'string' },
+          },
+        },
+        statusVerifikasi: {
+          type: 'string',
+          enum: ['menunggu', 'disetujui', 'ditolak'],
+        },
+      },
+    },
+    TugasTambahanDetail: {
+      allOf: [
+        { $ref: '#/components/schemas/TugasTambahanRingkas' },
+        {
+          type: 'object',
+          properties: {
+            deskripsi: { type: 'string' },
+            catatanDisposisi: { type: 'string', nullable: true },
+            lampiran: {
+              nullable: true,
+              type: 'object',
+              properties: {
+                nama: { type: 'string' },
+                ukuran: { type: 'string' },
+                url: { type: 'string' },
+              },
+            },
+            kaban: { $ref: '#/components/schemas/TugasPejabat' },
+            sekretaris: { $ref: '#/components/schemas/TugasPejabat' },
+            kabid: { $ref: '#/components/schemas/TugasPejabat' },
+            pelaksana: {
+              type: 'array',
+              items: { $ref: '#/components/schemas/TugasPelaksana' },
+            },
+            laporan: { $ref: '#/components/schemas/TugasLaporan' },
+            statusPemotongan: {
+              type: 'string',
+              enum: ['bersyarat', 'berlaku', 'tidak_berlaku'],
+            },
+            pemotongan: {
+              type: 'array',
+              items: { $ref: '#/components/schemas/TugasPemotongan' },
+            },
+          },
+        },
+      ],
     },
   }
 

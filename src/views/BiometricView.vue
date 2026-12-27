@@ -3,23 +3,14 @@ import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import {
   ArrowLeft,
-  Check,
   CircleCheck,
   Fingerprint,
   LoaderCircle,
-  RefreshCw,
   ShieldCheck,
-  Trash2,
   TriangleAlert,
 } from '@lucide/vue'
 import AppShell from '../components/AppShell.vue'
-import {
-  BiometricError,
-  getBiometricAuditLogs,
-  getBiometricStatus,
-  registerDeviceBiometric,
-  revokeBiometric,
-} from '../services/biometric.service'
+import { getBiometricStatus } from '../services/biometric.service'
 import { normalizeError } from '../services/error'
 import { useAuthStore } from '../stores/auth'
 
@@ -27,12 +18,8 @@ const auth = useAuthStore()
 const status = ref({ terdaftar: false, kredensial: null })
 const loading = ref(true)
 const registering = ref(false)
-const revoking = ref(false)
 const error = ref('')
 const actionMessage = ref('')
-const logs = ref([])
-const logsLoading = ref(true)
-const revokeDialog = ref(null)
 
 const registered = computed(() => Boolean(status.value.terdaftar))
 const credential = computed(() => status.value.kredensial)
@@ -40,7 +27,11 @@ const credential = computed(() => status.value.kredensial)
 function formatDateTime(value) {
   if (!value) return '—'
   return new Intl.DateTimeFormat('id-ID', {
-    day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
   }).format(new Date(value))
 }
 
@@ -56,58 +47,22 @@ async function loadStatus() {
   }
 }
 
-async function loadLogs() {
-  logsLoading.value = true
-  try {
-    logs.value = (await getBiometricAuditLogs()).items
-  } catch (err) {
-    error.value = normalizeError(err).message
-  } finally {
-    logsLoading.value = false
-  }
-}
-
 async function registerDevice() {
   registering.value = true
   error.value = ''
   actionMessage.value = ''
   try {
-    await registerDeviceBiometric({
-      userId: auth.nip || auth.user?.id || 'pegawai',
-      userName: auth.nip || 'pegawai@e-tpp.local',
-      displayName: auth.displayName,
-      timpa: registered.value,
-    })
-    await Promise.all([loadStatus(), loadLogs()])
+    await auth.registerBiometric()
+    await loadStatus()
     actionMessage.value = 'Fingerprint/biometrik perangkat berhasil diaktifkan.'
   } catch (err) {
-    error.value = err instanceof BiometricError ? err.message : normalizeError(err).message
+    error.value = normalizeError(err).message
   } finally {
     registering.value = false
   }
 }
 
-function openRevoke() { revokeDialog.value?.showModal() }
-function closeRevoke() { revokeDialog.value?.close() }
-
-async function confirmRevoke() {
-  revoking.value = true
-  try {
-    await revokeBiometric()
-    closeRevoke()
-    await Promise.all([loadStatus(), loadLogs()])
-    actionMessage.value = 'Biometrik perangkat berhasil dinonaktifkan.'
-  } catch (err) {
-    error.value = normalizeError(err).message
-  } finally {
-    revoking.value = false
-  }
-}
-
-onMounted(() => {
-  loadStatus()
-  loadLogs()
-})
+onMounted(loadStatus)
 </script>
 
 <template>
@@ -154,33 +109,22 @@ onMounted(() => {
         <p class="mt-4 rounded-xl bg-brand-50/60 p-3 text-[10.5px] leading-relaxed text-[#565163]">
           Sidik jari, Face ID, atau PIN perangkat diproses oleh perangkat Anda. e-TPP hanya menyimpan credential ID WebAuthn, bukan data biometrik mentah.
         </p>
-        <button type="button" class="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand text-[12.5px] font-bold text-paper disabled:opacity-70" :disabled="loading || registering" @click="registerDevice">
+        <button
+          v-if="!registered && !loading"
+          type="button"
+          class="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand text-[12.5px] font-bold text-paper disabled:opacity-70"
+          :disabled="registering"
+          @click="registerDevice"
+        >
           <LoaderCircle v-if="registering" class="h-4 w-4 animate-spin" aria-hidden="true" />
           <Fingerprint v-else class="h-4 w-4" aria-hidden="true" />
-          {{ registering ? 'Meminta verifikasi perangkat…' : (registered ? 'Daftarkan Ulang Perangkat' : 'Aktifkan Fingerprint') }}
+          {{ registering ? 'Meminta verifikasi perangkat…' : 'Aktifkan Fingerprint' }}
         </button>
-        <button v-if="registered" type="button" class="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-danger/25 bg-white text-[12px] font-bold text-danger" :disabled="revoking" @click="openRevoke">
-          <Trash2 class="h-4 w-4" aria-hidden="true" /> Nonaktifkan biometrik
-        </button>
-      </section>
-
-      <section class="enter mt-5" aria-label="Riwayat biometrik perangkat">
-        <div class="mb-2 flex items-center justify-between"><h2 class="text-[13px] font-extrabold">Riwayat aktivitas</h2><button type="button" class="inline-flex min-h-[36px] items-center gap-1 text-[10.5px] font-semibold text-brand" @click="loadLogs"><RefreshCw class="h-3.5 w-3.5" aria-hidden="true" />Muat ulang</button></div>
-        <div v-if="logsLoading" class="flex justify-center rounded-2xl border border-line bg-white p-4 text-[10.5px] text-muted">Memuat riwayat…</div>
-        <ul v-else class="divide-line/80 overflow-hidden rounded-3xl divide-y border border-line bg-white shadow-soft">
-          <li v-for="log in logs" :key="log.id" class="flex items-start gap-3 p-3.5"><Check class="mt-0.5 h-4 w-4 shrink-0 text-ok" aria-hidden="true" /><div><p class="text-[11.5px] font-semibold">{{ log.aksi === 'cabut' ? 'Penonaktifan' : 'Pendaftaran perangkat' }}</p><p class="mt-0.5 text-[9.5px] text-muted">{{ formatDateTime(log.dibuatPada) }}</p></div></li>
-          <li v-if="!logs.length" class="p-5 text-center text-[10.5px] text-muted">Belum ada aktivitas biometrik.</li>
-        </ul>
+        <p v-else-if="registered" class="mt-3 flex items-start gap-1.5 rounded-xl bg-brand-50/60 p-3 text-[10.5px] leading-relaxed text-[#565163]">
+          <ShieldCheck class="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand" aria-hidden="true" />
+          Perangkat ini sudah terdaftar dan akan diverifikasi biometrik setiap kali aplikasi dibuka kembali.
+        </p>
       </section>
     </main>
-
-    <dialog ref="revokeDialog" aria-labelledby="revoke-title" @click.self="closeRevoke">
-      <div class="dialog-card rounded-3xl bg-paper p-5 shadow-lift">
-        <Trash2 class="h-5 w-5 text-danger" aria-hidden="true" />
-        <h2 id="revoke-title" class="mt-3 text-lg font-extrabold">Nonaktifkan biometrik perangkat?</h2>
-        <p class="mt-1 text-[11.5px] leading-relaxed text-muted">Credential perangkat akan dicabut dari akun ini.</p>
-        <div class="mt-5 grid grid-cols-2 gap-2"><button type="button" class="h-11 rounded-xl border border-line bg-white text-[12.5px] font-bold" @click="closeRevoke">Batal</button><button type="button" class="h-11 rounded-xl bg-danger text-[12.5px] font-bold text-white disabled:opacity-70" :disabled="revoking" @click="confirmRevoke">{{ revoking ? 'Memproses…' : 'Nonaktifkan' }}</button></div>
-      </div>
-    </dialog>
   </AppShell>
 </template>

@@ -2,17 +2,25 @@ import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import './style.css'
 import App from './App.vue'
-import router from './router'
 import { useAuthStore } from './stores/auth'
 import { initPwa } from './services/pwa'
 
-const app = createApp(App)
-const pinia = createPinia()
+async function start() {
+  const app = createApp(App)
+  const pinia = createPinia()
 
-app.use(pinia)
+  app.use(pinia)
 
-useAuthStore().bootstrap()
-initPwa()
+  const auth = useAuthStore()
+  const ready = auth.bootstrap()
+  initPwa()
 
-app.use(router)
-router.isReady().then(() => app.mount('#app'))
+  const { default: router } = await import('./router')
+
+  app.use(router)
+  await router.isReady()
+  await ready
+  app.mount('#app')
+}
+
+start()

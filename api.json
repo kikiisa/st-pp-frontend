@@ -3,7 +3,7 @@
   "info": {
     "title": "e-TPP Biometric API",
     "version": "1.0.0",
-    "description": "Spesifikasi API biometrik perangkat (WebAuthn) untuk aplikasi e-TPP Kabupaten Gorontalo. Data biometrik mentah tidak pernah dikirim ke server; browser dan sistem operasi memverifikasi fingerprint, Face ID, Windows Hello, atau PIN perangkat, lalu hanya credential ID WebAuthn, kunci publik, dan metadata perangkat yang disimpan."
+    "description": "Spesifikasi API biometrik perangkat (WebAuthn) untuk aplikasi e-TPP Kabupaten Gorontalo. Data biometrik mentah tidak pernah dikirim ke server; browser dan sistem operasi memverifikasi biometrik perangkat, lalu hanya credential ID WebAuthn, kunci publik, dan metadata perangkat yang disimpan."
   },
   "servers": [
     {
@@ -26,7 +26,7 @@
       "post": {
         "tags": ["Pendaftaran Biometrik"],
         "summary": "Daftarkan biometrik perangkat (WebAuthn)",
-        "description": "Mendaftarkan credential WebAuthn yang dibuat oleh browser melalui `navigator.credentials.create` dengan platform authenticator (fingerprint, Face ID, Windows Hello, atau PIN perangkat). Server hanya menyimpan credential ID, kunci publik, dan metadata perangkat. Jika pegawai sudah memiliki credential aktif, permintaan ditolak dengan 409 kecuali `timpa` bernilai true.",
+        "description": "Mendaftarkan credential WebAuthn yang dibuat oleh browser melalui `navigator.credentials.create` dengan platform authenticator (biometrik perangkat atau PIN). Server hanya menyimpan credential ID, kunci publik, dan metadata perangkat. Jika pegawai sudah memiliki credential aktif, permintaan ditolak dengan 409 kecuali `timpa` bernilai true.",
         "operationId": "registerDeviceBiometric",
         "security": [
           {
@@ -74,6 +74,11 @@
                     },
                     "terdaftarPada": "2026-12-16T08:30:00+08:00",
                     "diperbaruiPada": "2026-12-16T08:30:00+08:00"
+                  },
+                  "meta": {
+                    "sinkron": "2026-12-12T08:12:00+08:00",
+                    "sumber": ["SIMGAJI", "SIMPEG"],
+                    "requestId": "req_mxqvyxdg"
                   }
                 }
               }
@@ -171,8 +176,13 @@
                         "userAgent": "Mozilla/5.0 (Linux; Android 14)"
                       },
                       "terdaftarPada": "2026-12-16T08:30:00+08:00",
-                      "diperbaruiPada": "2026-12-16T08:30:00+08:00"
+                      "diperbaruiPada": "2026-12-16T09:30:00+08:00"
                     }
+                  },
+                  "meta": {
+                    "sinkron": "2026-12-12T08:12:00+08:00",
+                    "sumber": ["SIMGAJI", "SIMPEG"],
+                    "requestId": "req_mxqvyxdg"
                   }
                 }
               }
@@ -297,25 +307,45 @@
                 "example": {
                   "data": [
                     {
-                      "id": "bal_01JHF9A1B2C3D4E5F6G7H8J9K0",
-                      "aksi": "daftar",
+                      "id": "bal_01JHF9C3D4E5F6G7H8J9K0L1M2",
+                      "pegawaiId": "pgw_001",
+                      "credentialId": "bio_01JHF8Z6Q4X9R2T7V3M5N8K1P0",
+                      "aksi": "daftar_ulang",
                       "hasil": "berhasil",
-                      "skorKecocokan": null,
                       "alamatIp": "10.10.1.25",
-                      "dibuatPada": "2026-12-16T08:30:00+08:00"
+                      "userAgent": "Mozilla/5.0 (Linux; Android 14)",
+                      "pesanKesalahan": null,
+                      "dibuatPada": "2026-12-16T09:30:00+08:00"
                     },
                     {
                       "id": "bal_01JHF9B2C3D4E5F6G7H8J9K0L1",
+                      "pegawaiId": "pgw_001",
+                      "credentialId": "bio_01JHF8Z6Q4X9R2T7V3M5N8K1P0",
                       "aksi": "cabut",
                       "hasil": "berhasil",
-                      "skorKecocokan": null,
                       "alamatIp": "10.10.1.25",
+                      "userAgent": "Mozilla/5.0 (Linux; Android 14)",
+                      "pesanKesalahan": null,
                       "dibuatPada": "2026-12-16T09:12:00+08:00"
+                    },
+                    {
+                      "id": "bal_01JHF9A1B2C3D4E5F6G7H8J9K0",
+                      "pegawaiId": "pgw_001",
+                      "credentialId": "bio_01JHF8Z6Q4X9R2T7V3M5N8K1P0",
+                      "aksi": "daftar",
+                      "hasil": "berhasil",
+                      "alamatIp": "10.10.1.25",
+                      "userAgent": "Mozilla/5.0 (Linux; Android 14)",
+                      "pesanKesalahan": null,
+                      "dibuatPada": "2026-12-16T08:30:00+08:00"
                     }
                   ],
                   "meta": {
-                    "jumlah": 2,
-                    "berikutnya": "2026-12-16T09:12:00+08:00"
+                    "jumlah": 3,
+                    "berikutnya": null,
+                    "sinkron": "2026-12-12T08:12:00+08:00",
+                    "sumber": ["SIMGAJI", "SIMPEG"],
+                    "requestId": "req_mxqvyxdg"
                   }
                 }
               }
@@ -482,6 +512,16 @@
             "type": "string",
             "example": "bal_01JHF9A1B2C3D4E5F6G7H8J9K0"
           },
+          "pegawaiId": {
+            "type": "string",
+            "nullable": true,
+            "example": "pgw_001"
+          },
+          "credentialId": {
+            "type": "string",
+            "nullable": true,
+            "example": "bio_01JHF8Z6Q4X9R2T7V3M5N8K1P0"
+          },
           "aksi": {
             "type": "string",
             "enum": ["daftar", "daftar_ulang", "cabut"],
@@ -492,14 +532,19 @@
             "enum": ["berhasil", "gagal"],
             "example": "berhasil"
           },
-          "skorKecocokan": {
-            "type": "number",
-            "nullable": true,
-            "example": null
-          },
           "alamatIp": {
             "type": "string",
             "example": "10.10.1.25"
+          },
+          "userAgent": {
+            "type": "string",
+            "nullable": true,
+            "example": "Mozilla/5.0 (Linux; Android 14)"
+          },
+          "pesanKesalahan": {
+            "type": "string",
+            "nullable": true,
+            "example": null
           },
           "dibuatPada": {
             "type": "string",
@@ -522,13 +567,29 @@
             "properties": {
               "jumlah": {
                 "type": "integer",
-                "example": 2
+                "example": 3
               },
               "berikutnya": {
                 "type": "string",
                 "nullable": true,
                 "format": "date-time",
-                "example": "2026-12-16T09:12:00+08:00"
+                "example": null
+              },
+              "sinkron": {
+                "type": "string",
+                "format": "date-time",
+                "example": "2026-12-12T08:12:00+08:00"
+              },
+              "sumber": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "example": ["SIMGAJI", "SIMPEG"]
+              },
+              "requestId": {
+                "type": "string",
+                "example": "req_mxqvyxdg"
               }
             }
           }
@@ -701,11 +762,6 @@
             "constraints": "NOT NULL"
           },
           {
-            "name": "skor_kecocokan",
-            "type": "DECIMAL(5,4)",
-            "constraints": "NULL"
-          },
-          {
             "name": "alamat_ip",
             "type": "VARCHAR(45)",
             "constraints": "NULL"
@@ -774,7 +830,6 @@
       "  credential_id CHAR(26) NULL,",
       "  aksi ENUM('daftar','daftar_ulang','cabut') NOT NULL,",
       "  hasil ENUM('berhasil','gagal') NOT NULL,",
-      "  skor_kecocokan DECIMAL(5,4) NULL,",
       "  alamat_ip VARCHAR(45) NULL,",
       "  user_agent VARCHAR(255) NULL,",
       "  pesan_kesalahan VARCHAR(255) NULL,",

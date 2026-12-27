@@ -22,7 +22,7 @@ onBeforeUnmount(() => clearTimeout(splashTimer))
   <SplashScreen v-if="showSplash" @skip="showSplash = false" />
   <RouterView v-else />
   <WelcomeDialog
-    v-if="!showSplash && auth.showWelcome"
+    v-if="!showSplash && auth.isAuthenticated && auth.showWelcome"
     :user="auth.user"
     :fallback="auth.tokenPayload"
     :loading="auth.loadingUser"

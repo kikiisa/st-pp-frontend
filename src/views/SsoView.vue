@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import {
   ArrowRight,
   Database,
@@ -20,14 +20,76 @@ const router = useRouter()
 const loading = ref(false)
 const loginError = ref('')
 
+const mode = computed(() => {
+  if (auth.phase === 'awaiting-biometric') {
+    return auth.biometricAction === 'register' ? 'register' : 'verify'
+  }
+
+  if (auth.hasToken && auth.phase === 'error') {
+    return 'resume'
+  }
+
+  return 'login'
+})
+
+const busy = computed(() => loading.value || auth.isBusy)
+
+const title = computed(() => {
+  if (auth.phase === 'checking') return 'Memeriksa sesi'
+  if (mode.value === 'verify') return 'Verifikasi biometrik'
+  if (mode.value === 'register') return 'Aktifkan biometrik perangkat'
+  return 'Pilih metode masuk'
+})
+
+const description = computed(() => {
+  if (auth.phase === 'checking') {
+    return 'Memeriksa token SSO dan status perangkat Anda.'
+  }
+  if (mode.value === 'verify') {
+    return 'Gunakan sidik jari, Face ID, atau PIN perangkat untuk membuka sesi.'
+  }
+  if (mode.value === 'register') {
+    return 'Daftarkan sidik jari atau Face ID perangkat ini setelah masuk.'
+  }
+  return 'Gunakan akun resmi Kabupaten Gorontalo.'
+})
+
+const buttonEyebrow = computed(() => {
+  if (mode.value === 'verify') return 'Verifikasi dengan'
+  if (mode.value === 'register') return 'Aktifkan'
+  if (mode.value === 'resume') return 'Lanjutkan'
+  return 'Masuk dengan'
+})
+
+const buttonLabel = computed(() => {
+  if (busy.value) {
+    if (auth.phase === 'checking') return 'Memeriksa perangkat'
+    if (mode.value === 'register') return 'Mendaftarkan perangkat'
+    return 'Memverifikasi biometrik'
+  }
+  if (mode.value === 'verify') return 'Biometrik Perangkat'
+  if (mode.value === 'register') return 'Fingerprint / Face ID'
+  if (mode.value === 'resume') return 'Cek Ulang Sesi'
+  return 'SSO Kabupaten Gorontalo'
+})
+
+const displayError = computed(() => loginError.value || auth.error)
+
 async function handleLogin() {
   loginError.value = ''
   loading.value = true
 
   try {
-    const payload = await auth.loginWithSso()
+    if (mode.value === 'verify' || mode.value === 'register') {
+      await auth.continueBiometric()
+    } else if (mode.value === 'resume') {
+      await auth.resume()
+    } else {
+      auth.loginWithSso()
+      return
+    }
 
-    if (payload) {
+    if (auth.isAuthenticated) {
       const redirect =
         typeof route.query.redirect === 'string' &&
         route.query.redirect.startsWith('/')
@@ -40,7 +102,7 @@ async function handleLogin() {
     loginError.value =
       error?.response?.data?.error?.message ||
       error?.message ||
-      'Gagal memulai sesi masuk. Silakan coba lagi.'
+      'Gagal memproses sesi masuk. Silakan coba lagi.'
   } finally {
     loading.value = false
   }
@@ -75,7 +137,7 @@ const highlights = [
           </div>
           <div>
             <p class="text-[15px] leading-none font-extrabold tracking-tight">
-              STPP
+              ST-TPP
             </p>
             <p
               class="mt-1 text-[9px] font-semibold tracking-[.14em] text-muted uppercase"
@@ -106,10 +168,10 @@ const highlights = [
                   id="sso-title"
                   class="text-[15px] leading-tight font-extrabold"
                 >
-                  Pilih metode masuk
+                  {{ title }}
                 </h1>
                 <p class="mt-0.5 text-[10.5px] text-muted">
-                  Gunakan akun resmi Kabupaten Gorontalo.
+                  {{ description }}
                 </p>
               </div>
             </div>
@@ -117,7 +179,7 @@ const highlights = [
             <button
               type="button"
               class="group mt-4 flex w-full items-center justify-between gap-3 rounded-2xl bg-brand p-2 pl-4 text-left text-paper shadow-sm transition hover:bg-brand-600 active:scale-[.99] disabled:opacity-70"
-              :disabled="loading"
+              :disabled="busy"
               @click="handleLogin"
             >
               <span class="flex min-w-0 items-center gap-3">
@@ -132,11 +194,11 @@ const highlights = [
                 <span class="min-w-0">
                   <span
                     class="block text-[9px] font-bold tracking-[.14em] text-brand-100/80 uppercase"
-                    >Masuk dengan</span
+                    >{{ buttonEyebrow }}</span
                   >
                   <span
                     class="block truncate text-[13.5px] leading-tight font-extrabold"
-                    >SSO Kabupaten Gorontalo</span
+                    >{{ buttonLabel }}</span
                   >
                 </span>
               </span>
@@ -144,7 +206,7 @@ const highlights = [
                 class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-paper text-brand"
               >
                 <LoaderCircle
-                  v-if="loading"
+                  v-if="busy"
                   class="h-4 w-4 animate-spin"
                   aria-hidden="true"
                 />
@@ -157,17 +219,17 @@ const highlights = [
             </button>
 
             <p
-              v-if="loginError"
+              v-if="displayError"
               class="mt-2 flex items-start gap-1.5 rounded-xl bg-danger-soft/60 p-2.5 text-[10px] leading-relaxed text-danger"
               role="alert"
             >
               <TriangleAlert class="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              {{ loginError }}
+              {{ displayError }}
             </p>
 
             <p class="mt-3 flex items-start gap-1.5 text-[10px] leading-relaxed text-muted">
               <ShieldCheck class="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand" aria-hidden="true" />
-              Fingerprint atau biometrik perangkat dapat diaktifkan setelah masuk melalui Pengaturan Akun.
+              Token SSO disimpan di cookie aman dan sesi diverifikasi dengan biometrik perangkat.
             </p>
           </div>
         </section>
@@ -180,7 +242,7 @@ const highlights = [
           Sumber data: EKINERJA &amp; SAKIP
         </p>
         <p class="mt-1 text-[10px] text-muted/80">
-          ST-PP v1.0.0
+          ST-PP v1.1.0
         </p>
         <p class="mt-2">
           <a

@@ -1,0 +1,301 @@
+openapi: 3.0.3
+info:
+  title: e-TPP - Alur Login Frontend
+  version: 1.0.0
+  description: |
+    Hanya endpoint yang dipakai FE untuk login SSO dan biometrik.
+
+    1. FE mengarahkan browser ke halaman SSO (bukan API ini):
+       `{VITE_SSO_LOGIN_URL}?client_id={VITE_SSO_CLIENT_ID}&redirect_uri={VITE_SSO_REDIRECT_URI}`
+       (`redirect_uri` hanya dikirim bila diisi).
+    2. SSO kembali ke FE membawa `?token=` atau `?access_token=` (bisa juga di `#`).
+    3. FE menyimpan token di cookie `etpp_sso`. Token diperiksa pada request berikutnya.
+    4. Cek perangkat: `POST /auth/biometric/device/check` bila FE punya credentialId,
+       jika tidak `GET /biometric/status`.
+    5. Belum terdaftar: `GET /user/info` lalu `POST /auth/biometric/device/register`.
+    6. Sudah terdaftar di perangkat ini: `challenge` lalu `verify`, kemudian `GET /user/info`.
+    7. Aplikasi dibuka ulang: `POST /auth/session/lock`, lalu ulangi langkah 6.
+    8. Keluar: `POST /auth/session/lock`, lalu FE menghapus cookie.
+
+    Semua endpoint memakai `Authorization: Bearer <token SSO>`. Backend tidak membaca cookie.
+servers:
+  - url: https://stpp-stg.artva.my.id/v1
+    description: Staging
+  - url: http://localhost:7000/v1
+    description: Lokal
+security:
+  - ssoBearer: []
+tags:
+  - name: Sesi
+  - name: Biometrik
+  - name: Profil
+paths:
+  /auth/session/lock:
+    post:
+      tags: [Sesi]
+      summary: Kunci sesi (biometrik harus diverifikasi lagi)
+      responses:
+        '204': { description: Terkunci }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /biometric/status:
+    get:
+      tags: [Biometrik]
+      summary: Status pendaftaran biometrik
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      terdaftar: { type: boolean }
+                      kredensial:
+                        allOf: [{ $ref: '#/components/schemas/Kredensial' }]
+                        nullable: true
+        '401': { $ref: '#/components/responses/BioUnauthorized' }
+        '403': { $ref: '#/components/responses/BioForbidden' }
+  /auth/biometric/device/check:
+    post:
+      tags: [Biometrik]
+      summary: Apakah perangkat ini yang terdaftar
+      requestBody: { $ref: '#/components/requestBodies/CredentialId' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      terdaftar: { type: boolean }
+                      perangkatSesuai: { type: boolean }
+                      perluDaftar: { type: boolean }
+        '400': { $ref: '#/components/responses/BioBadRequest' }
+        '401': { $ref: '#/components/responses/BioUnauthorized' }
+        '403': { $ref: '#/components/responses/BioForbidden' }
+  /auth/biometric/device/register:
+    post:
+      tags: [Biometrik]
+      summary: Daftarkan perangkat
+      description: Kredensial dibuat di browser dengan `navigator.credentials.create`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [metode, credentialId, publicKey]
+              properties:
+                metode: { type: string, enum: [perangkat] }
+                credentialId: { $ref: '#/components/schemas/CredentialId' }
+                publicKey: { type: string, minLength: 16, maxLength: 4096, description: 'SPKI atau COSE, base64url' }
+                perangkat:
+                  type: object
+                  properties:
+                    platform: { type: string, maxLength: 100 }
+                    userAgent: { type: string, maxLength: 255 }
+      responses:
+        '201':
+          description: Terdaftar dan token langsung terverifikasi
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/Kredensial' }
+        '400': { $ref: '#/components/responses/BioBadRequest' }
+        '401': { $ref: '#/components/responses/BioUnauthorized' }
+        '403': { $ref: '#/components/responses/BioForbidden' }
+        '409':
+          description: BIOMETRIC_ALREADY_REGISTERED
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BioError' }
+  /auth/biometric/challenge:
+    post:
+      tags: [Biometrik]
+      summary: Minta challenge (sekali pakai, 2 menit)
+      requestBody: { $ref: '#/components/requestBodies/CredentialId' }
+      responses:
+        '200':
+          description: Opsi untuk navigator.credentials.get
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      challenge: { type: string }
+                      rpId: { type: string, example: localhost }
+                      timeout: { type: integer, example: 120000 }
+                      userVerification: { type: string, example: required }
+                      allowCredentials:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            type: { type: string, example: public-key }
+                            id: { type: string }
+        '400': { $ref: '#/components/responses/BioBadRequest' }
+        '401': { $ref: '#/components/responses/BioUnauthorized' }
+        '403': { $ref: '#/components/responses/BioForbidden' }
+        '429': { $ref: '#/components/responses/BioRateLimit' }
+        '503': { $ref: '#/components/responses/BioUnavailable' }
+  /auth/biometric/verify:
+    post:
+      tags: [Biometrik]
+      summary: Verifikasi tanda tangan perangkat
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [credentialId, clientDataJSON, authenticatorData, signature]
+              properties:
+                credentialId: { $ref: '#/components/schemas/CredentialId' }
+                clientDataJSON: { type: string, maxLength: 4096, description: base64url }
+                authenticatorData: { type: string, maxLength: 4096, description: base64url }
+                signature: { type: string, maxLength: 4096, description: base64url }
+      responses:
+        '200':
+          description: Token ditandai lolos biometrik (tidak ada token baru)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      terverifikasi: { type: boolean, example: true }
+        '400': { $ref: '#/components/responses/BioBadRequest' }
+        '401': { $ref: '#/components/responses/BioUnauthorized' }
+        '403': { $ref: '#/components/responses/BioForbidden' }
+        '429': { $ref: '#/components/responses/BioRateLimit' }
+        '503': { $ref: '#/components/responses/BioUnavailable' }
+  /user/info:
+    get:
+      tags: [Profil]
+      summary: Info pegawai pemilik token
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { $ref: '#/components/schemas/Pegawai' }
+                  meta:
+                    type: object
+                    properties:
+                      sinkron: { type: string }
+                      sumber: { type: array, items: { type: string } }
+                      requestId: { type: string }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+components:
+  securitySchemes:
+    ssoBearer: { type: http, scheme: bearer, bearerFormat: JWT }
+  requestBodies:
+    CredentialId:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [credentialId]
+            properties:
+              credentialId: { $ref: '#/components/schemas/CredentialId' }
+  schemas:
+    CredentialId:
+      type: string
+      minLength: 8
+      maxLength: 512
+      description: base64url
+    Kredensial:
+      type: object
+      properties:
+        id: { type: string, example: bio_01J... }
+        pegawaiId: { type: string }
+        metode: { type: string, example: perangkat }
+        credentialId: { type: string }
+        status: { type: string, enum: [aktif, dicabut] }
+        perangkat:
+          type: object
+          properties:
+            platform: { type: string, nullable: true }
+            userAgent: { type: string, nullable: true }
+        terdaftarPada: { type: string, format: date-time }
+        diperbaruiPada: { type: string, format: date-time }
+    Pegawai:
+      type: object
+      properties:
+        id: { type: string }
+        nama: { type: string }
+        inisial: { type: string }
+        nip: { type: string, example: '19831214 201101 1 001' }
+        jabatan: { type: string }
+        unitKerja: { type: string }
+        instansi: { type: string }
+        statusPegawai: { type: string }
+        golongan: { type: string, nullable: true }
+        atribut:
+          type: object
+          properties:
+            statusAktif: { type: boolean }
+            warna: { type: string, enum: [ok, bad] }
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code: { type: string }
+            message: { type: string }
+            details: { nullable: true }
+    BioError:
+      type: object
+      properties:
+        code: { type: string }
+        message: { type: string }
+  responses:
+    Unauthorized:
+      description: UNAUTHORIZED
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    Forbidden:
+      description: FORBIDDEN atau ACCOUNT_INACTIVE
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    RateLimit:
+      description: RATE_LIMITED
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    Unavailable:
+      description: SOURCE_UNAVAILABLE (SSO atau API ASN)
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    BioBadRequest:
+      description: BAD_REQUEST
+      content: { application/json: { schema: { $ref: '#/components/schemas/BioError' } } }
+    BioUnauthorized:
+      description: UNAUTHORIZED atau BIOMETRIC_FAILED
+      content: { application/json: { schema: { $ref: '#/components/schemas/BioError' } } }
+    BioForbidden:
+      description: FORBIDDEN, ACCOUNT_INACTIVE, atau BIOMETRIC_VERIFY_REQUIRED
+      content: { application/json: { schema: { $ref: '#/components/schemas/BioError' } } }
+    BioRateLimit:
+      description: RATE_LIMITED
+      content: { application/json: { schema: { $ref: '#/components/schemas/BioError' } } }
+    BioUnavailable:
+      description: BIOMETRIC_NOT_CONFIGURED atau SOURCE_UNAVAILABLE
+      content: { application/json: { schema: { $ref: '#/components/schemas/BioError' } } }

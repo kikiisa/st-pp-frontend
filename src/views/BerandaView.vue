@@ -4,13 +4,17 @@ import { useRouter } from 'vue-router'
 import {
   ArrowRight,
   Bell,
+  CalendarClock,
   ChevronDown,
   CircleCheck,
+  ClipboardList,
   Clock,
   Download,
   Info,
   LifeBuoy,
+  ListChecks,
   LoaderCircle,
+  MapPin,
   Percent,
   RefreshCw,
   RotateCcwClock,
@@ -24,6 +28,7 @@ import BottomNav from '../components/BottomNav.vue'
 import { useAuthStore } from '../stores/auth'
 import { downloadSlipPdf, getRingkasan } from '../services/tpp.service'
 import { getNotifikasi, markNotifRead } from '../services/notifikasi.service'
+import { getTugasTambahan } from '../services/tugasTambahan.service'
 import { normalizeError } from '../services/error'
 
 const auth = useAuthStore()
@@ -36,6 +41,10 @@ const notifItems = ref([])
 const notifMeta = ref({ belumDibaca: 0 })
 const notifLoading = ref(false)
 const notifError = ref('')
+const tugasItems = ref([])
+const tugasMeta = ref({ total: 0, belumSelesai: 0 })
+const tugasLoading = ref(false)
+const tugasError = ref('')
 
 const initials = computed(() => {
   const name = auth.displayName || ''
@@ -122,6 +131,48 @@ const notifications = computed(() =>
   })),
 )
 
+const tugasStatusMap = {
+  belum_selesai: { label: 'Berjalan', tone: 'bg-brand-50 text-brand' },
+  terlambat: { label: 'Terlambat', tone: 'bg-danger-soft text-danger' },
+  selesai: { label: 'Selesai', tone: 'bg-[#e7f3ee] text-ok' },
+}
+
+const prioritasMap = {
+  tinggi: { label: 'Tinggi', tone: 'bg-danger-soft text-danger' },
+  sedang: { label: 'Sedang', tone: 'bg-[#fbf3df] text-[#8a5a0b]' },
+  rendah: { label: 'Rendah', tone: 'bg-brand-50 text-brand' },
+}
+
+function sisaWaktu(value) {
+  const diff = new Date(value).getTime() - Date.now()
+  if (diff <= 0) return 'Melewati tenggat'
+  const hours = Math.ceil(diff / 3600000)
+  if (hours < 24) return `${hours} jam lagi`
+  return `${Math.ceil(hours / 24)} hari lagi`
+}
+
+const tugasList = computed(() =>
+  tugasItems.value.map((item) => {
+    const status = tugasStatusMap[item.status] || tugasStatusMap.belum_selesai
+    const prioritas = prioritasMap[item.prioritas] || prioritasMap.sedang
+    return {
+      ...item,
+      statusLabel: status.label,
+      statusTone: status.tone,
+      prioritasLabel: prioritas.label,
+      prioritasTone: prioritas.tone,
+      deadlineLabel: formatDate(item.tenggatWaktu, {
+        hour: '2-digit',
+        minute: '2-digit',
+      }),
+      waktuLabel:
+        item.status === 'selesai'
+          ? `Selesai ${formatDate(item.laporan?.tanggalSelesai)}`
+          : sisaWaktu(item.tenggatWaktu),
+    }
+  }),
+)
+
 const quickActions = computed(() => [
   {
     action: 'slip',
@@ -178,6 +229,25 @@ async function loadRingkasan() {
   } finally {
     loading.value = false
   }
+}
+
+async function loadTugasTambahan() {
+  if (!auth.isPegawai) return
+  tugasLoading.value = true
+  tugasError.value = ''
+  try {
+    const result = await getTugasTambahan({ per_page: 5 })
+    tugasItems.value = result.items
+    tugasMeta.value = result.meta
+  } catch (error) {
+    tugasError.value = normalizeError(error).message
+  } finally {
+    tugasLoading.value = false
+  }
+}
+
+function openTugasDetail(item) {
+  router.push({ name: 'tugas-tambahan-detail', params: { id: item.id } })
 }
 
 async function loadNotifikasi() {
@@ -245,6 +315,7 @@ function openRiwayat() {
 onMounted(() => {
   loadRingkasan()
   loadNotifikasi()
+  loadTugasTambahan()
 })
 </script>
 
@@ -406,6 +477,142 @@ onMounted(() => {
             Lihat rincian
             <ArrowRight class="arrow-slide h-4 w-4" aria-hidden="true" />
           </a>
+        </div>
+      </section>
+
+      <section
+        v-if="auth.isPegawai && (tugasLoading || tugasError || tugasList.length)"
+        class="enter mt-5"
+        style="--d: 0.05s"
+        aria-labelledby="tugas-heading"
+      >
+        <div class="mb-2 flex items-end justify-between gap-3">
+          <div>
+            <p class="eyebrow">Penugasan untuk Anda</p>
+            <h2
+              id="tugas-heading"
+              class="mt-0.5 flex items-center gap-1.5 text-[13px] font-extrabold"
+            >
+              <ClipboardList class="h-4 w-4 text-brand" aria-hidden="true" />
+              Tugas Tambahan
+            </h2>
+          </div>
+          <span
+            v-if="tugasMeta.belumSelesai > 0"
+            class="shrink-0 rounded-full bg-danger-soft px-2.5 py-1 text-[9.5px] font-bold text-danger"
+          >
+            {{ tugasMeta.belumSelesai }} belum selesai
+          </span>
+        </div>
+
+        <div
+          v-if="tugasError"
+          class="flex items-start gap-2 rounded-2xl border border-danger/20 bg-danger-soft/60 p-3 text-[10.5px] leading-relaxed text-danger"
+          role="alert"
+        >
+          <TriangleAlert class="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>{{ tugasError }}</span>
+        </div>
+
+        <div
+          v-if="tugasLoading"
+          class="flex items-center justify-center gap-2 rounded-3xl border border-line bg-white p-5 text-[11px] font-semibold text-muted shadow-soft"
+        >
+          <LoaderCircle
+            class="h-4 w-4 animate-spin text-brand"
+            aria-hidden="true"
+          />
+          Memuat tugas tambahan…
+        </div>
+
+        <template v-else-if="tugasList.length">
+          <div class="space-y-2.5">
+            <article
+              v-for="item in tugasList"
+              :key="item.id"
+              class="rounded-3xl border bg-white p-4 shadow-soft"
+              :class="
+                item.status === 'terlambat'
+                  ? 'border-danger/30'
+                  : 'border-line'
+              "
+            >
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <p
+                    class="text-[9px] font-semibold tracking-wider text-muted uppercase"
+                  >
+                    {{ item.kode }}
+                  </p>
+                  <h3 class="mt-1 text-[12.5px] leading-snug font-extrabold">
+                    {{ item.judul }}
+                  </h3>
+                </div>
+                <span
+                  class="shrink-0 rounded-full px-2 py-1 text-[9px] font-bold"
+                  :class="item.statusTone"
+                >
+                  {{ item.statusLabel }}
+                </span>
+              </div>
+
+              <div class="mt-2.5 flex flex-wrap gap-1.5">
+                <span
+                  class="rounded-full px-2 py-1 text-[9px] font-semibold"
+                  :class="item.prioritasTone"
+                >
+                  Prioritas {{ item.prioritasLabel }}
+                </span>
+                <span
+                  class="inline-flex items-center gap-1 rounded-full bg-paper px-2 py-1 text-[9px] font-semibold text-muted"
+                >
+                  <CalendarClock class="h-3 w-3" aria-hidden="true" />
+                  {{ item.deadlineLabel }}
+                </span>
+                <span
+                  class="inline-flex items-center gap-1 rounded-full bg-paper px-2 py-1 text-[9px] font-semibold text-muted"
+                >
+                  <MapPin class="h-3 w-3" aria-hidden="true" />
+                  {{ item.bidang }}
+                </span>
+              </div>
+
+              <p class="mt-2.5 line-clamp-2 text-[10.5px] leading-relaxed text-muted">
+                {{ item.ringkasan }}
+              </p>
+
+              <div
+                class="mt-3 flex items-center justify-between gap-3 border-t border-line/80 pt-3"
+              >
+                <p
+                  class="flex min-w-0 items-center gap-1.5 text-[9.5px] font-semibold text-muted"
+                >
+                  <ListChecks
+                    class="h-3.5 w-3.5 shrink-0 text-brand"
+                    aria-hidden="true"
+                  />
+                  <span class="truncate">
+                    {{ item.jumlahPelaksana }} pelaksana · {{ item.waktuLabel }}
+                  </span>
+                </p>
+                <button
+                  type="button"
+                  class="pressable inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-xl bg-brand px-3 text-[10.5px] font-bold text-paper"
+                  @click="openTugasDetail(item)"
+                >
+                  Detail
+                  <ArrowRight class="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </div>
+            </article>
+          </div>
+        </template>
+
+        <div
+          v-else
+          class="rounded-3xl border border-line bg-white p-4 text-center text-[11px] text-muted shadow-soft"
+        >
+          Belum ada tugas tambahan untuk Anda.
         </div>
       </section>
 

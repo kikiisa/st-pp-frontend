@@ -271,6 +271,183 @@
       "tautan": "rincian.html"
     }
   ],
+  "tugas_tambahan": [
+    {
+      "id": "tt_001",
+      "kode": "TT-2026-001",
+      "judul": "Penyusunan Laporan Evaluasi Kinerja Triwulan IV",
+      "deskripsi": "Menyusun laporan evaluasi capaian kinerja pegawai triwulan IV berdasarkan data SKP, presensi, dan realisasi program pada Bidang Pembinaan Ketenagaan. Laporan disusun sesuai format resmi Dinas Pendidikan dan diserahkan kepada Kepala Dinas melalui Kepala Bidang.",
+      "opd": "Dinas Pendidikan",
+      "bidang": "Bidang Pembinaan Ketenagaan",
+      "prioritas": "tinggi",
+      "tanggalMulai": "2026-12-18",
+      "tenggatWaktu": "2026-12-27T16:00:00+08:00",
+      "status": "belum_selesai",
+      "catatanDisposisi": "Mohon utamakan penyusunan data capaian kinerja. Koordinasikan dengan seluruh pengelola kepegawaian bidang sebelum laporan diserahkan.",
+      "lampiran": {
+        "nama": "Surat Tugas dan Format Laporan TT-2026-001.pdf",
+        "ukuran": "248 KB",
+        "url": "#"
+      },
+      "kaban": {
+        "nama": "Drs. Hasanudin Mappalewa, M.Si.",
+        "nip": "19680512 199003 1 004",
+        "jabatan": "Kepala Dinas Pendidikan",
+        "persentase": 15
+      },
+      "sekretaris": {
+        "nama": "Dra. Sri Wahyuni, M.Pd.",
+        "nip": "19720308 199803 2 003",
+        "jabatan": "Sekretaris Dinas Pendidikan",
+        "persentase": 10
+      },
+      "kabid": {
+        "nama": "Drs. Abdul Rahman, M.Pd.",
+        "nip": "19750921 200003 1 002",
+        "jabatan": "Kepala Bidang Pembinaan Ketenagaan",
+        "persentase": 10
+      },
+      "pelaksana": [
+        {
+          "id": "pgw_001",
+          "nama": "Rani Anggraini, S.Kom.",
+          "nip": "19920315 201001 2 002",
+          "jabatan": "Analis Kepegawaian Ahli Muda",
+          "persentase": 5
+        },
+        {
+          "id": "pgw_002",
+          "nama": "Budi Santoso, S.E.",
+          "nip": "19870410 201101 1 003",
+          "jabatan": "Analis Kinerja",
+          "persentase": 5
+        },
+        {
+          "id": "pgw_003",
+          "nama": "Siti Nurhaliza, S.Pd.",
+          "nip": "19900522 201503 2 001",
+          "jabatan": "Pengelola Kepegawaian",
+          "persentase": 5
+        }
+      ],
+      "laporan": null
+    },
+    {
+      "id": "tt_002",
+      "kode": "TT-2026-002",
+      "judul": "Pemutakhiran Data Kepegawaian Semester II",
+      "deskripsi": "Memutakhirkan data kepegawaian seluruh ASN di lingkungan Dinas Pendidikan pada semester II, meliputi data golongan, jabatan, unit kerja, dan status kepegawaian.",
+      "opd": "Dinas Pendidikan",
+      "bidang": "Bidang Pembinaan Ketenagaan",
+      "prioritas": "sedang",
+      "tanggalMulai": "2026-12-01",
+      "tenggatWaktu": "2026-12-15T16:00:00+08:00",
+      "status": "selesai",
+      "catatanDisposisi": "Pastikan data yang diperbarui sudah diverifikasi dengan berkas fisik kepegawaian.",
+      "lampiran": {
+        "nama": "Petunjuk Teknis Pemutakhiran Data.pdf",
+        "ukuran": "1,2 MB",
+        "url": "#"
+      },
+      "kaban": {
+        "nama": "Drs. Hasanudin Mappalewa, M.Si.",
+        "nip": "19680512 199003 1 004",
+        "jabatan": "Kepala Dinas Pendidikan",
+        "persentase": 15
+      },
+      "sekretaris": {
+        "nama": "Dra. Sri Wahyuni, M.Pd.",
+        "nip": "19720308 199803 2 003",
+        "jabatan": "Sekretaris Dinas Pendidikan",
+        "persentase": 10
+      },
+      "kabid": {
+        "nama": "Drs. Abdul Rahman, M.Pd.",
+        "nip": "19750921 200003 1 002",
+        "jabatan": "Kepala Bidang Pembinaan Ketenagaan",
+        "persentase": 10
+      },
+      "pelaksana": [
+        {
+          "id": "pgw_001",
+          "nama": "Rani Anggraini, S.Kom.",
+          "nip": "19920315 201001 2 002",
+          "jabatan": "Analis Kepegawaian Ahli Muda",
+          "persentase": 5
+        },
+        {
+          "id": "pgw_004",
+          "nama": "Andi Pratama, S.Kom.",
+          "nip": "19911102 201801 1 005",
+          "jabatan": "Pengelola Sistem Informasi",
+          "persentase": 5
+        }
+      ],
+      "laporan": {
+        "ringkasanHasil": "Seluruh 412 data ASN telah dimutakhirkan dan diverifikasi. Terdapat 18 perbaikan data golongan dan 7 perubahan unit kerja yang telah disetujui.",
+        "tanggalSelesai": "2026-12-12T14:20:00+08:00",
+        "bukti": {
+          "nama": "Laporan Final Pemutakhiran Data Semester II.pdf",
+          "ukuran": "3,4 MB",
+          "url": "#"
+        },
+        "statusVerifikasi": "disetujui"
+      }
+    },
+    {
+      "id": "tt_003",
+      "kode": "TT-2026-003",
+      "judul": "Rekonsiliasi Data TPP dengan SIMGAJI",
+      "deskripsi": "Melakukan rekonsiliasi data potongan TPP pegawai dengan data pada aplikasi SIMGAJI periode November 2026 dan menyusun daftar selisih untuk ditindaklanjuti bendahara pengeluaran.",
+      "opd": "Dinas Pendidikan",
+      "bidang": "Bidang Pembinaan Ketenagaan",
+      "prioritas": "tinggi",
+      "tanggalMulai": "2026-12-10",
+      "tenggatWaktu": "2026-12-20T16:00:00+08:00",
+      "status": "belum_selesai",
+      "catatanDisposisi": "Segera selesaikan rekonsiliasi. Jika melewati tenggat, pemotongan TPP berjenjang akan diberlakukan sesuai ketentuan.",
+      "lampiran": {
+        "nama": "Daftar Rekening dan Data Potongan November.xlsx",
+        "ukuran": "890 KB",
+        "url": "#"
+      },
+      "kaban": {
+        "nama": "Drs. Hasanudin Mappalewa, M.Si.",
+        "nip": "19680512 199003 1 004",
+        "jabatan": "Kepala Dinas Pendidikan",
+        "persentase": 15
+      },
+      "sekretaris": {
+        "nama": "Dra. Sri Wahyuni, M.Pd.",
+        "nip": "19720308 199803 2 003",
+        "jabatan": "Sekretaris Dinas Pendidikan",
+        "persentase": 10
+      },
+      "kabid": {
+        "nama": "Drs. Abdul Rahman, M.Pd.",
+        "nip": "19750921 200003 1 002",
+        "jabatan": "Kepala Bidang Pembinaan Ketenagaan",
+        "persentase": 10
+      },
+      "pelaksana": [
+        {
+          "id": "pgw_001",
+          "nama": "Rani Anggraini, S.Kom.",
+          "nip": "19920315 201001 2 002",
+          "jabatan": "Analis Kepegawaian Ahli Muda",
+          "persentase": 5
+        },
+        {
+          "id": "pgw_005",
+          "nama": "Dewi Lestari, S.E.",
+          "nip": "19920918 201601 2 004",
+          "jabatan": "Bendahara Pengeluaran Pembantu",
+          "persentase": 5
+        }
+      ],
+      "laporan": null
+    }
+  ],
   "bantuan_kontak": [
     {
       "id": "kontak_001",
@@ -335,176 +512,52 @@
     {
       "id": "bio_01JHF8Z6Q4X9R2T7V3M5N8K1P0",
       "pegawaiId": "pgw_001",
-      "metode": "wajah",
-      "templateHash": "d2af99f59fb1657d52bdff4146aa55d61c07ce3cf40ee579e0591d5659096858",
-      "dimensi": 512,
-      "versiModel": "face-embedding-v1",
-      "kualitas": 0.95,
-      "skorLiveness": 0.97,
-      "status": "dicabut",
-      "gagalVerifikasiBerturut": 0,
-      "terkunciSampai": null,
-      "terdaftarPada": "2026-12-17T10:28:33+08:00",
-      "diperbaruiPada": "2026-12-18T10:11:56+08:00",
-      "dicabutPada": "2026-12-18T10:11:56+08:00"
+      "metode": "perangkat",
+      "credentialId": "9c9f3aV2rQ8mS4kP1xW7nJ6bH5tY0zL2dF8gA3cE",
+      "publicKey": "pQECAyYgASFYIF7c2m1n...",
+      "perangkat": {
+        "platform": "Android",
+        "userAgent": "Mozilla/5.0 (Linux; Android 14)"
+      },
+      "status": "aktif",
+      "terdaftarPada": "2026-12-16T08:30:00+08:00",
+      "diperbaruiPada": "2026-12-16T09:30:00+08:00",
+      "dicabutPada": null
     }
   ],
   "biometric_audit_logs": [
+    {
+      "id": "bal_01JHF9C3D4E5F6G7H8J9K0L1M2",
+      "pegawaiId": "pgw_001",
+      "credentialId": "bio_01JHF8Z6Q4X9R2T7V3M5N8K1P0",
+      "aksi": "daftar_ulang",
+      "hasil": "berhasil",
+      "alamatIp": "10.10.1.25",
+      "userAgent": "Mozilla/5.0 (Linux; Android 14)",
+      "pesanKesalahan": null,
+      "dibuatPada": "2026-12-16T09:30:00+08:00"
+    },
+    {
+      "id": "bal_01JHF9B2C3D4E5F6G7H8J9K0L1",
+      "pegawaiId": "pgw_001",
+      "credentialId": "bio_01JHF8Z6Q4X9R2T7V3M5N8K1P0",
+      "aksi": "cabut",
+      "hasil": "berhasil",
+      "alamatIp": "10.10.1.25",
+      "userAgent": "Mozilla/5.0 (Linux; Android 14)",
+      "pesanKesalahan": null,
+      "dibuatPada": "2026-12-16T09:12:00+08:00"
+    },
     {
       "id": "bal_01JHF9A1B2C3D4E5F6G7H8J9K0",
       "pegawaiId": "pgw_001",
       "credentialId": "bio_01JHF8Z6Q4X9R2T7V3M5N8K1P0",
       "aksi": "daftar",
       "hasil": "berhasil",
-      "skorKecocokan": null,
       "alamatIp": "10.10.1.25",
       "userAgent": "Mozilla/5.0 (Linux; Android 14)",
       "pesanKesalahan": null,
       "dibuatPada": "2026-12-16T08:30:00+08:00"
-    },
-    {
-      "id": "bal_01MA0V8T5XVVJ98GE1G41SHVWG",
-      "pegawaiId": "pgw_001",
-      "credentialId": "bio_01JHF8Z6Q4X9R2T7V3M5N8K1P0",
-      "aksi": "verifikasi",
-      "hasil": "berhasil",
-      "skorKecocokan": 0.94,
-      "alamatIp": "127.0.0.1",
-      "userAgent": "curl/8.5.0",
-      "pesanKesalahan": null,
-      "dibuatPada": "2026-12-17T09:53:33+08:00"
-    },
-    {
-      "id": "bal_01MA0VFND0P40H6A1SQVC2NS9E",
-      "pegawaiId": "pgw_001",
-      "credentialId": "bio_01JHF8Z6Q4X9R2T7V3M5N8K1P0",
-      "aksi": "verifikasi",
-      "hasil": "berhasil",
-      "skorKecocokan": 0.94,
-      "alamatIp": "127.0.0.1",
-      "userAgent": "curl/8.5.0",
-      "pesanKesalahan": null,
-      "dibuatPada": "2026-12-17T09:57:18+08:00"
-    },
-    {
-      "id": "bal_01MA0VFNKRWPXKNE9TMNGEMXYH",
-      "pegawaiId": "pgw_001",
-      "credentialId": "bio_01JHF8Z6Q4X9R2T7V3M5N8K1P0",
-      "aksi": "daftar_ulang",
-      "hasil": "berhasil",
-      "skorKecocokan": null,
-      "alamatIp": "127.0.0.1",
-      "userAgent": "curl/8.5.0",
-      "pesanKesalahan": null,
-      "dibuatPada": "2026-12-17T09:57:18+08:00"
-    },
-    {
-      "id": "bal_01MA0VFNMMDAN3DKWN6MD8HT2H",
-      "pegawaiId": "pgw_001",
-      "credentialId": "bio_01JHF8Z6Q4X9R2T7V3M5N8K1P0",
-      "aksi": "cabut",
-      "hasil": "berhasil",
-      "skorKecocokan": null,
-      "alamatIp": "127.0.0.1",
-      "userAgent": "curl/8.5.0",
-      "pesanKesalahan": null,
-      "dibuatPada": "2026-12-17T09:57:18+08:00"
-    },
-    {
-      "id": "bal_01MA0VG68QJNQ725RT2WB1R6J7",
-      "pegawaiId": "pgw_001",
-      "credentialId": "bio_01JHF8Z6Q4X9R2T7V3M5N8K1P0",
-      "aksi": "daftar",
-      "hasil": "berhasil",
-      "skorKecocokan": null,
-      "alamatIp": "127.0.0.1",
-      "userAgent": "node",
-      "pesanKesalahan": null,
-      "dibuatPada": "2026-12-17T09:57:35+08:00"
-    },
-    {
-      "id": "bal_01MA0VS004APCMJ681P1YXFSBJ",
-      "pegawaiId": "pgw_001",
-      "credentialId": "bio_01JHF8Z6Q4X9R2T7V3M5N8K1P0",
-      "aksi": "verifikasi",
-      "hasil": "berhasil",
-      "skorKecocokan": 0.94,
-      "alamatIp": "127.0.0.1",
-      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36",
-      "pesanKesalahan": null,
-      "dibuatPada": "2026-12-17T10:02:24+08:00"
-    },
-    {
-      "id": "bal_01MA0VZ8PR1D803B69QWHHT1WA",
-      "pegawaiId": "pgw_001",
-      "credentialId": "bio_01JHF8Z6Q4X9R2T7V3M5N8K1P0",
-      "aksi": "cabut",
-      "hasil": "berhasil",
-      "skorKecocokan": null,
-      "alamatIp": "127.0.0.1",
-      "userAgent": "Mozilla/5.0 (Linux; Android 16; Pixel 10) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36",
-      "pesanKesalahan": null,
-      "dibuatPada": "2026-12-17T10:05:49+08:00"
-    },
-    {
-      "id": "bal_01MA0X8WHMKNQHK59QXRZPYP5B",
-      "pegawaiId": "pgw_001",
-      "credentialId": "bio_01JHF8Z6Q4X9R2T7V3M5N8K1P0",
-      "aksi": "daftar",
-      "hasil": "berhasil",
-      "skorKecocokan": null,
-      "alamatIp": "127.0.0.1",
-      "userAgent": "Mozilla/5.0 (Linux; Android 16; Pixel 10) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36",
-      "pesanKesalahan": null,
-      "dibuatPada": "2026-12-17T10:28:33+08:00"
-    },
-    {
-      "id": "bal_01MA0XAGWH7MP1DYGBYRRFTYJ0",
-      "pegawaiId": "pgw_001",
-      "credentialId": "bio_01JHF8Z6Q4X9R2T7V3M5N8K1P0",
-      "aksi": "verifikasi",
-      "hasil": "berhasil",
-      "skorKecocokan": 0.94,
-      "alamatIp": "127.0.0.1",
-      "userAgent": "Mozilla/5.0 (Linux; Android 16; Pixel 10) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36",
-      "pesanKesalahan": null,
-      "dibuatPada": "2026-12-17T10:29:27+08:00"
-    },
-    {
-      "id": "bal_01MA0XBQQNK89RN992S3M4QEHQ",
-      "pegawaiId": "pgw_001",
-      "credentialId": "bio_01JHF8Z6Q4X9R2T7V3M5N8K1P0",
-      "aksi": "verifikasi",
-      "hasil": "berhasil",
-      "skorKecocokan": 0.94,
-      "alamatIp": "127.0.0.1",
-      "userAgent": "Mozilla/5.0 (Linux; Android 16; Pixel 10) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36",
-      "pesanKesalahan": null,
-      "dibuatPada": "2026-12-17T10:30:06+08:00"
-    },
-    {
-      "id": "bal_01MA0XGXKN0DGER1DE598PC7VJ",
-      "pegawaiId": "pgw_001",
-      "credentialId": "bio_01JHF8Z6Q4X9R2T7V3M5N8K1P0",
-      "aksi": "daftar_ulang",
-      "hasil": "berhasil",
-      "skorKecocokan": null,
-      "alamatIp": "127.0.0.1",
-      "userAgent": "Mozilla/5.0 (Linux; Android 16; Pixel 10) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Mobile Safari/537.36",
-      "pesanKesalahan": null,
-      "dibuatPada": "2026-12-17T10:32:56+08:00"
-    },
-    {
-      "id": "bal_01MA3EQ6A5DTQ9MFFSYWW9K4CT",
-      "pegawaiId": "pgw_001",
-      "credentialId": "bio_01JHF8Z6Q4X9R2T7V3M5N8K1P0",
-      "aksi": "cabut",
-      "hasil": "berhasil",
-      "skorKecocokan": null,
-      "alamatIp": "127.0.0.1",
-      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36",
-      "pesanKesalahan": null,
-      "dibuatPada": "2026-12-18T10:11:56+08:00"
     }
   ]
 }

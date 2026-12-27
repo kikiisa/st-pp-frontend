@@ -3,6 +3,7 @@ const path = require('node:path')
 const jsonServer = require('json-server')
 const swaggerUi = require('swagger-ui-express')
 const { buildOpenApi } = require('./openapi.cjs')
+const { buildOpenApiPdf } = require('./pdf.cjs')
 
 const server = jsonServer.create()
 server.disable('x-powered-by')
@@ -178,10 +179,13 @@ function clientIp(req) {
 function auditView(item) {
   return {
     id: item.id,
+    pegawaiId: item.pegawaiId ?? null,
+    credentialId: item.credentialId ?? null,
     aksi: item.aksi,
     hasil: item.hasil,
-    skorKecocokan: item.skorKecocokan,
-    alamatIp: item.alamatIp,
+    alamatIp: item.alamatIp ?? null,
+    userAgent: item.userAgent ?? null,
+    pesanKesalahan: item.pesanKesalahan ?? null,
     dibuatPada: item.dibuatPada,
   }
 }
@@ -192,7 +196,6 @@ function addAudit({
   credentialId = null,
   aksi,
   hasil,
-  skorKecocokan = null,
   pesanKesalahan = null,
 }) {
   const log = {
@@ -201,7 +204,6 @@ function addAudit({
     credentialId,
     aksi,
     hasil,
-    skorKecocokan,
     alamatIp: clientIp(req),
     userAgent: (req.get('user-agent') || '').slice(0, 255) || null,
     pesanKesalahan,
@@ -422,6 +424,104 @@ function notifikasiView(item) {
   }
 }
 
+function tugasStatus(task) {
+  if (task.status === 'selesai' || task.laporan) return 'selesai'
+  if (new Date(task.tenggatWaktu).getTime() < Date.now()) return 'terlambat'
+  return 'belum_selesai'
+}
+
+function tugasRingkasView(task, pegawaiId) {
+  const status = tugasStatus(task)
+  const peran = task.pelaksana.find((item) => item.id === pegawaiId)
+
+  return {
+    id: task.id,
+    kode: task.kode,
+    judul: task.judul,
+    ringkasan: task.deskripsi,
+    opd: task.opd,
+    bidang: task.bidang,
+    prioritas: task.prioritas,
+    tanggalMulai: task.tanggalMulai,
+    tenggatWaktu: task.tenggatWaktu,
+    status,
+    peranSaya: peran?.jabatan || null,
+    jumlahPelaksana: task.pelaksana.length,
+    daftarPelaksana: task.pelaksana.map((item) => ({
+      id: item.id,
+      nama: item.nama,
+    })),
+    laporan: task.laporan
+      ? {
+          ringkasanHasil: task.laporan.ringkasanHasil,
+          tanggalSelesai: task.laporan.tanggalSelesai,
+        }
+      : null,
+  }
+}
+
+function tugasDetailView(task, pegawaiId) {
+  const status = tugasStatus(task)
+  const ringkasan = tugasRingkasView(task, pegawaiId)
+
+  return {
+    ...ringkasan,
+    deskripsi: task.deskripsi,
+    catatanDisposisi: task.catatanDisposisi || null,
+    lampiran: task.lampiran || null,
+    kaban: task.kaban,
+    sekretaris: task.sekretaris,
+    kabid: task.kabid,
+    pelaksana: task.pelaksana.map((item) => ({
+      ...item,
+      saya: item.id === pegawaiId,
+    })),
+    laporan: task.laporan || null,
+    statusPemotongan:
+      status === 'selesai'
+        ? 'tidak_berlaku'
+        : status === 'terlambat'
+          ? 'berlaku'
+          : 'bersyarat',
+    pemotongan: [
+      {
+        urutan: 1,
+        jabatan: 'Kaban / Kadis',
+        nama: task.kaban?.nama || null,
+        nip: task.kaban?.nip || null,
+        persentase: task.kaban?.persentase ?? 15,
+      },
+      {
+        urutan: 2,
+        jabatan: 'Sekretaris',
+        nama: task.sekretaris?.nama || null,
+        nip: task.sekretaris?.nip || null,
+        persentase: task.sekretaris?.persentase ?? 10,
+      },
+      {
+        urutan: 3,
+        jabatan: 'Kabid',
+        nama: task.kabid?.nama || null,
+        nip: task.kabid?.nip || null,
+        persentase: task.kabid?.persentase ?? 10,
+      },
+      {
+        urutan: 4,
+        jabatan: 'Pelaksana',
+        nama: task.pelaksana.map((item) => item.nama).join(', '),
+        nip: null,
+        daftar: task.pelaksana.map((item) => ({
+          id: item.id,
+          nama: item.nama,
+          nip: item.nip,
+          saya: item.id === pegawaiId,
+        })),
+        persentase: task.pelaksana[0]?.persentase ?? 5,
+      },
+    ],
+  }
+}
+
 function slugDate(value) {
   return String(value || '').replace(/-/g, '')
 }
@@ -596,6 +696,132 @@ server.post('/auth/dev-login', (req, res) => {
   })
 })
 
+server.post('/auth/session/lock', (req, res) => {
+  const auth = authenticate(req, res)
+  if (!auth) return
+
+  res.setHeader('Cache-Control', 'no-store')
+  res.status(204).end()
+})
+
+server.get('/user/info', (req, res) => {
+  const auth = authenticate(req, res)
+  if (!auth) return
+
+  res.setHeader('Cache-Control', 'no-store')
+  return reply(res, {
+    ...auth.pegawai,
+    atribut: {
+      statusAktif: true,
+      warna: 'ok',
+    },
+  })
+})
+
+server.post('/auth/biometric/device/check', (req, res) => {
+  const auth = authenticate(req, res)
+  if (!auth) return
+
+  const body = bodyObject(req)
+  if (typeof body.credentialId !== 'string' || body.credentialId.length < 8) {
+    return reject(
+      res,
+      400,
+      'VALIDATION_ERROR',
+      'Credential biometrik perangkat tidak valid.',
+    )
+  }
+
+  const credential = findCredential(auth.pegawai.id)
+  const terdaftar = Boolean(credential && credential.status === 'aktif')
+  const perangkatSesuai =
+    terdaftar && credential.credentialId === body.credentialId
+
+  res.setHeader('Cache-Control', 'no-store')
+  return reply(res, {
+    terdaftar,
+    perangkatSesuai,
+    perluDaftar: !perangkatSesuai,
+  })
+})
+
+server.post('/auth/biometric/challenge', (req, res) => {
+  const auth = authenticate(req, res)
+  if (!auth) return
+
+  const body = bodyObject(req)
+  if (typeof body.credentialId !== 'string' || body.credentialId.length < 8) {
+    return reject(
+      res,
+      400,
+      'VALIDATION_ERROR',
+      'Credential biometrik perangkat tidak valid.',
+    )
+  }
+
+  const credential = findCredential(auth.pegawai.id)
+  if (!credential || credential.status !== 'aktif') {
+    return reject(
+      res,
+      403,
+      'BIOMETRIC_VERIFY_REQUIRED',
+      'Biometrik perangkat belum terdaftar.',
+    )
+  }
+
+  if (credential.credentialId !== body.credentialId) {
+    return reject(
+      res,
+      403,
+      'BIOMETRIC_VERIFY_REQUIRED',
+      'Perangkat ini tidak sesuai dengan credential yang terdaftar.',
+    )
+  }
+
+  res.setHeader('Cache-Control', 'no-store')
+  return reply(res, {
+    challenge: crypto.randomBytes(32).toString('base64url'),
+    rpId: req.hostname || 'localhost',
+    timeout: 120000,
+    userVerification: 'required',
+    allowCredentials: [
+      {
+        type: 'public-key',
+        id: credential.credentialId,
+      },
+    ],
+  })
+})
+
+server.post('/auth/biometric/verify', (req, res) => {
+  const auth = authenticate(req, res)
+  if (!auth) return
+
+  const body = bodyObject(req)
+  const requiredFields = [
+    'credentialId',
+    'clientDataJSON',
+    'authenticatorData',
+    'signature',
+  ]
+
+  if (
+    requiredFields.some(
+      (field) => typeof body[field] !== 'string' || !body[field],
+    )
+  ) {
+    return reject(
+      res,
+      400,
+      'VALIDATION_ERROR',
+      'Data verifikasi biometrik perangkat tidak lengkap.',
+    )
+  }
+
+  res.setHeader('Cache-Control', 'no-store')
+  return reply(res, { terverifikasi: true })
+})
+
 server.get('/biometric/status', (req, res) => {
   const auth = authenticate(req, res)
   if (!auth) return
@@ -641,7 +867,6 @@ server.delete('/biometric/status', (req, res) => {
     credentialId: credential.id,
     aksi: 'cabut',
     hasil: 'berhasil',
-    skorKecocokan: null,
   })
 
   res.setHeader('Cache-Control', 'no-store')
@@ -710,15 +935,113 @@ server.get('/biometric/audit-logs', (req, res) => {
 
 const openApiSpec = buildOpenApi(PORT)
 
+function pdfFileName() {
+  const slug = openApiSpec.info.title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+  return `${slug}-v${openApiSpec.info.version}.pdf`
+}
+
+async function sendOpenApiPdf(req, res) {
+  try {
+    const pdf = await buildOpenApiPdf(openApiSpec)
+    res.setHeader('Content-Type', 'application/pdf')
+    res.setHeader(
+      'Content-Disposition',
+      `attachment; filename="${pdfFileName()}"`,
+    )
+    res.setHeader('Content-Length', pdf.length)
+    res.setHeader('Cache-Control', 'no-store')
+    res.send(pdf)
+  } catch (error) {
+    console.error('Gagal membuat PDF spesifikasi API:', error)
+    reject(res, 500, 'PDF_EXPORT_FAILED', 'Gagal membuat dokumen PDF.')
+  }
+}
+
 server.get('/openapi.json', (req, res) => {
   res.json(openApiSpec)
 })
+
+server.get(['/docs/pdf', '/openapi.pdf'], sendOpenApiPdf)
+
+const swaggerCustomCss = `
+.swagger-ui .topbar .topbar-wrapper {
+  gap: 16px;
+}
+.swagger-ui .export-pdf-btn {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #2563eb;
+  color: #ffffff !important;
+  font: 600 13px/1 sans-serif;
+  text-decoration: none !important;
+  box-shadow: 0 2px 10px rgba(37, 99, 235, 0.35);
+  transition: background 0.15s ease, transform 0.15s ease;
+  white-space: nowrap;
+}
+.swagger-ui .export-pdf-btn:hover {
+  background: #1d4ed8;
+  transform: translateY(-1px);
+}
+.swagger-ui .export-pdf-btn svg {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+}
+@media (max-width: 640px) {
+  .swagger-ui .export-pdf-btn span {
+    display: none;
+  }
+}
+`
+
+const swaggerCustomJs = `
+(function () {
+  function addExportPdfButton() {
+    if (document.getElementById('export-pdf-btn')) return true;
+    var topbar = document.querySelector('.swagger-ui .topbar .topbar-wrapper');
+    if (!topbar) return false;
+    var link = document.createElement('a');
+    link.id = 'export-pdf-btn';
+    link.href = '/docs/pdf';
+    link.className = 'export-pdf-btn';
+    link.title = 'Unduh spesifikasi API dalam format PDF';
+    link.setAttribute('aria-label', 'Export PDF');
+    link.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Export PDF</span>';
+    topbar.appendChild(link);
+    return true;
+  }
+  var attempts = 0;
+  var timer = setInterval(function () {
+    if (addExportPdfButton() || ++attempts > 80) clearInterval(timer);
+  }, 250);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', addExportPdfButton);
+  } else {
+    addExportPdfButton();
+  }
+  if (document.body) {
+    new MutationObserver(addExportPdfButton).observe(document.body, {
+      childList: true,
+      subtree: true,
+    });
+  }
+})();
+`
 
 server.use(
   '/docs',
   swaggerUi.serve,
   swaggerUi.setup(openApiSpec, {
     customSiteTitle: 'e-TPP Mock API Docs',
+    customCss: swaggerCustomCss,
+    customJsStr: swaggerCustomJs,
     swaggerOptions: {
       persistAuthorization: true,
       displayRequestDuration: true,
@@ -1015,6 +1338,69 @@ server.get('/bantuan/faq', (req, res) => {
     faq: db.get('bantuan_faq').value(),
     istilah: db.get('bantuan_istilah').value(),
   })
+})
+
+server.get('/tugas-tambahan', (req, res) => {
+  const auth = authenticate(req, res)
+  if (!auth) return
+
+  const semua = db
+    .get('tugas_tambahan')
+    .value()
+    .filter((task) =>
+      (task.pelaksana || []).some((item) => item.id === auth.pegawai.id),
+    )
+    .map((task) => tugasRingkasView(task, auth.pegawai.id))
+
+  const urutanStatus = { belum_selesai: 0, terlambat: 1, selesai: 2 }
+  const filtered = req.query.status
+    ? semua.filter((item) => item.status === req.query.status)
+    : semua
+
+  filtered.sort(
+    (a, b) =>
+      urutanStatus[a.status] - urutanStatus[b.status] ||
+      new Date(a.tenggatWaktu).getTime() - new Date(b.tenggatWaktu).getTime(),
+  )
+
+  const page = pagination(filtered, req.query, 20)
+  const belumSelesai = semua.filter((item) => item.status !== 'selesai').length
+
+  res.json({
+    data: page.items,
+    meta: {
+      ...page.meta,
+      total: semua.length,
+      belumSelesai,
+    },
+  })
+})
+
+server.get('/tugas-tambahan/:id', (req, res) => {
+  const auth = authenticate(req, res)
+  if (!auth) return
+
+  const task = db.get('tugas_tambahan').find({ id: req.params.id }).value()
+
+  if (!task) {
+    return reject(
+      res,
+      404,
+      'TUGAS_NOT_FOUND',
+      'Tugas tambahan tidak ditemukan.',
+    )
+  }
+
+  if (!(task.pelaksana || []).some((item) => item.id === auth.pegawai.id)) {
+    return reject(
+      res,
+      403,
+      'FORBIDDEN',
+      'Anda tidak terdaftar sebagai pelaksana tugas tambahan ini.',
+    )
+  }
+
+  reply(res, tugasDetailView(task, auth.pegawai.id))
 })
 
 server.use(router)

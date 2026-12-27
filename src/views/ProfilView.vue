@@ -72,9 +72,9 @@ const openAbout = () => aboutDialog.value?.showModal()
 const openLogout = () => logoutDialog.value?.showModal()
 const closeDialog = (dialog) => dialog?.close()
 
-function confirmLogout() {
+async function confirmLogout() {
   logoutDialog.value?.close()
-  auth.logout()
+  await auth.logout()
   router.replace({ name: 'masuk' })
 }
 
@@ -505,7 +505,7 @@ onMounted(() => {
         Keluar dari e-TPP?
       </h2>
       <p class="mt-1 text-[11.5px] leading-relaxed text-muted">
-        Anda perlu masuk kembali dengan NIP dan PIN untuk melihat rincian TPP.
+        Anda perlu masuk kembali melalui SSO dan memverifikasi biometrik perangkat untuk melihat rincian TPP.
       </p>
       <div class="mt-5 grid grid-cols-2 gap-2">
         <button

@@ -1,11 +1,9 @@
 import { useAuthStore } from '../stores/auth'
 
-/**
- * Guard template.
- * Ganti isi pengecekan dengan validasi token/sesi sungguhan bila backend siap.
- */
-export function authGuard(to) {
+export async function authGuard(to) {
   const auth = useAuthStore()
+
+  await auth.bootstrap()
 
   if (to.meta.requiresAuth && !auth.isAuthenticated) {
     return {
