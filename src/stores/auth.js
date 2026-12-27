@@ -7,8 +7,10 @@ import {
 } from '../services/auth.service'
 import {
   BiometricError,
+  checkBiometricDevice,
   registerBiometricForUser,
   revokeBiometric,
+  verifyBiometricForCredential,
 } from '../services/biometric.service'
 import { normalizeError } from '../services/error'
 import {
@@ -53,6 +55,20 @@ function isSessionUnauthorized(error) {
   return info.status === 401 && info.code !== 'BIOMETRIC_FAILED'
 }
 
+function isCredentialInvalid(error) {
+  const info = describeError(error)
+  return (
+    info.status === 403 ||
+    info.status === 404 ||
+    [
+      'BIOMETRIC_NOT_FOUND',
+      'BIOMETRIC_DEVICE_MISMATCH',
+      'BIOMETRIC_VERIFY_REQUIRED',
+      'CREDENTIAL_NOT_FOUND',
+    ].includes(info.code)
+  )
+}
+
 export const useAuthStore = defineStore('auth', {
   state: () => ({
     token: getSsoToken(),
@@ -60,6 +76,7 @@ export const useAuthStore = defineStore('auth', {
     loadingUser: false,
     userError: null,
     showWelcome: false,
+    showInstallSuggestion: false,
     loginMethod: 'sso',
     phase: 'idle',
     credentialId: getStoredCredentialId(),
@@ -73,7 +90,13 @@ export const useAuthStore = defineStore('auth', {
       Boolean(state.token) &&
       Boolean(state.user),
     hasToken: (state) => Boolean(state.token),
-    isBusy: (state) => state.phase === 'loading' || state.loadingUser,
+    isLocked: (state) => state.phase === 'locked',
+    canLoginWithBiometric: (state) =>
+      state.phase === 'locked' &&
+      Boolean(state.credentialId) &&
+      Boolean(state.token),
+    isBusy: (state) =>
+      ['loading', 'verifying'].includes(state.phase) || state.loadingUser,
     tokenPayload: (state) => (state.token ? decodeJwt(state.token) : null),
     displayName: (state) =>
       state.user?.nama ||
@@ -112,13 +135,56 @@ export const useAuthStore = defineStore('auth', {
         setSsoToken(callbackToken)
         this.loginMethod = 'sso'
         this.showWelcome = true
-      } else {
-        this.token = getSsoToken()
+        this.showInstallSuggestion = true
+        await this.resume()
+        return
       }
+
+      this.token = getSsoToken()
 
       if (!this.token) {
         this.phase = 'unauthenticated'
         return
+      }
+
+      await this.prepareExistingSession()
+    },
+
+    async prepareExistingSession() {
+      const credentialId = this.credentialId || getStoredCredentialId()
+
+      if (credentialId) {
+        this.credentialId = credentialId
+
+        try {
+          const check = await checkBiometricDevice(credentialId)
+          const valid =
+            check?.terdaftar === true &&
+            check?.perangkatSesuai === true &&
+            check?.perluDaftar !== true
+
+          if (valid) {
+            await lockSession()
+            this.phase = 'locked'
+            this.error = null
+            return
+          }
+
+          this.credentialId = null
+          clearStoredCredentialId()
+        } catch (error) {
+          if (isSessionUnauthorized(error)) {
+            this.clearSession()
+            this.error =
+              'Sesi Anda telah berakhir. Silakan masuk kembali melalui SSO.'
+            return
+          }
+
+          if (isCredentialInvalid(error)) {
+            this.credentialId = null
+            clearStoredCredentialId()
+          }
+        }
       }
 
       await this.resume()
@@ -142,12 +208,54 @@ export const useAuthStore = defineStore('auth', {
           this.clearSession()
           this.error =
             'Sesi Anda telah berakhir. Silakan masuk kembali melalui SSO.'
-          this.phase = 'unauthenticated'
           return false
         }
 
         this.error = describeError(error, 'Gagal memuat data pengguna.').message
         this.phase = 'error'
+        return false
+      }
+    },
+
+    async loginWithBiometric() {
+      const credentialId = this.credentialId || getStoredCredentialId()
+
+      if (!credentialId || !this.token) {
+        this.error =
+          'Biometrik perangkat belum terdaftar atau sesi SSO tidak tersedia.'
+        return false
+      }
+
+      this.error = null
+      this.phase = 'verifying'
+
+      try {
+        await verifyBiometricForCredential(credentialId)
+        await this.fetchUser()
+        this.phase = 'authenticated'
+        return true
+      } catch (error) {
+        if (isSessionUnauthorized(error)) {
+          this.clearSession()
+          this.error =
+            'Sesi Anda telah berakhir. Silakan masuk kembali melalui SSO.'
+          return false
+        }
+
+        if (error?.code === 'CREDENTIAL_NOT_FOUND') {
+          this.credentialId = null
+          clearStoredCredentialId()
+          this.phase = 'unauthenticated'
+          this.error =
+            'Biometrik perangkat tidak valid. Silakan masuk melalui SSO.'
+          return false
+        }
+
+        this.error = describeError(
+          error,
+          'Verifikasi biometrik gagal. Silakan coba lagi.',
+        ).message
+        this.phase = 'locked'
         return false
       }
     },
@@ -214,12 +322,17 @@ export const useAuthStore = defineStore('auth', {
       this.showWelcome = false
     },
 
+    dismissInstallSuggestion() {
+      this.showInstallSuggestion = false
+    },
+
     clearSession() {
       this.token = null
       this.user = null
       this.loadingUser = false
       this.userError = null
       this.showWelcome = false
+      this.showInstallSuggestion = false
       this.loginMethod = 'sso'
       this.phase = 'unauthenticated'
       this.error = null
