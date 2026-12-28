@@ -7,6 +7,7 @@ import RincianView from '../views/RincianView.vue'
 import BiometricView from '../views/BiometricView.vue'
 import BantuanView from '../views/BantuanView.vue'
 import TugasTambahanDetailView from '../views/TugasTambahanDetailView.vue'
+import TugasTambahanView from '../views/TugasTambahanView.vue'
 import { authGuard } from './guards'
 
 const routes = [
@@ -55,6 +56,12 @@ const routes = [
     name: 'bantuan',
     component: BantuanView,
     meta: { requiresAuth: true, title: 'Pusat Bantuan · e-TPP' },
+  },
+  {
+    path: '/tugas-tambahan',
+    name: 'tugas-tambahan',
+    component: TugasTambahanView,
+    meta: { requiresAuth: true, title: 'Tugas Tambahan · e-TPP' },
   },
   {
     path: '/tugas-tambahan/:id',

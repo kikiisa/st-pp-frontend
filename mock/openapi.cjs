@@ -164,6 +164,7 @@ function buildOpenApi(port) {
     email: 'rani.anggraini@gorontalokab.go.id',
     telepon: '0812-3456-7890',
     alamat: 'Kabupaten Gorontalo, Gorontalo',
+    idEselon: 98,
   }
 
 
@@ -1095,6 +1096,7 @@ function buildOpenApi(port) {
         email: { type: 'string', format: 'email' },
         telepon: { type: 'string' },
         alamat: { type: 'string' },
+        idEselon: { type: 'integer', example: 98 },
       },
     },
     AppInfo: {

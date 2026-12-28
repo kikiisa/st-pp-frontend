@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
 import {
   ArrowRight,
   Bell,
@@ -542,12 +542,21 @@ onMounted(() => {
               Tugas Tambahan
             </h2>
           </div>
-          <span
-            v-if="tugasMeta.belumSelesai > 0"
-            class="shrink-0 rounded-full bg-danger-soft px-2.5 py-1 text-[9.5px] font-bold text-danger"
-          >
-            {{ tugasMeta.belumSelesai }} belum selesai
-          </span>
+          <div class="flex shrink-0 flex-col items-end gap-1.5">
+            <span
+              v-if="tugasMeta.belumSelesai > 0"
+              class="rounded-full bg-danger-soft px-2.5 py-1 text-[9.5px] font-bold text-danger"
+            >
+              {{ tugasMeta.belumSelesai }} belum selesai
+            </span>
+            <RouterLink
+              :to="{ name: 'tugas-tambahan' }"
+              class="pressable inline-flex min-h-[32px] items-center gap-1 rounded-xl bg-brand px-2.5 text-[9.5px] font-bold text-paper"
+            >
+              Kelola
+              <ArrowRight class="h-3.5 w-3.5" aria-hidden="true" />
+            </RouterLink>
+          </div>
         </div>
 
         <div
