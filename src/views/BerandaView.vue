@@ -26,7 +26,7 @@ import {
 import AppShell from '../components/AppShell.vue'
 import BottomNav from '../components/BottomNav.vue'
 import { useAuthStore } from '../stores/auth'
-import { downloadSlipPdf, getRingkasan } from '../services/tpp.service'
+import { downloadSlipPdf, getEstimasi } from '../services/tpp.service'
 import { getNotifikasi, markNotifRead } from '../services/notifikasi.service'
 import { getTugasTambahan } from '../services/tugasTambahan.service'
 import { normalizeError } from '../services/error'
@@ -54,6 +54,8 @@ const initials = computed(() => {
 
 const amount = ref(0)
 const rupiah = (value) => 'Rp ' + new Intl.NumberFormat('id-ID').format(value ?? 0)
+const rupiahOrDash = (value) =>
+  value === null || value === undefined ? '—' : rupiah(value)
 
 function formatDate(value, options = {}) {
   if (!value) return '—'
@@ -97,18 +99,45 @@ const iconByKode = {
   TERLAMBAT_PRESENSI: Clock,
   CAPAIAN_SKP: Target,
   PPH21: Percent,
+  TUGAS: ClipboardList,
+  TGR: TriangleAlert,
 }
 
 const deductions = computed(() =>
-  (ringkasan.value?.ringkasanPotongan ?? []).map((item) => ({
+  (ringkasan.value?.rincian?.komponenPotongan ?? []).map((item, index) => ({
     ...item,
+    id: `${item.kode}-${index}`,
     icon: iconByKode[item.kode] || Info,
     tone:
-      item.kategori === 'disiplin_kinerja'
-        ? 'bg-danger-soft text-danger'
-        : 'bg-brand-50 text-brand',
+      item.kode === 'DINAMIS'
+        ? 'bg-brand-50 text-brand'
+        : 'bg-danger-soft text-danger',
     value: `−${rupiah(item.nominal)}`,
   })),
+)
+
+const totalPotonganLabel = computed(() =>
+  ringkasan.value?.totalPotongan === null ||
+  ringkasan.value?.totalPotongan === undefined
+    ? '—'
+    : `−${rupiah(ringkasan.value.totalPotongan)}`,
+)
+
+const tppBersihLabel = computed(() => {
+  if (loading.value) return ''
+  if (
+    ringkasan.value?.tppBersih === null ||
+    ringkasan.value?.tppBersih === undefined
+  ) {
+    return '—'
+  }
+  return rupiah(amount.value)
+})
+
+const rincianNote = computed(() =>
+  ringkasan.value?.final
+    ? 'Data final tersimpan'
+    : 'Estimasi sebelum finalisasi',
 )
 
 const notifIcon = (ikon) => {
@@ -196,7 +225,9 @@ const quickActions = computed(() => [
 
 const statusLabel = computed(() => {
   if (!ringkasan.value) return 'Memuat'
-  return ringkasan.value.status === 'disalurkan' ? 'Disalurkan' : ringkasan.value.status
+  if (ringkasan.value.status === 'final') return 'Final'
+  if (ringkasan.value.status === 'estimasi') return 'Estimasi'
+  return ringkasan.value.status
 })
 
 const sinkronLabel = computed(() =>
@@ -221,7 +252,7 @@ async function loadRingkasan() {
   loading.value = true
   loadError.value = ''
   try {
-    const data = await getRingkasan()
+    const data = await getEstimasi()
     ringkasan.value = data
     animateAmount(data?.tppBersih)
   } catch (error) {
@@ -369,6 +400,20 @@ onMounted(() => {
         <span>{{ loadError }}</span>
       </div>
 
+      <div
+        v-if="ringkasan?.alasanDataKurang?.length"
+        class="enter mb-3 flex items-start gap-2 rounded-2xl border border-[#f3dfb8] bg-[#fbf3df] p-3 text-[11px] leading-relaxed text-[#8a5a0b]"
+        role="status"
+      >
+        <Info class="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+        <ul class="space-y-1">
+          <li v-for="item in ringkasan.alasanDataKurang" :key="item.field">
+            <span class="font-bold">{{ item.field }}</span>
+            <span> · {{ item.alasan }}</span>
+          </li>
+        </ul>
+      </div>
+
       <section class="enter" aria-labelledby="tpp-heading">
         <div class="flex items-end justify-between gap-3">
           <div>
@@ -429,7 +474,7 @@ onMounted(() => {
               class="h-6 w-6 animate-spin text-brand-100"
               aria-hidden="true"
             />
-            <span v-else>{{ rupiah(amount) }}</span>
+            <span v-else>{{ tppBersihLabel }}</span>
           </p>
 
           <div
@@ -452,7 +497,7 @@ onMounted(() => {
                 Pagu maksimal
               </p>
               <p class="tabular mt-1 text-[13px] font-bold">
-                {{ rupiah(ringkasan?.paguMaksimal) }}
+                {{ rupiahOrDash(ringkasan?.paguMaksimal) }}
               </p>
             </div>
             <div
@@ -464,7 +509,7 @@ onMounted(() => {
                 Total potongan
               </p>
               <p class="tabular mt-1 text-[13px] font-bold text-[#f2c6b6]">
-                −{{ rupiah(ringkasan?.totalPotongan) }}
+                {{ totalPotonganLabel }}
               </p>
             </div>
           </div>
@@ -638,7 +683,7 @@ onMounted(() => {
         >
           <div
             v-for="item in deductions"
-            :key="item.kode"
+            :key="item.id"
             class="flex items-center gap-3 p-3"
           >
             <span
@@ -651,20 +696,28 @@ onMounted(() => {
               <p class="truncate text-[12.5px] leading-tight font-semibold">
                 {{ item.label }}
               </p>
-              <p class="mt-0.5 text-[10.5px] text-muted">{{ item.detail }}</p>
+              <p v-if="item.detail" class="mt-0.5 text-[10.5px] text-muted">
+                {{ item.detail }}
+              </p>
             </div>
             <p class="tabular shrink-0 text-[12.5px] font-bold text-danger">
               {{ item.value }}
             </p>
           </div>
+          <p
+            v-if="!deductions.length"
+            class="px-3 py-4 text-center text-[11px] text-muted"
+          >
+            Belum ada rincian potongan.
+          </p>
 
           <div class="flex items-center justify-between gap-3 px-3 py-3">
             <p class="flex items-center gap-1.5 text-[10px] text-muted">
               <Info class="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              {{ ringkasan?.catatan || 'Termasuk pulang cepat & koperasi' }}
+              {{ rincianNote }}
             </p>
             <p class="tabular shrink-0 text-[11.5px] font-extrabold">
-              −{{ rupiah(ringkasan?.totalPotongan) }}
+              {{ totalPotonganLabel }}
             </p>
           </div>
         </div>

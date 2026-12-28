@@ -7,6 +7,19 @@ export async function getRingkasan(periode) {
   return { ...data?.data, meta: data?.meta }
 }
 
+function periodeBerjalan() {
+  const now = new Date()
+  const bulan = String(now.getMonth() + 1).padStart(2, '0')
+  return `${now.getFullYear()}-${bulan}`
+}
+
+export async function getEstimasi(periode) {
+  const { data } = await http.get('/tpp/estimasi', {
+    params: { periode: periode || periodeBerjalan() },
+  })
+  return { ...data?.data, meta: data?.meta }
+}
+
 export async function getRiwayat({ tahun, filter, page, per_page } = {}) {
   const { data } = await http.get('/tpp/riwayat', {
     params: {

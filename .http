@@ -1,0 +1,9 @@
+@baseUrl = http://localhost:3000
+@token = YOUR_BEARER_TOKEN_HERE
+@user = john.doe
+
+### Info login berdasarkan path parameter
+# @name getLoginInfoByPath
+GET {{baseUrl}}/login/info/{{user}}
+Authorization: Bearer {{token}}
+Accept: application/json

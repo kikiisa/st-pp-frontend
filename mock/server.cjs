@@ -388,6 +388,52 @@ function periodToRingkasan(period) {
   }
 }
 
+function periodToEstimasi(period) {
+  const komponen = komponenOf(period)
+  const pagu = Number.isFinite(period.paguMaksimal) ? period.paguMaksimal : null
+  const potongan = Number.isFinite(period.totalPotongan)
+    ? period.totalPotongan
+    : null
+  const bersih = Number.isFinite(period.tppBersih) ? period.tppBersih : null
+
+  return {
+    id: period.id || `tpp_${String(period.periode).replace('-', '_')}`,
+    periode: period.periode,
+    label: period.label,
+    singkatan: period.singkatan,
+    status: 'estimasi',
+    tanggalSalur: null,
+    paguMaksimal: pagu,
+    totalPotongan: potongan,
+    tppBersih: bersih,
+    estimasi: true,
+    final: false,
+    rincian: {
+      tppIndikator: bersih,
+      indikator: [],
+      capKinerja: null,
+      capAbsen: null,
+      absensi: null,
+      potTugas: 0,
+      tugasTerlambat: [],
+      potTgr: 0,
+      potDinamis: potongan,
+      potDinamisDetail: komponen.map((item) => ({
+        nama: item.label,
+        label: item.ringkasan || null,
+        amt: item.nominal,
+      })),
+      komponenPotongan: komponen.map((item) => ({
+        kode: item.kode,
+        label: item.label,
+        detail: item.ringkasan || null,
+        nominal: item.nominal,
+      })),
+    },
+    alasanDataKurang: [],
+  }
+}
+
 function pagination(items, query, defaultPerPage) {
   const page = Math.max(1, Number.parseInt(query.page, 10) || 1)
   const requested = Number.parseInt(query.per_page, 10) || defaultPerPage
@@ -1082,6 +1128,21 @@ server.get('/tpp/ringkasan', (req, res) => {
   }
 
   reply(res, periodToRingkasan(period))
+})
+
+server.get('/tpp/estimasi', (req, res) => {
+  const now = new Date()
+  const bulanBerjalan = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
+  const period = req.query.periode
+    ? findPeriode(req.query.periode)
+    : findPeriode(bulanBerjalan) ||
+      [...periodes()].sort((a, b) => b.periode.localeCompare(a.periode))[0]
+
+  if (!period) {
+    return reject(res, 404, 'PERIODE_NOT_FOUND', 'Periode tidak ditemukan.')
+  }
+
+  reply(res, periodToEstimasi(period))
 })
 
 server.get('/tpp/riwayat', (req, res) => {

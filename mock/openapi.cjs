@@ -356,6 +356,67 @@ function buildOpenApi(port) {
     },
   }
 
+  spec.paths['/tpp/estimasi'] = {
+    get: {
+      tags: ['TPP'],
+      summary: 'Estimasi ringkasan TPP',
+      description:
+        'Estimasi TPP periode berjalan atau periode yang diminta sebelum finalisasi. Bulan yang sudah final mengembalikan data final.',
+      operationId: 'getTppEstimasi',
+      parameters: [
+        {
+          name: 'periode',
+          in: 'query',
+          required: false,
+          description: 'YYYY-MM; kosong berarti bulan berjalan',
+          schema: { type: 'string', example: '2026-12' },
+        },
+      ],
+      responses: {
+        200: ok(
+          'Estimasi ringkasan TPP.',
+          {
+            type: 'object',
+            properties: {
+              data: { $ref: '#/components/schemas/TppEstimasi' },
+              meta: { $ref: '#/components/schemas/Meta' },
+            },
+          },
+          {
+            data: {
+              id: 'tpp_2026_12',
+              periode: '2026-12',
+              label: 'Desember 2026',
+              singkatan: 'DES',
+              status: 'estimasi',
+              tanggalSalur: null,
+              paguMaksimal: 9655000,
+              totalPotongan: 1012500,
+              tppBersih: 8642500,
+              estimasi: true,
+              final: false,
+              rincian: {
+                komponenPotongan: [
+                  {
+                    kode: 'TERLAMBAT_PRESENSI',
+                    label: 'Terlambat presensi',
+                    nominal: 300000,
+                  },
+                ],
+              },
+              alasanDataKurang: [],
+            },
+            meta: metaExample,
+          },
+        ),
+        404: error('Periode tidak ditemukan.', {
+          code: 'PERIODE_NOT_FOUND',
+          message: 'Periode tidak ditemukan.',
+        }),
+      },
+    },
+  }
+
   spec.paths['/tpp/riwayat'] = {
     get: {
       tags: ['TPP'],
@@ -1094,6 +1155,33 @@ function buildOpenApi(port) {
           items: { $ref: '#/components/schemas/RingkasanPotongan' },
         },
         catatan: { type: 'string' },
+      },
+    },
+    TppEstimasi: {
+      type: 'object',
+      properties: {
+        id: { type: 'string', example: 'tpp_2026_12' },
+        periode: { type: 'string', example: '2026-12' },
+        label: { type: 'string', example: 'Desember 2026' },
+        singkatan: { type: 'string', example: 'DES' },
+        status: { type: 'string', enum: ['estimasi', 'final'] },
+        tanggalSalur: { type: 'string', format: 'date', nullable: true },
+        paguMaksimal: { type: 'number', nullable: true },
+        totalPotongan: { type: 'number', nullable: true },
+        tppBersih: { type: 'number', nullable: true },
+        estimasi: { type: 'boolean' },
+        final: { type: 'boolean' },
+        rincian: { type: 'object', nullable: true },
+        alasanDataKurang: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              field: { type: 'string' },
+              alasan: { type: 'string' },
+            },
+          },
+        },
       },
     },
     TppRiwayatData: {
