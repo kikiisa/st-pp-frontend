@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
 import {
   ArrowRight,
   Bell,
@@ -9,7 +9,6 @@ import {
   CircleCheck,
   ClipboardList,
   Clock,
-  Download,
   Info,
   LifeBuoy,
   ListChecks,
@@ -26,7 +25,7 @@ import {
 import AppShell from '../components/AppShell.vue'
 import BottomNav from '../components/BottomNav.vue'
 import { useAuthStore } from '../stores/auth'
-import { downloadSlipPdf, getEstimasi } from '../services/tpp.service'
+import { getEstimasi } from '../services/tpp.service'
 import { getNotifikasi, markNotifRead } from '../services/notifikasi.service'
 import { getTugasTambahan } from '../services/tugasTambahan.service'
 import { normalizeError } from '../services/error'
@@ -204,12 +203,6 @@ const tugasList = computed(() =>
 
 const quickActions = computed(() => [
   {
-    action: 'slip',
-    icon: Download,
-    title: 'Unduh slip',
-    caption: `PDF · ${ringkasan.value?.label || 'Terbaru'}`,
-  },
-  {
     action: 'riwayat',
     icon: RotateCcwClock,
     title: 'Riwayat',
@@ -311,24 +304,11 @@ async function readNotification(item) {
 }
 
 async function handleQuickAction(action) {
-  if (action === 'slip') {
-    await handleDownloadSlip()
-    return
-  }
   if (action === 'riwayat') {
     router.push({ name: 'riwayat' })
     return
   }
   router.push({ name: 'bantuan' })
-}
-
-async function handleDownloadSlip() {
-  if (!ringkasan.value?.periode) return
-  try {
-    await downloadSlipPdf(ringkasan.value.periode)
-  } catch (error) {
-    loadError.value = normalizeError(error).message
-  }
 }
 
 function openRincian() {
@@ -542,12 +522,21 @@ onMounted(() => {
               Tugas Tambahan
             </h2>
           </div>
-          <span
-            v-if="tugasMeta.belumSelesai > 0"
-            class="shrink-0 rounded-full bg-danger-soft px-2.5 py-1 text-[9.5px] font-bold text-danger"
-          >
-            {{ tugasMeta.belumSelesai }} belum selesai
-          </span>
+          <div class="flex shrink-0 flex-col items-end gap-1.5">
+            <span
+              v-if="tugasMeta.belumSelesai > 0"
+              class="rounded-full bg-danger-soft px-2.5 py-1 text-[9.5px] font-bold text-danger"
+            >
+              {{ tugasMeta.belumSelesai }} belum selesai
+            </span>
+            <RouterLink
+              :to="{ name: 'tugas-tambahan' }"
+              class="pressable inline-flex min-h-[32px] items-center gap-1 rounded-xl bg-brand px-2.5 text-[9.5px] font-bold text-paper"
+            >
+              Kelola
+              <ArrowRight class="h-3.5 w-3.5" aria-hidden="true" />
+            </RouterLink>
+          </div>
         </div>
 
         <div
@@ -729,7 +718,7 @@ onMounted(() => {
         aria-labelledby="actions-heading"
       >
         <h2 id="actions-heading" class="sr-only">Aksi cepat</h2>
-        <div class="grid grid-cols-3 gap-2.5">
+        <div class="grid grid-cols-2 gap-2.5">
           <a
             v-for="action in quickActions"
             :key="action.action"

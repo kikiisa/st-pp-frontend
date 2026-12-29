@@ -17,6 +17,17 @@ const SUMBER = ['SIMGAJI', 'SIMPEG']
 const JWT_SECRET = process.env.JWT_SECRET || 'etpp-mock-secret'
 const USIA_TOKEN_DETIK = 900
 const ALFABET_ID = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'
+const TUGAS_EVIDENCE_MAX_SIZE = 5 * 1024 * 1024
+const TUGAS_MAX_UPLOAD = 50 * 1024 * 1024
+const TUGAS_EVIDENCE_TYPES = {
+  pdf: 'application/pdf',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  png: 'image/png',
+  webp: 'image/webp',
+}
+const tugasEvidenceFiles = new Map()
 
 server.use(middlewares)
 server.use(jsonServer.bodyParser)
@@ -225,6 +236,21 @@ function pegawai() {
   return db.get('pegawai').value()[0]
 }
 
+function pegawaiSesi(req) {
+  const [scheme, token] = (req.get('authorization') || '').split(' ')
+
+  if (!/^Bearer$/i.test(scheme || '') || !token) {
+    return pegawai()
+  }
+
+  const payload = verifyAccessToken(token)
+  return (payload && pegawaiById(payload.sub)) || pegawai()
+}
+
+function daftarPegawai() {
+  return db.get('pegawai').value()
+}
+
 function periodes() {
   return db.get('periode_tpp').value()
 }
@@ -388,13 +414,71 @@ function periodToRingkasan(period) {
   }
 }
 
-function periodToEstimasi(period) {
-  const komponen = komponenOf(period)
-  const pagu = Number.isFinite(period.paguMaksimal) ? period.paguMaksimal : null
-  const potongan = Number.isFinite(period.totalPotongan)
-    ? period.totalPotongan
-    : null
-  const bersih = Number.isFinite(period.tppBersih) ? period.tppBersih : null
+function periodToEstimasi(period, orang = pegawai()) {
+  const pagu = Number.isFinite(period.paguMaksimal) ? period.paguMaksimal : 0
+  const capKinerja = 100
+  const capAbsen = 83.5
+  const capAbsenKegiatan = 100
+  const nilaiKinerja = Math.round(pagu * 0.7 * (capKinerja / 100))
+  const nilaiAbsen = Math.round(pagu * 0.25 * (capAbsen / 100))
+  const nilaiKegiatan = Math.round(pagu * 0.05 * (capAbsenKegiatan / 100))
+  const tppIndikator = nilaiKinerja + nilaiAbsen + nilaiKegiatan
+  const bpjs = Math.round(tppIndikator * 0.01)
+  const kebijakan = Math.round(pagu * 0.3)
+  const pph = Math.round(tppIndikator * 0.05)
+  const potDinamisDetail = [
+    {
+      nama: 'BPJS Kesehatan',
+      label: '1%',
+      amt: bpjs,
+      tipe: 'persen',
+      nilai: 1,
+      dasar: 'bruto',
+      idEselon: null,
+      kelasJabatan: null,
+      aturanTarif: 'umum',
+    },
+    {
+      nama: 'Kebijakan',
+      label: '30%',
+      amt: kebijakan,
+      tipe: 'persen',
+      nilai: 30,
+      dasar: 'pagu',
+      idEselon: null,
+      kelasJabatan: null,
+      aturanTarif: 'umum',
+    },
+    {
+      nama: 'PPh 21 (Estimasi)',
+      label: '5%',
+      amt: pph,
+      tipe: 'persen',
+      nilai: 5,
+      dasar: 'bruto',
+      idEselon: null,
+      kelasJabatan: null,
+      aturanTarif: 'umum',
+    },
+  ]
+  const potDinamis = potDinamisDetail.reduce((total, item) => total + item.amt, 0)
+  const tppBersih = tppIndikator - potDinamis
+  const komponenPotongan = potDinamisDetail.map((item) => ({
+    kode: 'DINAMIS',
+    label: item.nama,
+    detail: item.label,
+    nominal: item.amt,
+  }))
+  const kategoriKomponen = potDinamisDetail.map((item) => ({
+    kode: 'DINAMIS',
+    label: item.nama,
+    ringkasan: item.label,
+    nominal: item.amt,
+    rincian: null,
+    dasarRegulasi: null,
+    meta: null,
+  }))
+  const eselon = tugasEselonMeta(orang?.idEselon)
 
   return {
     id: period.id || `tpp_${String(period.periode).replace('-', '_')}`,
@@ -404,33 +488,87 @@ function periodToEstimasi(period) {
     status: 'estimasi',
     tanggalSalur: null,
     paguMaksimal: pagu,
-    totalPotongan: potongan,
-    tppBersih: bersih,
+    totalPotongan: potDinamis,
+    tppBersih,
     estimasi: true,
     final: false,
+    periodePerbup: {
+      id: 1,
+      nama: 'TPP Tahun 2026',
+      nomorPerbup: 'Perbup No 12 Tahun 2026',
+    },
+    jabatan: orang?.jabatan || null,
+    opd: null,
+    idEselon:
+      orang?.idEselon === null || orang?.idEselon === undefined
+        ? null
+        : String(orang.idEselon),
+    eselon: eselon.short || null,
     rincian: {
-      tppIndikator: bersih,
-      indikator: [],
-      capKinerja: null,
-      capAbsen: null,
-      absensi: null,
+      tppIndikator,
+      indikator: [
+        {
+          nama: 'Kinerja (e-Kinerja)',
+          kode: 'KINERJA',
+          bobot: 70,
+          cap: capKinerja,
+          nilai: nilaiKinerja,
+        },
+        {
+          nama: 'Absen / Disiplin Kerja',
+          kode: 'ABSEN',
+          bobot: 25,
+          cap: capAbsen,
+          nilai: nilaiAbsen,
+        },
+        {
+          nama: 'Absen Kegiatan',
+          kode: 'ABSEN-KEGIATAN',
+          bobot: 5,
+          cap: capAbsenKegiatan,
+          nilai: nilaiKegiatan,
+        },
+      ],
+      capKinerja,
+      capAbsen,
+      capAbsenKegiatan,
+      absenKegiatan: {
+        mode: 'bagi_rata',
+        totalKegiatan: 0,
+        hadir: 0,
+        persenPerKegiatan: 0,
+        perKegiatan: [],
+      },
+      absensi: {
+        mode: 'rekap_sikap',
+        totalPersen: round1(100 - capAbsen),
+        capAbsen,
+        totalPotonganSikap: round1(100 - capAbsen),
+        hariKerja: 21,
+      },
       potTugas: 0,
       tugasTerlambat: [],
       potTgr: 0,
-      potDinamis: potongan,
-      potDinamisDetail: komponen.map((item) => ({
-        nama: item.label,
-        label: item.ringkasan || null,
-        amt: item.nominal,
-      })),
-      komponenPotongan: komponen.map((item) => ({
-        kode: item.kode,
-        label: item.label,
-        detail: item.ringkasan || null,
-        nominal: item.nominal,
-      })),
+      potDinamis,
+      potDinamisDetail,
+      komponenPotongan,
     },
     alasanDataKurang: [],
+    peringatan: [],
+    komposisi: {
+      diterimaPersen: pagu ? round1((tppBersih / pagu) * 100) : 0,
+      disiplinKinerjaPersen: 0,
+      wajibPersen: pagu ? round1((potDinamis / pagu) * 100) : 0,
+    },
+    kategori: [
+      {
+        kode: 'wajib_pihak_ketiga',
+        label: 'Potongan wajib & pihak ketiga',
+        komponen: kategoriKomponen,
+        subtotal: potDinamis,
+        jumlahKomponen: kategoriKomponen.length,
+      },
+    ],
   }
 }
 
@@ -476,53 +614,191 @@ function tugasStatus(task) {
   return 'belum_selesai'
 }
 
+function tugasRole(pegawai) {
+  const eselon = Number(pegawai?.idEselon ?? pegawai?.id_eselon)
+  if ([21, 22].includes(eselon)) return 'kadis'
+  if (eselon === 31) return 'kabid'
+  return 'pelaksana'
+}
+
+function tugasEselonMeta(value) {
+  const eselon = Number(value)
+  const meta = {
+    21: { short: 'II.a', label: 'Eselon II.a (Sekda)' },
+    22: { short: 'II.b', label: 'Eselon II.b (Asisten / Kepala OPD)' },
+    31: { short: 'III', label: 'Eselon III.a / III.b (Kabag / Sekdis)' },
+    41: { short: 'IV', label: 'Eselon IV.a / IV.b (Kasubag / Kasi)' },
+    98: { short: 'JF 98', label: 'JF Penyetaraan / Khusus (98)' },
+    99: { short: 'Pelaksana 99', label: 'Fungsional & Pelaksana (99)' },
+  }[eselon]
+
+  return meta || {
+    short: Number.isFinite(eselon) ? String(eselon) : '',
+    label: Number.isFinite(eselon) ? `Eselon ${eselon}` : 'Eselon tidak diketahui',
+  }
+}
+
+function disposisiOf(task) {
+  const disposisi = task.disposisi || {}
+  const penerima = Array.isArray(disposisi.penerima)
+    ? disposisi.penerima.filter((item) => ['sekretaris', 'kabid'].includes(item))
+    : []
+
+  return {
+    diterimaKadis: Boolean(disposisi.diterimaKadis),
+    penerima: [...new Set(penerima)],
+    catatan: String(disposisi.catatan ?? task.catatanDisposisi ?? ''),
+  }
+}
+
+function pelaksanaOf(task) {
+  const items = Array.isArray(task.daftarPelaksana)
+    ? task.daftarPelaksana
+    : Array.isArray(task.pelaksana)
+      ? task.pelaksana
+      : []
+
+  return items.map((orang) => {
+    const ref = pegawaiById(orang.id)
+    return {
+      id: orang.id,
+      nama: orang.nama || ref?.nama || '',
+      nip: orang.nip || ref?.nip || null,
+      jabatan: orang.jabatan || ref?.jabatan || null,
+      eselonId: orang.eselonId ?? ref?.idEselon ?? null,
+      persentase: Number(orang.persentase) || 5,
+      status:
+        orang.status ||
+        (task.status === 'selesai' || task.laporan ? 'selesai' : 'proses'),
+    }
+  })
+}
+
+function bacaUkuranFile(value) {
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    return Math.max(0, Math.round(value))
+  }
+
+  const match = String(value || '')
+    .replace(',', '.')
+    .match(/([\d.]+)\s*(B|KB|MB|GB)?/i)
+
+  if (!match) return 0
+
+  const jumlah = Number(match[1]) || 0
+  const satuan = (match[2] || 'B').toUpperCase()
+  const faktor = { B: 1, KB: 1024, MB: 1024 ** 2, GB: 1024 ** 3 }
+
+  return Math.round(jumlah * (faktor[satuan] || 1))
+}
+
+function ekstensiFile(namaFile) {
+  const clean = String(namaFile || '').split('?')[0]
+  const titik = clean.lastIndexOf('.')
+  return titik >= 0 ? clean.slice(titik + 1).toLowerCase() : ''
+}
+
+function evidenceView(task, item, index) {
+  const namaFile = item.namaFile || item.nama || `evidence-${index + 1}`
+  const ekstensi = ekstensiFile(namaFile)
+  const id = item.id || `${task.id}_evidence_${index + 1}`
+
+  return {
+    id,
+    namaFile,
+    tipeFile:
+      item.tipeFile ||
+      TUGAS_EVIDENCE_TYPES[ekstensi] ||
+      'application/octet-stream',
+    ukuran: bacaUkuranFile(item.ukuran),
+    url:
+      item.url && item.url !== '#'
+        ? item.url
+        : `/tugas-tambahan/${task.id}/evidence/${id}`,
+  }
+}
+
+function laporanView(task) {
+  const laporan = task.laporan
+  if (!laporan) return null
+
+  const catatan = String(laporan.catatan ?? laporan.ringkasanHasil ?? '')
+  const waktuSelesai =
+    laporan.waktuSelesai ?? laporan.tanggalSelesai ?? null
+  const sumberEvidence = Array.isArray(laporan.evidence)
+    ? laporan.evidence
+    : laporan.bukti
+      ? [laporan.bukti]
+      : []
+  const evidence = sumberEvidence.map((item, index) =>
+    evidenceView(task, item, index),
+  )
+
+  return {
+    catatan,
+    waktuSelesai,
+    evidence,
+    ringkasanHasil: catatan,
+    tanggalSelesai: waktuSelesai,
+    bukti: evidence[0] || null,
+    statusVerifikasi: laporan.statusVerifikasi || 'menunggu',
+  }
+}
+
 function tugasRingkasView(task, pegawaiId) {
   const status = tugasStatus(task)
-  const peran = task.pelaksana.find((item) => item.id === pegawaiId)
+  const semuaPelaksana = pelaksanaOf(task)
+  const peran = semuaPelaksana.find((item) => item.id === pegawaiId)
 
   return {
     id: task.id,
     kode: task.kode,
     judul: task.judul,
-    ringkasan: task.deskripsi,
+    ringkasan: task.ringkasan || task.deskripsi || '',
     opd: task.opd,
     bidang: task.bidang,
     prioritas: task.prioritas,
     tanggalMulai: task.tanggalMulai,
     tenggatWaktu: task.tenggatWaktu,
     status,
+    disposisi: disposisiOf(task),
     peranSaya: peran?.jabatan || null,
-    jumlahPelaksana: task.pelaksana.length,
-    daftarPelaksana: task.pelaksana.map((item) => ({
-      id: item.id,
-      nama: item.nama,
+    jumlahPelaksana: semuaPelaksana.length,
+    daftarPelaksana: semuaPelaksana.map(({ status: statusOrang, ...orang }) => ({
+      ...orang,
+      status: statusOrang,
     })),
-    laporan: task.laporan
-      ? {
-          ringkasanHasil: task.laporan.ringkasanHasil,
-          tanggalSelesai: task.laporan.tanggalSelesai,
-        }
-      : null,
+    laporan: laporanView(task),
   }
 }
 
 function tugasDetailView(task, pegawaiId) {
   const status = tugasStatus(task)
   const ringkasan = tugasRingkasView(task, pegawaiId)
+  const semuaPelaksana = pelaksanaOf(task)
+  const disposisi = disposisiOf(task)
+  const lampiran = task.lampiran
+    ? {
+        ...task.lampiran,
+        url:
+          task.lampiran.url && task.lampiran.url !== '#'
+            ? task.lampiran.url
+            : `/tugas-tambahan/${task.id}/lampiran`,
+      }
+    : null
 
   return {
     ...ringkasan,
-    deskripsi: task.deskripsi,
-    catatanDisposisi: task.catatanDisposisi || null,
-    lampiran: task.lampiran || null,
+    deskripsi: task.deskripsi || task.ringkasan || '',
+    catatanDisposisi: disposisi.catatan || null,
+    lampiran,
     kaban: task.kaban,
     sekretaris: task.sekretaris,
     kabid: task.kabid,
-    pelaksana: task.pelaksana.map((item) => ({
+    pelaksana: semuaPelaksana.map((item) => ({
       ...item,
       saya: item.id === pegawaiId,
     })),
-    laporan: task.laporan || null,
     statusPemotongan:
       status === 'selesai'
         ? 'tidak_berlaku'
@@ -554,19 +830,113 @@ function tugasDetailView(task, pegawaiId) {
       {
         urutan: 4,
         jabatan: 'Pelaksana',
-        nama: task.pelaksana.map((item) => item.nama).join(', '),
+        nama: semuaPelaksana.map((item) => item.nama).join(', '),
         nip: null,
-        daftar: task.pelaksana.map((item) => ({
+        daftar: semuaPelaksana.map((item) => ({
           id: item.id,
           nama: item.nama,
           nip: item.nip,
           saya: item.id === pegawaiId,
         })),
-        persentase: task.pelaksana[0]?.persentase ?? 5,
+        persentase: semuaPelaksana[0]?.persentase ?? 5,
       },
     ],
   }
 }
+
+function tugasDapatDiakses(task, pegawai) {
+  const role = tugasRole(pegawai)
+
+  if (role === 'kadis') return true
+  if (role === 'kabid') return disposisiOf(task).diterimaKadis
+  return pelaksanaOf(task).some((item) => item.id === pegawai.id)
+}
+
+function cariTugas(id) {
+  return db.get('tugas_tambahan').find({ id }).value()
+}
+
+function simpanTugas(task) {
+  db.get('tugas_tambahan').find({ id: task.id }).assign(task).write()
+}
+
+function bacaBodyMentah(req, limit) {
+  return new Promise((resolve, reject) => {
+    const chunks = []
+    let total = 0
+    let tooLarge = false
+
+    req.on('data', (chunk) => {
+      total += chunk.length
+      if (total > limit) {
+        tooLarge = true
+        chunks.length = 0
+        return
+      }
+      chunks.push(chunk)
+    })
+    req.on('end', () =>
+      resolve({ buffer: Buffer.concat(chunks), tooLarge, total }),
+    )
+    req.on('error', reject)
+  })
+}
+
+function parseMultipart(buffer, boundary) {
+  const delimiter = Buffer.from(`--${boundary}`)
+  const parts = []
+  let start = 0
+  let index = buffer.indexOf(delimiter)
+
+  while (index !== -1) {
+    parts.push(buffer.slice(start, index))
+    start = index + delimiter.length
+    index = buffer.indexOf(delimiter, start)
+  }
+  parts.push(buffer.slice(start))
+
+  const fields = {}
+  const files = []
+
+  for (let i = 1; i < parts.length; i += 1) {
+    let part = parts[i]
+
+    if (part.slice(0, 2).toString() === '--') break
+    if (part.slice(0, 2).toString() === '\r\n') part = part.slice(2)
+    if (part.slice(-2).toString() === '\r\n') part = part.slice(0, -2)
+
+    const separator = part.indexOf(Buffer.from('\r\n\r\n'))
+    if (separator < 0) continue
+
+    const header = part.slice(0, separator).toString('utf8')
+    const data = part.slice(separator + 4)
+    const namaField = /name="([^"]*)"/i.exec(header)?.[1] || ''
+    const namaFile = /filename="([^"]*)"/i.exec(header)?.[1]
+    const tipeFile =
+      /content-type:\s*([^\r\n]+)/i.exec(header)?.[1]?.trim() ||
+      'application/octet-stream'
+
+    if (namaFile !== undefined) {
+      files.push({
+        fieldname: namaField,
+        filename: path.basename(namaFile) || 'evidence',
+        contentType: tipeFile,
+        data,
+      })
+    } else if (namaField) {
+      fields[namaField] = data.toString('utf8')
+    }
+  }
+
+  return { fields, files }
+}
+
+function namaFileAman(value) {
+  return path
+    .basename(String(value || 'evidence'))
+    .replace(/[\r\n"]/g, '_')
+}
+
 
 function slugDate(value) {
   return String(value || '').replace(/-/g, '')
@@ -625,48 +995,6 @@ function buildSlip(period) {
   }
 }
 
-function pdfText(value) {
-  return String(value)
-    .normalize('NFKD')
-    .replace(/[^\x20-\x7E]/g, '')
-    .replace(/\\/g, '\\\\')
-    .replace(/\(/g, '\\(')
-    .replace(/\)/g, '\\)')
-}
-
-function buildPdf(lines) {
-  const content = lines
-    .map(
-      (line, index) =>
-        `BT /F1 ${index === 0 ? 15 : 10} Tf 40 ${795 - index * 15} Td (${pdfText(line)}) Tj ET`,
-    )
-    .join('\n')
-
-  const objects = [
-    '<< /Type /Catalog /Pages 2 0 R >>',
-    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
-    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>',
-    `<< /Length ${Buffer.byteLength(content)} >>\nstream\n${content}\nendstream`,
-    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
-  ]
-
-  let pdf = '%PDF-1.4\n'
-  const offsets = [0]
-
-  objects.forEach((object, index) => {
-    offsets.push(Buffer.byteLength(pdf))
-    pdf += `${index + 1} 0 obj\n${object}\nendobj\n`
-  })
-
-  const xrefOffset = Buffer.byteLength(pdf)
-  pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`
-  offsets.slice(1).forEach((offset) => {
-    pdf += `${String(offset).padStart(10, '0')} 00000 n \n`
-  })
-  pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`
-
-  return Buffer.from(pdf, 'latin1')
-}
 
 function round4(value) {
   return Math.round(value * 10000) / 10000
@@ -722,7 +1050,26 @@ server.post('/auth/biometric/device/register', (req, res) => {
 })
 
 server.post('/auth/dev-login', (req, res) => {
-  const orang = pegawai()
+  const body = bodyObject(req)
+  const pegawaiId = body.pegawaiId || req.query.pegawaiId
+  const idEselon = body.idEselon || req.query.idEselon
+  const orang = pegawaiId
+    ? pegawaiById(String(pegawaiId))
+    : idEselon
+      ? daftarPegawai().find(
+          (item) => String(item.idEselon) === String(idEselon),
+        )
+      : pegawai()
+
+  if (!orang) {
+    return reject(
+      res,
+      404,
+      'PEGAWAI_NOT_FOUND',
+      'Pegawai untuk sesi pengembangan tidak ditemukan.',
+    )
+  }
+
   const accessToken = issueAccessToken(orang)
   const refreshToken = crypto.randomBytes(32).toString('base64url')
 
@@ -738,6 +1085,7 @@ server.post('/auth/dev-login', (req, res) => {
       id: orang.id,
       nip: String(orang.nip || '').replace(/\s+/g, ''),
       nama: orang.nama,
+      idEselon: orang.idEselon,
     },
   })
 })
@@ -1142,7 +1490,7 @@ server.get('/tpp/estimasi', (req, res) => {
     return reject(res, 404, 'PERIODE_NOT_FOUND', 'Periode tidak ditemukan.')
   }
 
-  reply(res, periodToEstimasi(period))
+  reply(res, periodToEstimasi(period, pegawaiSesi(req)))
 })
 
 server.get('/tpp/riwayat', (req, res) => {
@@ -1231,69 +1579,6 @@ server.get('/tpp/riwayat', (req, res) => {
     },
     meta: meta(page.meta),
   })
-})
-
-server.get('/tpp/:periode/slip/pdf', (req, res) => {
-  const period = findPeriode(req.params.periode)
-
-  if (!period || period.status === 'belum') {
-    return reject(
-      res,
-      404,
-      'SLIP_NOT_AVAILABLE',
-      'Slip belum tersedia untuk periode ini.',
-    )
-  }
-  if (period.status !== 'disalurkan') {
-    return reject(
-      res,
-      409,
-      'SLIP_NOT_FINAL',
-      'Slip belum final karena status penyaluran belum selesai.',
-    )
-  }
-
-  const slip = buildSlip(period)
-  const lines = [
-    'SLIP RINCIAN TPP',
-    `${slip.instansi.pemerintah} - ${slip.instansi.unit}`,
-    `Periode: ${slip.label}`,
-    '',
-    `Nama: ${slip.pegawai.nama}`,
-    `NIP: ${slip.pegawai.nip}`,
-    `Jabatan: ${slip.pegawai.jabatan}`,
-    `Unit kerja: ${slip.pegawai.unitKerja}`,
-    '',
-    `Pagu Maksimal: Rp ${slip.paguMaksimal.toLocaleString('id-ID')}`,
-  ]
-
-  slip.kategori.forEach((kategori) => {
-    lines.push('', kategori.label)
-    kategori.komponen.forEach((item) => {
-      lines.push(
-        `  ${item.label} - Rp ${item.nominal.toLocaleString('id-ID')}`,
-      )
-    })
-    lines.push(`  Subtotal - Rp ${kategori.subtotal.toLocaleString('id-ID')}`)
-  })
-
-  lines.push(
-    '',
-    `TPP Bersih: Rp ${slip.tppBersih.toLocaleString('id-ID')}`,
-    `Ditransfer: ${slip.tanggalTransfer}`,
-    `Kode verifikasi: ${slip.kodeVerifikasi}`,
-    '',
-    slip.catatan,
-  )
-
-  const pdf = buildPdf(lines)
-  res.setHeader('Content-Type', 'application/pdf')
-  res.setHeader(
-    'Content-Disposition',
-    `attachment; filename="slip-tpp-${period.periode}.pdf"`,
-  )
-  res.setHeader('Content-Length', pdf.length)
-  res.send(pdf)
 })
 
 server.get('/tpp/:periode/slip', (req, res) => {
@@ -1401,21 +1686,136 @@ server.get('/bantuan/faq', (req, res) => {
   })
 })
 
+server.get('/pegawai', (req, res) => {
+  const auth = authenticate(req, res)
+  if (!auth) return
+
+  if (tugasRole(auth.pegawai) !== 'kabid') {
+    return reject(
+      res,
+      403,
+      'FORBIDDEN',
+      'Hanya Kepala Bidang yang dapat mencari referensi pegawai.',
+    )
+  }
+
+  const q = String(req.query.q || '').trim().toLowerCase()
+  const nipQuery = q.replace(/\s+/g, '')
+  const eselonFilter = String(req.query.eselon || '')
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean)
+
+  const eselonTidakValid = eselonFilter.filter(
+    (item) => !['21', '22', '31', '41', '98', '99'].includes(item),
+  )
+  if (eselonTidakValid.length) {
+    return reject(
+      res,
+      400,
+      'VALIDATION_ERROR',
+      'Kode eselon tidak valid.',
+      eselonTidakValid.map((item) => ({
+        field: 'eselon',
+        code: 'INVALID_VALUE',
+        message: `Kode eselon ${item} tidak dikenal.`,
+      })),
+    )
+  }
+
+  const hasil = daftarPegawai()
+    .filter((orang) => {
+      if (
+        eselonFilter.length &&
+        !eselonFilter.includes(String(orang.idEselon))
+      ) {
+        return false
+      }
+      if (!q) return true
+
+      const eselon = tugasEselonMeta(orang.idEselon)
+      const haystack = [
+        orang.nama,
+        orang.nip,
+        orang.jabatan,
+        String(orang.idEselon),
+        eselon.label,
+        eselon.short,
+      ]
+        .join(' ')
+        .toLowerCase()
+
+      return (
+        haystack.includes(q) ||
+        String(orang.nip || '')
+          .toLowerCase()
+          .replace(/\s+/g, '')
+          .includes(nipQuery)
+      )
+    })
+    .map((orang) => {
+      const eselon = tugasEselonMeta(orang.idEselon)
+      return {
+        id: orang.id,
+        nama: orang.nama,
+        nip: orang.nip,
+        jabatan: orang.jabatan,
+        eselonId: orang.idEselon,
+        eselonLabel: eselon.label,
+        eselonShort: eselon.short,
+      }
+    })
+
+  const page = pagination(hasil, req.query, 20)
+
+  res.json({
+    data: page.items,
+    meta: {
+      ...meta(page.meta),
+      requestId: res.locals.requestId,
+    },
+  })
+})
+
 server.get('/tugas-tambahan', (req, res) => {
   const auth = authenticate(req, res)
   if (!auth) return
 
+  const statusValid = ['belum_selesai', 'terlambat', 'selesai']
+  const statusFilter = req.query.status
+
+  if (statusFilter && !statusValid.includes(statusFilter)) {
+    return reject(
+      res,
+      400,
+      'VALIDATION_ERROR',
+      'Filter status tidak valid.',
+      [
+        {
+          field: 'status',
+          code: 'INVALID_VALUE',
+          message: `Status harus salah satu dari: ${statusValid.join(', ')}.`,
+        },
+      ],
+    )
+  }
+
+  const role = tugasRole(auth.pegawai)
   const semua = db
     .get('tugas_tambahan')
     .value()
-    .filter((task) =>
-      (task.pelaksana || []).some((item) => item.id === auth.pegawai.id),
-    )
+    .filter((task) => {
+      if (role === 'kadis') return true
+      if (role === 'kabid') return disposisiOf(task).diterimaKadis
+      return pelaksanaOf(task).some(
+        (item) => item.id === auth.pegawai.id,
+      )
+    })
     .map((task) => tugasRingkasView(task, auth.pegawai.id))
 
   const urutanStatus = { belum_selesai: 0, terlambat: 1, selesai: 2 }
-  const filtered = req.query.status
-    ? semua.filter((item) => item.status === req.query.status)
+  const filtered = statusFilter
+    ? semua.filter((item) => item.status === statusFilter)
     : semua
 
   filtered.sort(
@@ -1426,13 +1826,17 @@ server.get('/tugas-tambahan', (req, res) => {
 
   const page = pagination(filtered, req.query, 20)
   const belumSelesai = semua.filter((item) => item.status !== 'selesai').length
+  const perluDisposisi = semua.filter(
+    (item) => !item.disposisi?.diterimaKadis,
+  ).length
 
   res.json({
     data: page.items,
     meta: {
-      ...page.meta,
-      total: semua.length,
+      ...meta(page.meta),
       belumSelesai,
+      perluDisposisi,
+      requestId: res.locals.requestId,
     },
   })
 })
@@ -1441,7 +1845,7 @@ server.get('/tugas-tambahan/:id', (req, res) => {
   const auth = authenticate(req, res)
   if (!auth) return
 
-  const task = db.get('tugas_tambahan').find({ id: req.params.id }).value()
+  const task = cariTugas(req.params.id)
 
   if (!task) {
     return reject(
@@ -1452,7 +1856,226 @@ server.get('/tugas-tambahan/:id', (req, res) => {
     )
   }
 
-  if (!(task.pelaksana || []).some((item) => item.id === auth.pegawai.id)) {
+  if (!tugasDapatDiakses(task, auth.pegawai)) {
+    return reject(
+      res,
+      403,
+      'FORBIDDEN',
+      'Anda tidak berhak mengakses tugas tambahan ini.',
+    )
+  }
+
+  reply(res, tugasDetailView(task, auth.pegawai.id))
+})
+
+server.post('/tugas-tambahan/:id/disposisi', (req, res) => {
+  const auth = authenticate(req, res)
+  if (!auth) return
+
+  if (tugasRole(auth.pegawai) !== 'kadis') {
+    return reject(
+      res,
+      403,
+      'FORBIDDEN',
+      'Hanya Kepala Dinas yang dapat meneruskan disposisi.',
+    )
+  }
+
+  const task = cariTugas(req.params.id)
+  if (!task) {
+    return reject(
+      res,
+      404,
+      'TUGAS_NOT_FOUND',
+      'Tugas tambahan tidak ditemukan.',
+    )
+  }
+
+  if (disposisiOf(task).diterimaKadis) {
+    return reject(
+      res,
+      409,
+      'DISPOSISI_SUDAH_DIKIRIM',
+      'Disposisi tugas tambahan ini sudah dikirim dan terkunci.',
+    )
+  }
+
+  const body = bodyObject(req)
+  const penerima = Array.isArray(body.penerima) ? body.penerima : []
+  const unik = [...new Set(penerima)]
+  const catatan = String(body.catatan ?? '').trim()
+  const detailValidasi = []
+
+  if (!penerima.length) {
+    detailValidasi.push({
+      field: 'penerima',
+      code: 'MIN_ONE',
+      message: 'Pilih minimal 1 penerima disposisi.',
+    })
+  }
+
+  if (
+    penerima.some((item) => !['sekretaris', 'kabid'].includes(item)) ||
+    unik.length !== penerima.length
+  ) {
+    detailValidasi.push({
+      field: 'penerima',
+      code: 'INVALID_VALUE',
+      message: 'Penerima disposisi harus unik dan bernilai sekretaris atau kabid.',
+    })
+  }
+
+  if (catatan.length > 500) {
+    detailValidasi.push({
+      field: 'catatan',
+      code: 'MAX_LENGTH',
+      message: 'Catatan instruksi maksimal 500 karakter.',
+    })
+  }
+
+  if (detailValidasi.length) {
+    return reject(
+      res,
+      400,
+      'VALIDATION_ERROR',
+      detailValidasi[0].message,
+      detailValidasi,
+    )
+  }
+
+  task.disposisi = {
+    diterimaKadis: true,
+    penerima: unik,
+    catatan,
+  }
+  task.catatanDisposisi = catatan
+  simpanTugas(task)
+
+  reply(res, tugasDetailView(task, auth.pegawai.id))
+})
+
+server.put('/tugas-tambahan/:id/pelaksana', (req, res) => {
+  const auth = authenticate(req, res)
+  if (!auth) return
+
+  if (tugasRole(auth.pegawai) !== 'kabid') {
+    return reject(
+      res,
+      403,
+      'FORBIDDEN',
+      'Hanya Kepala Bidang yang dapat menetapkan tim pelaksana.',
+    )
+  }
+
+  const task = cariTugas(req.params.id)
+  if (!task) {
+    return reject(
+      res,
+      404,
+      'TUGAS_NOT_FOUND',
+      'Tugas tambahan tidak ditemukan.',
+    )
+  }
+
+  const disposisi = disposisiOf(task)
+  if (!disposisi.diterimaKadis || !disposisi.penerima.includes('kabid')) {
+    return reject(
+      res,
+      403,
+      'PANEL_PENUGASAN_TERKUNCI',
+      'Panel penugasan terkunci karena disposisi belum diteruskan ke Kepala Bidang.',
+    )
+  }
+
+  if (tugasStatus(task) === 'selesai') {
+    return reject(
+      res,
+      409,
+      'TUGAS_SUDAH_SELESAI',
+      'Tugas yang sudah selesai tidak dapat diubah tim pelaksananya.',
+    )
+  }
+
+  const body = bodyObject(req)
+  const ids = Array.isArray(body.pelaksanaIds) ? body.pelaksanaIds : []
+  const unik = [...new Set(ids)]
+  const detailValidasi = []
+
+  if (!ids.length) {
+    detailValidasi.push({
+      field: 'pelaksanaIds',
+      code: 'MIN_ONE',
+      message: 'Pilih minimal 1 pegawai sebagai pelaksana.',
+    })
+  }
+
+  if (unik.length !== ids.length) {
+    detailValidasi.push({
+      field: 'pelaksanaIds',
+      code: 'DUPLICATE',
+      message: 'Daftar pelaksana tidak boleh memuat ID ganda.',
+    })
+  }
+
+  const pegawaiTerpilih = unik.map((id) => pegawaiById(String(id)))
+  const idTidakDikenal = unik.filter(
+    (id, index) => !pegawaiTerpilih[index],
+  )
+
+  if (idTidakDikenal.length) {
+    detailValidasi.push({
+      field: 'pelaksanaIds',
+      code: 'UNKNOWN_PEGAWAI',
+      message: `Pegawai tidak ditemukan: ${idTidakDikenal.join(', ')}.`,
+    })
+  }
+
+  if (detailValidasi.length) {
+    return reject(
+      res,
+      400,
+      'VALIDATION_ERROR',
+      detailValidasi[0].message,
+      detailValidasi,
+    )
+  }
+
+  const statusLama = new Map(
+    pelaksanaOf(task).map((orang) => [orang.id, orang.status]),
+  )
+  const daftarBaru = pegawaiTerpilih.map((orang) => ({
+    id: orang.id,
+    nama: orang.nama,
+    nip: orang.nip,
+    jabatan: orang.jabatan,
+    eselonId: orang.idEselon,
+    persentase: 5,
+    status: statusLama.get(orang.id) || 'proses',
+  }))
+
+  task.daftarPelaksana = daftarBaru
+  task.jumlahPelaksana = daftarBaru.length
+  task.pelaksana = daftarBaru.map(({ status, ...orang }) => orang)
+  simpanTugas(task)
+
+  reply(res, tugasDetailView(task, auth.pegawai.id))
+})
+
+server.post('/tugas-tambahan/:id/laporan', async (req, res) => {
+  const auth = authenticate(req, res)
+  if (!auth) return
+
+  const task = cariTugas(req.params.id)
+  if (!task) {
+    return reject(
+      res,
+      404,
+      'TUGAS_NOT_FOUND',
+      'Tugas tambahan tidak ditemukan.',
+    )
+  }
+
+  if (!pelaksanaOf(task).some((item) => item.id === auth.pegawai.id)) {
     return reject(
       res,
       403,
@@ -1461,7 +2084,334 @@ server.get('/tugas-tambahan/:id', (req, res) => {
     )
   }
 
+  if (tugasStatus(task) === 'selesai' || task.laporan) {
+    return reject(
+      res,
+      409,
+      'TUGAS_SUDAH_SELESAI',
+      'Laporan untuk tugas tambahan ini sudah dikirim.',
+    )
+  }
+
+  if (!pelaksanaOf(task).length) {
+    return reject(
+      res,
+      409,
+      'PELAKSANA_BELUM_DITETAPKAN',
+      'Tim pelaksana belum ditetapkan.',
+    )
+  }
+
+  const contentType = String(req.get('content-type') || '')
+  const boundaryMatch = /boundary=(?:"([^"]+)"|([^;]+))/i.exec(contentType)
+
+  if (!/^multipart\/form-data/i.test(contentType) || !boundaryMatch) {
+    return reject(
+      res,
+      415,
+      'UNSUPPORTED_MEDIA_TYPE',
+      'Upload laporan harus menggunakan multipart/form-data.',
+    )
+  }
+
+  let mentah
+  try {
+    mentah = await bacaBodyMentah(req, TUGAS_MAX_UPLOAD)
+  } catch {
+    return reject(
+      res,
+      400,
+      'VALIDATION_ERROR',
+      'Body upload tidak dapat dibaca.',
+    )
+  }
+
+  if (mentah.tooLarge) {
+    return reject(
+      res,
+      413,
+      'PAYLOAD_TOO_LARGE',
+      'Ukuran total upload melebihi batas server.',
+    )
+  }
+
+  let parsed
+  try {
+    parsed = parseMultipart(
+      mentah.buffer,
+      boundaryMatch[1] || boundaryMatch[2],
+    )
+  } catch {
+    return reject(
+      res,
+      400,
+      'VALIDATION_ERROR',
+      'Format multipart tidak valid.',
+    )
+  }
+
+  const catatan = String(parsed.fields.catatan || '').trim()
+  const fileEvidence = parsed.files.filter(
+    (file) => file.fieldname === 'evidence' || file.fieldname === 'evidence[]',
+  )
+  const detailValidasi = []
+
+  if (!catatan) {
+    detailValidasi.push({
+      field: 'catatan',
+      code: 'REQUIRED',
+      message: 'Ringkasan hasil pekerjaan wajib diisi.',
+    })
+  }
+
+  if (catatan.length > 1000) {
+    detailValidasi.push({
+      field: 'catatan',
+      code: 'MAX_LENGTH',
+      message: 'Ringkasan hasil pekerjaan maksimal 1000 karakter.',
+    })
+  }
+
+  if (!fileEvidence.length) {
+    detailValidasi.push({
+      field: 'evidence',
+      code: 'REQUIRED',
+      message: 'Unggah minimal 1 bukti evidence.',
+    })
+  }
+
+  if (detailValidasi.length) {
+    return reject(
+      res,
+      400,
+      'VALIDATION_ERROR',
+      detailValidasi[0].message,
+      detailValidasi,
+    )
+  }
+
+  const detailFile = []
+  const evidenceBaru = []
+
+  for (const [index, file] of fileEvidence.entries()) {
+    const namaFile = namaFileAman(file.filename)
+    const ekstensi = ekstensiFile(namaFile)
+    const tipeFile = TUGAS_EVIDENCE_TYPES[ekstensi]
+
+    if (!tipeFile) {
+      detailFile.push({
+        field: `evidence[${index}]`,
+        file: namaFile,
+        code: 'UNSUPPORTED_FORMAT',
+        message:
+          'Format tidak didukung. Gunakan PDF, DOCX, JPG, JPEG, PNG, atau WEBP.',
+      })
+      continue
+    }
+
+    if (file.data.length > TUGAS_EVIDENCE_MAX_SIZE) {
+      detailFile.push({
+        field: `evidence[${index}]`,
+        file: namaFile,
+        code: 'FILE_TOO_LARGE',
+        message: 'Ukuran file melebihi 5 MB.',
+      })
+      continue
+    }
+
+    const id = newId('ev')
+    evidenceBaru.push({
+      id,
+      namaFile,
+      tipeFile,
+      ukuran: file.data.length,
+      url: `/tugas-tambahan/${task.id}/evidence/${id}`,
+      data: file.data,
+    })
+  }
+
+  if (detailFile.length) {
+    return reject(
+      res,
+      422,
+      'EVIDENCE_INVALID',
+      'Satu atau lebih bukti evidence tidak valid.',
+      detailFile,
+    )
+  }
+
+  for (const item of evidenceBaru) {
+    tugasEvidenceFiles.set(item.id, item.data)
+  }
+
+  const daftarSelesai = pelaksanaOf(task).map((orang) => ({
+    ...orang,
+    status: 'selesai',
+  }))
+
+  task.status = 'selesai'
+  task.daftarPelaksana = daftarSelesai
+  task.jumlahPelaksana = daftarSelesai.length
+  task.pelaksana = daftarSelesai.map(({ status, ...orang }) => orang)
+  task.laporan = {
+    catatan,
+    waktuSelesai: nowIsoWib(),
+    evidence: evidenceBaru.map(({ data, ...item }) => item),
+    statusVerifikasi: 'menunggu',
+  }
+  simpanTugas(task)
+
+  res.status(201)
   reply(res, tugasDetailView(task, auth.pegawai.id))
+})
+
+server.delete('/tugas-tambahan/:id/laporan', (req, res) => {
+  const auth = authenticate(req, res)
+  if (!auth) return
+
+  const task = cariTugas(req.params.id)
+  if (!task) {
+    return reject(
+      res,
+      404,
+      'TUGAS_NOT_FOUND',
+      'Tugas tambahan tidak ditemukan.',
+    )
+  }
+
+  if (!pelaksanaOf(task).some((item) => item.id === auth.pegawai.id)) {
+    return reject(
+      res,
+      403,
+      'FORBIDDEN',
+      'Anda tidak terdaftar sebagai pelaksana tugas tambahan ini.',
+    )
+  }
+
+  if (!task.laporan) {
+    return reject(
+      res,
+      409,
+      'LAPORAN_TIDAK_ADA',
+      'Tidak ada laporan aktif untuk dibatalkan.',
+    )
+  }
+
+  const laporan = laporanView(task)
+  if (laporan?.evidence) {
+    laporan.evidence.forEach((item) => tugasEvidenceFiles.delete(item.id))
+  }
+
+  const daftarProses = pelaksanaOf(task).map((orang) => ({
+    ...orang,
+    status: 'proses',
+  }))
+
+  task.status = 'belum_selesai'
+  task.daftarPelaksana = daftarProses
+  task.jumlahPelaksana = daftarProses.length
+  task.pelaksana = daftarProses.map(({ status, ...orang }) => orang)
+  task.laporan = null
+  simpanTugas(task)
+
+  reply(res, tugasDetailView(task, auth.pegawai.id))
+})
+
+server.get('/tugas-tambahan/:id/evidence/:evidenceId', (req, res) => {
+  const auth = authenticate(req, res)
+  if (!auth) return
+
+  const task = cariTugas(req.params.id)
+  if (!task) {
+    return reject(
+      res,
+      404,
+      'TUGAS_NOT_FOUND',
+      'Tugas tambahan tidak ditemukan.',
+    )
+  }
+
+  if (!tugasDapatDiakses(task, auth.pegawai)) {
+    return reject(
+      res,
+      403,
+      'FORBIDDEN',
+      'Anda tidak berhak mengakses evidence tugas ini.',
+    )
+  }
+
+  const laporan = laporanView(task)
+  const evidence = laporan?.evidence.find(
+    (item) => item.id === req.params.evidenceId,
+  )
+
+  if (!evidence) {
+    return reject(
+      res,
+      404,
+      'EVIDENCE_NOT_FOUND',
+      'Bukti evidence tidak ditemukan.',
+    )
+  }
+
+  const data =
+    tugasEvidenceFiles.get(evidence.id) ||
+    Buffer.from(`Mock evidence: ${evidence.namaFile}\n`)
+  const namaFile = namaFileAman(evidence.namaFile)
+
+  res.setHeader('Content-Type', evidence.tipeFile)
+  res.setHeader('Content-Disposition', `inline; filename="${namaFile}"`)
+  res.setHeader('Content-Length', data.length)
+  res.setHeader('Cache-Control', 'private, no-store')
+  res.send(data)
+})
+
+server.get('/tugas-tambahan/:id/lampiran', (req, res) => {
+  const auth = authenticate(req, res)
+  if (!auth) return
+
+  const task = cariTugas(req.params.id)
+  if (!task) {
+    return reject(
+      res,
+      404,
+      'TUGAS_NOT_FOUND',
+      'Tugas tambahan tidak ditemukan.',
+    )
+  }
+
+  if (!tugasDapatDiakses(task, auth.pegawai)) {
+    return reject(
+      res,
+      403,
+      'FORBIDDEN',
+      'Anda tidak berhak mengakses lampiran tugas ini.',
+    )
+  }
+
+  if (!task.lampiran) {
+    return reject(
+      res,
+      404,
+      'LAMPIRAN_NOT_FOUND',
+      'Tugas tambahan tidak memiliki lampiran.',
+    )
+  }
+
+  const namaFile = namaFileAman(task.lampiran.nama)
+  const ekstensi = ekstensiFile(namaFile)
+  const data = Buffer.from(
+    `Lampiran pendukung: ${task.lampiran.nama}\n\nBerkas contoh mock server.\n`,
+  )
+
+  res.setHeader(
+    'Content-Type',
+    TUGAS_EVIDENCE_TYPES[ekstensi] || 'application/octet-stream',
+  )
+  res.setHeader('Content-Disposition', `attachment; filename="${namaFile}"`)
+  res.setHeader('Content-Length', data.length)
+  res.setHeader('Cache-Control', 'private, no-store')
+  res.send(data)
 })
 
 server.use(router)
@@ -1480,7 +2430,7 @@ server.use((err, req, res, next) => {
       res,
       413,
       'PAYLOAD_TOO_LARGE',
-      'Ukuran permintaan melebihi batas. Maksimal gambar 5 MB.',
+      'Ukuran permintaan melebihi batas upload server.',
     )
   }
 

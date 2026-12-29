@@ -1,11 +1,12 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
 import {
   BuildingComplex,
   Check,
   ChevronRight,
   CircleQuestionMark,
+  ClipboardList,
   Copy,
   Download,
   Fingerprint,
@@ -312,6 +313,43 @@ onMounted(() => {
             Atur biometrik
             <ChevronRight class="h-4 w-4 text-muted" aria-hidden="true" />
           </button>
+        </div>
+      </section>
+
+      <section
+        class="enter mt-5"
+        style="--d: 0.05s"
+        aria-labelledby="tugas-menu-heading"
+      >
+        <h2 id="tugas-menu-heading" class="mb-2 text-[13px] font-extrabold">
+          Tugas tambahan
+        </h2>
+
+        <div
+          class="overflow-hidden rounded-3xl border border-line bg-white shadow-soft"
+        >
+          <RouterLink
+            :to="{ name: 'tugas-tambahan' }"
+            class="pressable flex min-h-[64px] items-center gap-3 p-4"
+          >
+            <span
+              class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand"
+            >
+              <ClipboardList class="h-4 w-4" aria-hidden="true" />
+            </span>
+            <span class="min-w-0 flex-1">
+              <span class="block text-[12.5px] leading-tight font-semibold"
+                >Alur tugas tambahan</span
+              >
+              <span class="mt-0.5 block text-[10px] leading-relaxed text-muted"
+                >Disposisi, penunjukan tim, dan laporan evidence.</span
+              >
+            </span>
+            <ChevronRight
+              class="h-4 w-4 shrink-0 text-muted"
+              aria-hidden="true"
+            />
+          </RouterLink>
         </div>
       </section>
 
