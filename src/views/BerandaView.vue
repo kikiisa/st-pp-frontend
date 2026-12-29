@@ -5,6 +5,7 @@ import {
   ArrowRight,
   Bell,
   CalendarClock,
+  CalendarDays,
   ChevronDown,
   CircleCheck,
   ClipboardList,
@@ -28,6 +29,7 @@ import { useAuthStore } from '../stores/auth'
 import { getEstimasi } from '../services/tpp.service'
 import { getNotifikasi, markNotifRead } from '../services/notifikasi.service'
 import { getTugasTambahan } from '../services/tugasTambahan.service'
+import { getKegiatanTambahan } from '../services/kegiatanTambahan.service'
 import { normalizeError } from '../services/error'
 
 const auth = useAuthStore()
@@ -44,6 +46,31 @@ const tugasItems = ref([])
 const tugasMeta = ref({ total: 0, belumSelesai: 0 })
 const tugasLoading = ref(false)
 const tugasError = ref('')
+const kegiatanItems = ref([])
+const kegiatanMeta = ref({ total: 0 })
+const kegiatanLoading = ref(false)
+const kegiatanError = ref('')
+
+function monthValue(date) {
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  return `${year}-${month}`
+}
+
+const kegiatanPeriod = ref(monthValue(new Date()))
+const kegiatanPeriods = computed(() => {
+  const current = new Date()
+  return Array.from({ length: 12 }, (_, index) => {
+    const date = new Date(current.getFullYear(), current.getMonth() - index, 1)
+    return {
+      value: monthValue(date),
+      label: new Intl.DateTimeFormat('id-ID', {
+        month: 'long',
+        year: 'numeric',
+      }).format(date),
+    }
+  })
+})
 
 const initials = computed(() => {
   const name = auth.displayName || ''
@@ -270,6 +297,27 @@ async function loadTugasTambahan() {
   }
 }
 
+async function loadKegiatanTambahan() {
+  kegiatanLoading.value = true
+  kegiatanError.value = ''
+  try {
+    const result = await getKegiatanTambahan(kegiatanPeriod.value)
+    kegiatanItems.value = result.items
+    kegiatanMeta.value = result.meta
+  } catch (error) {
+    kegiatanError.value = normalizeError(error).message
+  } finally {
+    kegiatanLoading.value = false
+  }
+}
+
+function openKegiatanTambahan() {
+  router.push({
+    name: 'kegiatan-tambahan',
+    query: { bulan: kegiatanPeriod.value },
+  })
+}
+
 function openTugasDetail(item) {
   router.push({ name: 'tugas-tambahan-detail', params: { id: item.id } })
 }
@@ -327,6 +375,7 @@ onMounted(() => {
   loadRingkasan()
   loadNotifikasi()
   loadTugasTambahan()
+  loadKegiatanTambahan()
 })
 </script>
 
@@ -503,6 +552,98 @@ onMounted(() => {
             <ArrowRight class="arrow-slide h-4 w-4" aria-hidden="true" />
           </a>
         </div>
+      </section>
+
+      <section class="enter mt-5" style="--d: 0.04s" aria-labelledby="kegiatan-heading">
+        <div class="mb-2 flex items-end justify-between gap-3">
+          <div>
+            <p class="eyebrow">Agenda bulan berjalan</p>
+            <h2
+              id="kegiatan-heading"
+              class="mt-0.5 flex items-center gap-1.5 text-[13px] font-extrabold"
+            >
+              <CalendarDays class="h-4 w-4 text-brand" aria-hidden="true" />
+              Kegiatan Tambahan
+            </h2>
+          </div>
+          <button
+            type="button"
+            class="pressable inline-flex min-h-[32px] shrink-0 items-center gap-1 rounded-xl bg-brand px-2.5 text-[9.5px] font-bold text-paper"
+            @click="openKegiatanTambahan"
+          >
+            Semua
+            <ArrowRight class="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        </div>
+
+        <label for="kegiatan-period" class="sr-only">Pilih periode kegiatan tambahan</label>
+        <select
+          id="kegiatan-period"
+          v-model="kegiatanPeriod"
+          class="h-10 w-full rounded-xl border border-line bg-white px-3 text-[11px] font-bold text-ink outline-none transition focus:border-brand"
+          @change="loadKegiatanTambahan"
+        >
+          <option v-for="period in kegiatanPeriods" :key="period.value" :value="period.value">
+            {{ period.label }}
+          </option>
+        </select>
+
+        <div
+          v-if="kegiatanError"
+          class="mt-2 flex items-start gap-2 rounded-2xl border border-danger/20 bg-danger-soft/60 p-3 text-[10.5px] leading-relaxed text-danger"
+          role="alert"
+        >
+          <TriangleAlert class="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>{{ kegiatanError }}</span>
+        </div>
+
+        <div
+          v-else-if="kegiatanLoading"
+          class="mt-2 flex items-center justify-center gap-2 rounded-3xl border border-line bg-white p-5 text-[11px] font-semibold text-muted shadow-soft"
+        >
+          <LoaderCircle class="h-4 w-4 animate-spin text-brand" aria-hidden="true" />
+          Memuat kegiatan tambahan…
+        </div>
+
+        <div
+          v-else-if="kegiatanItems.length"
+          class="mt-2 divide-line/80 overflow-hidden rounded-3xl divide-y border border-line bg-white shadow-soft"
+        >
+          <article v-for="item in kegiatanItems.slice(0, 3)" :key="item.id" class="p-3.5">
+            <div class="flex items-start gap-3">
+              <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand">
+                <CalendarDays class="h-4 w-4" aria-hidden="true" />
+              </span>
+              <div class="min-w-0 flex-1">
+                <h3 class="text-[11.5px] leading-snug font-bold">{{ item.namaKegiatan }}</h3>
+                <p class="mt-1 flex items-center gap-1 text-[9.5px] text-muted">
+                  <Clock class="h-3 w-3 text-brand" aria-hidden="true" />
+                  {{ formatDate(item.tanggal) }} · {{ item.jamMulai }}–{{ item.jamSelesai }} WITA
+                </p>
+              </div>
+            </div>
+            <p v-if="item.keterangan" class="mt-2 line-clamp-2 text-[9.5px] leading-relaxed text-muted">
+              {{ item.keterangan }}
+            </p>
+          </article>
+        </div>
+
+        <div
+          v-else
+          class="mt-2 rounded-3xl border border-line bg-white p-4 text-center text-[11px] text-muted shadow-soft"
+        >
+          Belum ada kegiatan tambahan pada periode ini.
+        </div>
+
+        <button
+          v-if="kegiatanItems.length > 3"
+          type="button"
+          class="mt-2 inline-flex min-h-[36px] items-center gap-1 text-[10px] font-bold text-brand"
+          @click="openKegiatanTambahan"
+        >
+          Lihat {{ kegiatanMeta.total }} kegiatan
+          <ArrowRight class="h-3.5 w-3.5" aria-hidden="true" />
+        </button>
       </section>
 
       <section
