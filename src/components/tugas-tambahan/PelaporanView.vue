@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import {
   ArrowLeft,
   CheckCircle2,
@@ -7,6 +7,7 @@ import {
   FileText,
   FileType,
   Info,
+  LoaderCircle,
   Lock,
   Send,
   TriangleAlert,
@@ -17,12 +18,12 @@ import {
 } from '@lucide/vue'
 import { useTugasTambahanStore } from '../../stores/tugasTambahan'
 import { useAuthStore } from '../../stores/auth'
+import { normalizeError } from '../../services/error'
 import {
   EVIDENCE_ACCEPT,
   classifyEvidence,
   formatFileSize,
   guessMimeType,
-  normalizeEvidence,
   validateEvidenceFile,
 } from '../../data/tugasTambahan'
 import TaskListCard from './TaskListCard.vue'
@@ -49,6 +50,8 @@ const uploadErrors = ref([])
 const submitErrors = ref([])
 const infoMessage = ref('')
 const cancelDialog = ref(null)
+const submitting = ref(false)
+const canceling = ref(false)
 
 const selectedTask = computed(() => store.findTask(selectedId.value))
 
@@ -183,6 +186,7 @@ function addFiles(fileList) {
       tipeFile: file.type || guessMimeType(file.name),
       ukuran: file.size,
       kategori,
+      file,
       previewUrl:
         kategori === 'image' ? URL.createObjectURL(file) : null,
     })
@@ -220,7 +224,7 @@ function removeFile(id) {
   files.value = files.value.filter((entry) => entry.id !== id)
 }
 
-function submitLaporan() {
+async function submitLaporan() {
   const errors = []
   if (!catatan.value.trim()) {
     errors.push('Catatan / ringkasan hasil pekerjaan wajib diisi.')
@@ -233,24 +237,24 @@ function submitLaporan() {
   submitErrors.value = errors
   if (errors.length) return
 
-  store.kirimLaporan(selectedTask.value.id, {
-    catatan: catatan.value,
-    evidence: files.value.map((item) =>
-      normalizeEvidence({
-        name: item.namaFile,
-        type: item.tipeFile,
-        size: item.ukuran,
-      }),
-    ),
-  })
-
-  cleanupPreviews()
-  files.value = []
-  catatan.value = ''
-  uploadErrors.value = []
-  submitErrors.value = []
-  infoMessage.value =
-    'Laporan berhasil dikirim. Status tugas sekarang selesai dan bukti tersimpan.'
+  submitting.value = true
+  try {
+    await store.kirimLaporan(selectedTask.value.id, {
+      catatan: catatan.value,
+      evidence: files.value.map((item) => item.file).filter(Boolean),
+    })
+    cleanupPreviews()
+    files.value = []
+    catatan.value = ''
+    uploadErrors.value = []
+    submitErrors.value = []
+    infoMessage.value =
+      'Laporan berhasil dikirim. Status tugas sekarang selesai dan bukti tersimpan.'
+  } catch (error) {
+    submitErrors.value = [normalizeError(error).message]
+  } finally {
+    submitting.value = false
+  }
 }
 
 function openCancelDialog() {
@@ -261,19 +265,36 @@ function closeCancelDialog() {
   cancelDialog.value?.close()
 }
 
-function confirmCancel() {
-  const previous = store.batalkanLaporan(selectedTask.value.id)
+async function confirmCancel() {
+  const previous = selectedTask.value?.laporan ?? null
   closeCancelDialog()
-  cleanupPreviews()
-  files.value = []
-  catatan.value = previous?.catatan || ''
-  uploadErrors.value = []
-  submitErrors.value = []
-  infoMessage.value = previous?.evidence?.length
-    ? 'Laporan dibatalkan untuk revisi. Ringkasan sudah diisikan kembali; unggah ulang bukti evidence.'
-    : 'Laporan dibatalkan. Silakan perbaiki lalu kirim ulang.'
+  canceling.value = true
+  try {
+    await store.batalkanLaporan(selectedTask.value.id)
+    cleanupPreviews()
+    files.value = []
+    catatan.value = previous?.catatan || ''
+    uploadErrors.value = []
+    submitErrors.value = []
+    infoMessage.value = previous?.evidence?.length
+      ? 'Laporan dibatalkan untuk revisi. Ringkasan sudah diisikan kembali; unggah ulang bukti evidence.'
+      : 'Laporan dibatalkan. Silakan perbaiki lalu kirim ulang.'
+  } catch (error) {
+    submitErrors.value = [normalizeError(error).message]
+  } finally {
+    canceling.value = false
+  }
 }
 
+async function loadTasks() {
+  try {
+    await store.fetchTasks()
+  } catch {
+    // Pesan kesalahan ditampilkan dari state store.
+  }
+}
+
+onMounted(loadTasks)
 onBeforeUnmount(cleanupPreviews)
 </script>
 
@@ -289,6 +310,21 @@ onBeforeUnmount(cleanupPreviews)
     </div>
 
     <div class="space-y-2.5">
+      <div
+        v-if="store.error"
+        class="flex items-start gap-2 rounded-2xl border border-danger/20 bg-danger-soft/60 p-3 text-[10.5px] leading-relaxed text-danger"
+        role="alert"
+      >
+        <TriangleAlert class="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+        <span>{{ store.error }}</span>
+      </div>
+      <div
+        v-else-if="store.loading && !store.tasks.length"
+        class="flex items-center justify-center gap-2 rounded-3xl border border-line bg-white p-5 text-[11px] font-semibold text-muted shadow-soft"
+      >
+        <LoaderCircle class="h-4 w-4 animate-spin text-brand" aria-hidden="true" />
+        Memuat tugas tambahan…
+      </div>
       <TaskListCard
         v-for="item in listItems"
         :key="item.task.id"
@@ -300,7 +336,7 @@ onBeforeUnmount(cleanupPreviews)
         @open="openTask"
       />
       <p
-        v-if="!listItems.length"
+        v-if="!store.loading && !store.error && !listItems.length"
         class="rounded-3xl border border-line bg-white p-4 text-center text-[11px] text-muted shadow-soft"
       >
         Belum ada tugas tambahan yang ditugaskan kepada Anda.
@@ -647,10 +683,16 @@ onBeforeUnmount(cleanupPreviews)
 
       <button
         type="button"
-        class="pressable mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand text-[12.5px] font-bold text-paper transition"
+        class="pressable mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand text-[12.5px] font-bold text-paper transition disabled:cursor-not-allowed disabled:opacity-40"
+        :disabled="submitting"
         @click="submitLaporan"
       >
-        <Send class="h-4 w-4" aria-hidden="true" />
+        <LoaderCircle
+          v-if="submitting"
+          class="h-4 w-4 animate-spin"
+          aria-hidden="true"
+        />
+        <Send v-else class="h-4 w-4" aria-hidden="true" />
         Kirim Laporan &amp; Tandai Selesai
       </button>
       <p class="mt-2 text-center text-[9px] leading-relaxed text-muted">
@@ -710,10 +752,11 @@ onBeforeUnmount(cleanupPreviews)
         </button>
         <button
           type="button"
-          class="flex h-11 items-center justify-center rounded-xl bg-danger text-[12.5px] font-bold text-white transition hover:bg-danger/90"
+          class="flex h-11 items-center justify-center rounded-xl bg-danger text-[12.5px] font-bold text-white transition hover:bg-danger/90 disabled:cursor-not-allowed disabled:opacity-50"
+          :disabled="canceling"
           @click="confirmCancel"
         >
-          Ya, revisi
+          {{ canceling ? 'Membatalkan…' : 'Ya, revisi' }}
         </button>
       </div>
     </div>

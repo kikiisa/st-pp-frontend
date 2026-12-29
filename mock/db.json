@@ -15,6 +15,182 @@
       "telepon": "0812-3456-7890",
       "alamat": "Kabupaten Gorontalo, Gorontalo",
       "idEselon": 98
+    },
+    {
+      "id": "pgw_101",
+      "nama": "Drs. Hasanudin Mappalewa, M.Si.",
+      "inisial": "HM",
+      "nip": "19680512 199003 1 004",
+      "jabatan": "Kepala Dinas Pendidikan",
+      "unitKerja": "Dinas Pendidikan",
+      "instansi": "Pemerintah Kabupaten Gorontalo",
+      "statusPegawai": "PNS aktif",
+      "golongan": "IV/b",
+      "pangkat": "Pembina Tingkat I",
+      "email": "hasanudin.mappalewa@gorontalokab.go.id",
+      "telepon": "0812-3456-7891",
+      "alamat": "Kabupaten Gorontalo, Gorontalo",
+      "idEselon": 22
+    },
+    {
+      "id": "pgw_102",
+      "nama": "Ir. Bambang Prasetyo, M.Si.",
+      "inisial": "BP",
+      "nip": "19660412 199203 1 002",
+      "jabatan": "Sekretaris Daerah",
+      "unitKerja": "Sekretariat Daerah",
+      "instansi": "Pemerintah Kabupaten Gorontalo",
+      "statusPegawai": "PNS aktif",
+      "golongan": "IV/b",
+      "pangkat": "Pembina Tingkat I",
+      "email": "bambang.prasetyo@gorontalokab.go.id",
+      "telepon": "0812-3456-7892",
+      "alamat": "Kabupaten Gorontalo, Gorontalo",
+      "idEselon": 21
+    },
+    {
+      "id": "pgw_103",
+      "nama": "Dra. Sri Wahyuni, M.Pd.",
+      "inisial": "SW",
+      "nip": "19720308 199803 2 003",
+      "jabatan": "Sekretaris Dinas Pendidikan",
+      "unitKerja": "Dinas Pendidikan",
+      "instansi": "Pemerintah Kabupaten Gorontalo",
+      "statusPegawai": "PNS aktif",
+      "golongan": "IV/a",
+      "pangkat": "Pembina",
+      "email": "sri.wahyuni@gorontalokab.go.id",
+      "telepon": "0812-3456-7893",
+      "alamat": "Kabupaten Gorontalo, Gorontalo",
+      "idEselon": 31
+    },
+    {
+      "id": "pgw_104",
+      "nama": "Drs. Abdul Rahman, M.Pd.",
+      "inisial": "AR",
+      "nip": "19750921 200003 1 002",
+      "jabatan": "Kepala Bidang Pembinaan Ketenagaan",
+      "unitKerja": "Dinas Pendidikan",
+      "instansi": "Pemerintah Kabupaten Gorontalo",
+      "statusPegawai": "PNS aktif",
+      "golongan": "III/d",
+      "pangkat": "Penata Tingkat I",
+      "email": "abdul.rahman@gorontalokab.go.id",
+      "telepon": "0812-3456-7894",
+      "alamat": "Kabupaten Gorontalo, Gorontalo",
+      "idEselon": 31
+    },
+    {
+      "id": "pgw_105",
+      "nama": "Dra. Nurhayati, M.Pd.",
+      "inisial": "NH",
+      "nip": "19780102 200403 2 001",
+      "jabatan": "Kepala Bidang Dinas Pendidikan",
+      "unitKerja": "Dinas Pendidikan",
+      "instansi": "Pemerintah Kabupaten Gorontalo",
+      "statusPegawai": "PNS aktif",
+      "golongan": "III/d",
+      "pangkat": "Penata Tingkat I",
+      "email": "nurhayati@gorontalokab.go.id",
+      "telepon": "0812-3456-7895",
+      "alamat": "Kabupaten Gorontalo, Gorontalo",
+      "idEselon": 31
+    },
+    {
+      "id": "pgw_106",
+      "nama": "Hj. Fatmah Ismail, S.Pd.",
+      "inisial": "FI",
+      "nip": "19790517 200501 2 004",
+      "jabatan": "Kepala Sub Bagian Umum",
+      "unitKerja": "Dinas Pendidikan",
+      "instansi": "Pemerintah Kabupaten Gorontalo",
+      "statusPegawai": "PNS aktif",
+      "golongan": "III/c",
+      "pangkat": "Penata",
+      "email": "fatmah.ismail@gorontalokab.go.id",
+      "telepon": "0812-3456-7896",
+      "alamat": "Kabupaten Gorontalo, Gorontalo",
+      "idEselon": 41
+    },
+    {
+      "id": "pgw_107",
+      "nama": "Ahmad Fauzi, S.Kom.",
+      "inisial": "AF",
+      "nip": "19830621 200901 1 003",
+      "jabatan": "Kepala Seksi Data dan Informasi",
+      "unitKerja": "Dinas Pendidikan",
+      "instansi": "Pemerintah Kabupaten Gorontalo",
+      "statusPegawai": "PNS aktif",
+      "golongan": "III/c",
+      "pangkat": "Penata",
+      "email": "ahmad.fauzi@gorontalokab.go.id",
+      "telepon": "0812-3456-7897",
+      "alamat": "Kabupaten Gorontalo, Gorontalo",
+      "idEselon": 41
+    },
+    {
+      "id": "pgw_002",
+      "nama": "Budi Santoso, S.E.",
+      "inisial": "BS",
+      "nip": "19870410 201101 1 003",
+      "jabatan": "Analis Kinerja",
+      "unitKerja": "Dinas Pendidikan",
+      "instansi": "Pemerintah Kabupaten Gorontalo",
+      "statusPegawai": "PNS aktif",
+      "golongan": "III/c",
+      "pangkat": "Penata",
+      "email": "budi.santoso@gorontalokab.go.id",
+      "telepon": "0812-3456-7898",
+      "alamat": "Kabupaten Gorontalo, Gorontalo",
+      "idEselon": 98
+    },
+    {
+      "id": "pgw_003",
+      "nama": "Siti Nurhaliza, S.Pd.",
+      "inisial": "SN",
+      "nip": "19900522 201503 2 001",
+      "jabatan": "Pengelola Kepegawaian",
+      "unitKerja": "Dinas Pendidikan",
+      "instansi": "Pemerintah Kabupaten Gorontalo",
+      "statusPegawai": "PNS aktif",
+      "golongan": "III/b",
+      "pangkat": "Penata Muda Tingkat I",
+      "email": "siti.nurhaliza@gorontalokab.go.id",
+      "telepon": "0812-3456-7899",
+      "alamat": "Kabupaten Gorontalo, Gorontalo",
+      "idEselon": 99
+    },
+    {
+      "id": "pgw_004",
+      "nama": "Andi Pratama, S.Kom.",
+      "inisial": "AP",
+      "nip": "19911102 201801 1 005",
+      "jabatan": "Pengelola Sistem Informasi",
+      "unitKerja": "Dinas Pendidikan",
+      "instansi": "Pemerintah Kabupaten Gorontalo",
+      "statusPegawai": "PNS aktif",
+      "golongan": "III/b",
+      "pangkat": "Penata Muda Tingkat I",
+      "email": "andi.pratama@gorontalokab.go.id",
+      "telepon": "0812-3456-7900",
+      "alamat": "Kabupaten Gorontalo, Gorontalo",
+      "idEselon": 99
+    },
+    {
+      "id": "pgw_005",
+      "nama": "Dewi Lestari, S.E.",
+      "inisial": "DL",
+      "nip": "19920918 201601 2 004",
+      "jabatan": "Bendahara Pengeluaran Pembantu",
+      "unitKerja": "Dinas Pendidikan",
+      "instansi": "Pemerintah Kabupaten Gorontalo",
+      "statusPegawai": "PNS aktif",
+      "golongan": "III/b",
+      "pangkat": "Penata Muda Tingkat I",
+      "email": "dewi.lestari@gorontalokab.go.id",
+      "telepon": "0812-3456-7901",
+      "alamat": "Kabupaten Gorontalo, Gorontalo",
+      "idEselon": 99
     }
   ],
   "app_info": [
@@ -280,11 +456,6 @@
       "deskripsi": "Menyusun laporan evaluasi capaian kinerja pegawai triwulan IV berdasarkan data SKP, presensi, dan realisasi program pada Bidang Pembinaan Ketenagaan. Laporan disusun sesuai format resmi Dinas Pendidikan dan diserahkan kepada Kepala Dinas melalui Kepala Bidang.",
       "opd": "Dinas Pendidikan",
       "bidang": "Bidang Pembinaan Ketenagaan",
-      "prioritas": "tinggi",
-      "tanggalMulai": "2026-12-18",
-      "tenggatWaktu": "2026-12-27T16:00:00+08:00",
-      "status": "belum_selesai",
-      "catatanDisposisi": "Mohon utamakan penyusunan data capaian kinerja. Koordinasikan dengan seluruh pengelola kepegawaian bidang sebelum laporan diserahkan.",
       "lampiran": {
         "nama": "Surat Tugas dan Format Laporan TT-2026-001.pdf",
         "ukuran": "248 KB",
@@ -308,29 +479,17 @@
         "jabatan": "Kepala Bidang Pembinaan Ketenagaan",
         "persentase": 10
       },
-      "pelaksana": [
-        {
-          "id": "pgw_001",
-          "nama": "Rani Anggraini, S.Kom.",
-          "nip": "19920315 201001 2 002",
-          "jabatan": "Analis Kepegawaian Ahli Muda",
-          "persentase": 5
-        },
-        {
-          "id": "pgw_002",
-          "nama": "Budi Santoso, S.E.",
-          "nip": "19870410 201101 1 003",
-          "jabatan": "Analis Kinerja",
-          "persentase": 5
-        },
-        {
-          "id": "pgw_003",
-          "nama": "Siti Nurhaliza, S.Pd.",
-          "nip": "19900522 201503 2 001",
-          "jabatan": "Pengelola Kepegawaian",
-          "persentase": 5
-        }
-      ],
+      "prioritas": "tinggi",
+      "tanggalMulai": "2026-12-22",
+      "tenggatWaktu": "2027-01-05T16:00:00+08:00",
+      "status": "belum_selesai",
+      "disposisi": {
+        "diterimaKadis": false,
+        "penerima": [],
+        "catatan": ""
+      },
+      "jumlahPelaksana": 0,
+      "daftarPelaksana": [],
       "laporan": null
     },
     {
@@ -340,11 +499,6 @@
       "deskripsi": "Memutakhirkan data kepegawaian seluruh ASN di lingkungan Dinas Pendidikan pada semester II, meliputi data golongan, jabatan, unit kerja, dan status kepegawaian.",
       "opd": "Dinas Pendidikan",
       "bidang": "Bidang Pembinaan Ketenagaan",
-      "prioritas": "sedang",
-      "tanggalMulai": "2026-12-01",
-      "tenggatWaktu": "2026-12-15T16:00:00+08:00",
-      "status": "selesai",
-      "catatanDisposisi": "Pastikan data yang diperbarui sudah diverifikasi dengan berkas fisik kepegawaian.",
       "lampiran": {
         "nama": "Petunjuk Teknis Pemutakhiran Data.pdf",
         "ukuran": "1,2 MB",
@@ -368,32 +522,21 @@
         "jabatan": "Kepala Bidang Pembinaan Ketenagaan",
         "persentase": 10
       },
-      "pelaksana": [
-        {
-          "id": "pgw_001",
-          "nama": "Rani Anggraini, S.Kom.",
-          "nip": "19920315 201001 2 002",
-          "jabatan": "Analis Kepegawaian Ahli Muda",
-          "persentase": 5
-        },
-        {
-          "id": "pgw_004",
-          "nama": "Andi Pratama, S.Kom.",
-          "nip": "19911102 201801 1 005",
-          "jabatan": "Pengelola Sistem Informasi",
-          "persentase": 5
-        }
-      ],
-      "laporan": {
-        "ringkasanHasil": "Seluruh 412 data ASN telah dimutakhirkan dan diverifikasi. Terdapat 18 perbaikan data golongan dan 7 perubahan unit kerja yang telah disetujui.",
-        "tanggalSelesai": "2026-12-12T14:20:00+08:00",
-        "bukti": {
-          "nama": "Laporan Final Pemutakhiran Data Semester II.pdf",
-          "ukuran": "3,4 MB",
-          "url": "#"
-        },
-        "statusVerifikasi": "disetujui"
-      }
+      "prioritas": "sedang",
+      "tanggalMulai": "2026-12-10",
+      "tenggatWaktu": "2027-01-08T16:00:00+08:00",
+      "status": "belum_selesai",
+      "disposisi": {
+        "diterimaKadis": true,
+        "penerima": [
+          "sekretaris",
+          "kabid"
+        ],
+        "catatan": "Pastikan data yang diperbarui sudah diverifikasi dengan berkas fisik kepegawaian sebelum laporan diserahkan."
+      },
+      "jumlahPelaksana": 0,
+      "daftarPelaksana": [],
+      "laporan": null
     },
     {
       "id": "tt_003",
@@ -402,11 +545,6 @@
       "deskripsi": "Melakukan rekonsiliasi data potongan TPP pegawai dengan data pada aplikasi SIMGAJI periode November 2026 dan menyusun daftar selisih untuk ditindaklanjuti bendahara pengeluaran.",
       "opd": "Dinas Pendidikan",
       "bidang": "Bidang Pembinaan Ketenagaan",
-      "prioritas": "tinggi",
-      "tanggalMulai": "2026-12-10",
-      "tenggatWaktu": "2026-12-20T16:00:00+08:00",
-      "status": "belum_selesai",
-      "catatanDisposisi": "Segera selesaikan rekonsiliasi. Jika melewati tenggat, pemotongan TPP berjenjang akan diberlakukan sesuai ketentuan.",
       "lampiran": {
         "nama": "Daftar Rekening dan Data Potongan November.xlsx",
         "ukuran": "890 KB",
@@ -430,22 +568,168 @@
         "jabatan": "Kepala Bidang Pembinaan Ketenagaan",
         "persentase": 10
       },
-      "pelaksana": [
+      "prioritas": "tinggi",
+      "tanggalMulai": "2026-12-15",
+      "tenggatWaktu": "2027-01-03T16:00:00+08:00",
+      "status": "belum_selesai",
+      "disposisi": {
+        "diterimaKadis": true,
+        "penerima": [
+          "kabid"
+        ],
+        "catatan": "Segera selesaikan rekonsiliasi. Koordinasikan dengan bendahara pengeluaran pembantu."
+      },
+      "jumlahPelaksana": 2,
+      "daftarPelaksana": [
         {
           "id": "pgw_001",
           "nama": "Rani Anggraini, S.Kom.",
           "nip": "19920315 201001 2 002",
           "jabatan": "Analis Kepegawaian Ahli Muda",
-          "persentase": 5
+          "eselonId": 98,
+          "persentase": 5,
+          "status": "selesai"
         },
         {
           "id": "pgw_005",
           "nama": "Dewi Lestari, S.E.",
           "nip": "19920918 201601 2 004",
           "jabatan": "Bendahara Pengeluaran Pembantu",
-          "persentase": 5
+          "eselonId": 99,
+          "persentase": 5,
+          "status": "proses"
         }
       ],
+      "laporan": null
+    },
+    {
+      "id": "tt_004",
+      "kode": "TT-2026-004",
+      "judul": "Inventarisasi Aset Ruang Kelas",
+      "deskripsi": "Inventarisasi dan pemutakhiran daftar aset ruang kelas pada satuan pendidikan di lingkungan Dinas Pendidikan sesuai format kartu inventaris barang.",
+      "opd": "Dinas Pendidikan",
+      "bidang": "Bidang Pembinaan Ketenagaan",
+      "lampiran": {
+        "nama": "Surat Tugas dan Format Laporan TT-2026-004.pdf",
+        "ukuran": "248 KB",
+        "url": "/tugas-tambahan/tt_004/lampiran"
+      },
+      "kaban": {
+        "nama": "Drs. Hasanudin Mappalewa, M.Si.",
+        "nip": "19680512 199003 1 004",
+        "jabatan": "Kepala Dinas Pendidikan",
+        "persentase": 15
+      },
+      "sekretaris": {
+        "nama": "Dra. Sri Wahyuni, M.Pd.",
+        "nip": "19720308 199803 2 003",
+        "jabatan": "Sekretaris Dinas Pendidikan",
+        "persentase": 10
+      },
+      "kabid": {
+        "nama": "Drs. Abdul Rahman, M.Pd.",
+        "nip": "19750921 200003 1 002",
+        "jabatan": "Kepala Bidang Pembinaan Ketenagaan",
+        "persentase": 10
+      },
+      "prioritas": "rendah",
+      "tanggalMulai": "2026-12-01",
+      "tenggatWaktu": "2026-12-12T16:00:00+08:00",
+      "status": "selesai",
+      "disposisi": {
+        "diterimaKadis": true,
+        "penerima": [
+          "sekretaris",
+          "kabid"
+        ],
+        "catatan": "Lengkapi dokumentasi foto dan berita acara sebelum laporan akhir dikirim."
+      },
+      "jumlahPelaksana": 2,
+      "daftarPelaksana": [
+        {
+          "id": "pgw_002",
+          "nama": "Budi Santoso, S.E.",
+          "nip": "19870410 201101 1 003",
+          "jabatan": "Analis Kinerja",
+          "eselonId": 98,
+          "persentase": 5,
+          "status": "selesai"
+        },
+        {
+          "id": "pgw_004",
+          "nama": "Andi Pratama, S.Kom.",
+          "nip": "19911102 201801 1 005",
+          "jabatan": "Pengelola Sistem Informasi",
+          "eselonId": 99,
+          "persentase": 5,
+          "status": "selesai"
+        }
+      ],
+      "laporan": {
+        "catatan": "Inventarisasi selesai untuk 36 ruang kelas. Seluruh data telah diverifikasi dan dilengkapi dokumentasi foto serta berita acara.",
+        "waktuSelesai": "2026-12-11T14:20:00+08:00",
+        "evidence": [
+          {
+            "id": "ev_tt004_001",
+            "namaFile": "Laporan Final Inventarisasi Aset.pdf",
+            "tipeFile": "application/pdf",
+            "ukuran": 3420000,
+            "url": "/tugas-tambahan/tt_004/evidence/ev_tt004_001"
+          },
+          {
+            "id": "ev_tt004_002",
+            "namaFile": "Dokumentasi Ruang Kelas.jpg",
+            "tipeFile": "image/jpeg",
+            "ukuran": 860000,
+            "url": "/tugas-tambahan/tt_004/evidence/ev_tt004_002"
+          }
+        ],
+        "statusVerifikasi": "disetujui"
+      }
+    },
+    {
+      "id": "tt_005",
+      "kode": "TT-2026-005",
+      "judul": "Penyusunan Renstra Dinas Pendidikan",
+      "deskripsi": "Menyusun rancangan awal Rencana Strategis Dinas Pendidikan periode lima tahun berikutnya bersama seluruh kepala bidang.",
+      "opd": "Dinas Pendidikan",
+      "bidang": "Bidang Pembinaan Ketenagaan",
+      "lampiran": {
+        "nama": "Daftar Rekening dan Data Potongan November.xlsx",
+        "ukuran": "890 KB",
+        "url": "#"
+      },
+      "kaban": {
+        "nama": "Drs. Hasanudin Mappalewa, M.Si.",
+        "nip": "19680512 199003 1 004",
+        "jabatan": "Kepala Dinas Pendidikan",
+        "persentase": 15
+      },
+      "sekretaris": {
+        "nama": "Dra. Sri Wahyuni, M.Pd.",
+        "nip": "19720308 199803 2 003",
+        "jabatan": "Sekretaris Dinas Pendidikan",
+        "persentase": 10
+      },
+      "kabid": {
+        "nama": "Drs. Abdul Rahman, M.Pd.",
+        "nip": "19750921 200003 1 002",
+        "jabatan": "Kepala Bidang Pembinaan Ketenagaan",
+        "persentase": 10
+      },
+      "prioritas": "sedang",
+      "tanggalMulai": "2026-12-20",
+      "tenggatWaktu": "2027-01-12T16:00:00+08:00",
+      "status": "belum_selesai",
+      "disposisi": {
+        "diterimaKadis": true,
+        "penerima": [
+          "sekretaris"
+        ],
+        "catatan": "Dikoordinasikan terlebih dahulu dengan Sekretaris Dinas."
+      },
+      "jumlahPelaksana": 0,
+      "daftarPelaksana": [],
       "laporan": null
     }
   ],
@@ -474,7 +758,7 @@
     {
       "id": "faq_003",
       "pertanyaan": "Apakah slip bisa diunduh?",
-      "jawaban": "Bisa. Buka slip dari halaman rincian atau beranda, lalu pilih “Simpan sebagai PDF” pada dialog cetak perangkat."
+      "jawaban": "Tidak. Fitur unduh slip tidak disediakan; rincian TPP hanya dapat dilihat di halaman rincian."
     },
     {
       "id": "faq_004",

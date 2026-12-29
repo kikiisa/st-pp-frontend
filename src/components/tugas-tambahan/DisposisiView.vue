@@ -1,18 +1,21 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import {
   ArrowLeft,
   Check,
   CheckCircle2,
   Info,
+  LoaderCircle,
   Lock,
   MessageSquareText,
   Send,
   ShieldCheck,
+  TriangleAlert,
   UserRound,
   Users,
 } from '@lucide/vue'
 import { useTugasTambahanStore } from '../../stores/tugasTambahan'
+import { normalizeError } from '../../services/error'
 import TaskListCard from './TaskListCard.vue'
 import TaskSummaryCard from './TaskSummaryCard.vue'
 import WorkflowStepper from './WorkflowStepper.vue'
@@ -24,6 +27,7 @@ const selectedId = ref(null)
 const disposisiForm = ref({ penerima: [], catatan: '' })
 const formError = ref('')
 const infoMessage = ref('')
+const submitting = ref(false)
 
 const selectedTask = computed(() => store.findTask(selectedId.value))
 
@@ -115,19 +119,36 @@ function toggleRecipient(key) {
   formError.value = ''
 }
 
-function submitDisposisi() {
+async function submitDisposisi() {
   if (!disposisiForm.value.penerima.length) {
     formError.value = 'Pilih minimal 1 penerima disposisi sebelum meneruskan tugas.'
     return
   }
-  store.kirimDisposisi(selectedTask.value.id, {
-    penerima: disposisiForm.value.penerima,
-    catatan: disposisiForm.value.catatan,
-  })
+  submitting.value = true
   formError.value = ''
-  infoMessage.value =
-    'Disposisi berhasil diteruskan. Akses panel Kepala Bidang yang dipilih sudah dibuka.'
+  try {
+    await store.kirimDisposisi(selectedTask.value.id, {
+      penerima: disposisiForm.value.penerima,
+      catatan: disposisiForm.value.catatan,
+    })
+    infoMessage.value =
+      'Disposisi berhasil diteruskan. Akses panel Kepala Bidang yang dipilih sudah dibuka.'
+  } catch (error) {
+    formError.value = normalizeError(error).message
+  } finally {
+    submitting.value = false
+  }
 }
+
+async function loadTasks() {
+  try {
+    await store.fetchTasks()
+  } catch {
+    // Pesan kesalahan ditampilkan dari state store.
+  }
+}
+
+onMounted(loadTasks)
 </script>
 
 <template>
@@ -148,6 +169,21 @@ function submitDisposisi() {
     </div>
 
     <div class="space-y-2.5">
+      <div
+        v-if="store.error"
+        class="flex items-start gap-2 rounded-2xl border border-danger/20 bg-danger-soft/60 p-3 text-[10.5px] leading-relaxed text-danger"
+        role="alert"
+      >
+        <TriangleAlert class="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+        <span>{{ store.error }}</span>
+      </div>
+      <div
+        v-else-if="store.loading && !store.tasks.length"
+        class="flex items-center justify-center gap-2 rounded-3xl border border-line bg-white p-5 text-[11px] font-semibold text-muted shadow-soft"
+      >
+        <LoaderCircle class="h-4 w-4 animate-spin text-brand" aria-hidden="true" />
+        Memuat tugas tambahan…
+      </div>
       <TaskListCard
         v-for="item in listItems"
         :key="item.task.id"
@@ -157,6 +193,12 @@ function submitDisposisi() {
         :meta="item.meta"
         @open="openTask"
       />
+      <p
+        v-if="!store.loading && !store.error && !listItems.length"
+        class="rounded-3xl border border-line bg-white p-4 text-center text-[11px] text-muted shadow-soft"
+      >
+        Belum ada tugas tambahan untuk peran Anda.
+      </p>
     </div>
   </template>
 
@@ -350,10 +392,15 @@ function submitDisposisi() {
       <button
         type="button"
         class="pressable mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand text-[12.5px] font-bold text-paper transition disabled:cursor-not-allowed disabled:opacity-40"
-        :disabled="!disposisiForm.penerima.length"
+        :disabled="!disposisiForm.penerima.length || submitting"
         @click="submitDisposisi"
       >
-        <Send class="h-4 w-4" aria-hidden="true" />
+        <LoaderCircle
+          v-if="submitting"
+          class="h-4 w-4 animate-spin"
+          aria-hidden="true"
+        />
+        <Send v-else class="h-4 w-4" aria-hidden="true" />
         Terima &amp; Teruskan Disposisi
       </button>
 

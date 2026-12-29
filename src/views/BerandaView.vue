@@ -9,7 +9,6 @@ import {
   CircleCheck,
   ClipboardList,
   Clock,
-  Download,
   Info,
   LifeBuoy,
   ListChecks,
@@ -26,7 +25,7 @@ import {
 import AppShell from '../components/AppShell.vue'
 import BottomNav from '../components/BottomNav.vue'
 import { useAuthStore } from '../stores/auth'
-import { downloadSlipPdf, getEstimasi } from '../services/tpp.service'
+import { getEstimasi } from '../services/tpp.service'
 import { getNotifikasi, markNotifRead } from '../services/notifikasi.service'
 import { getTugasTambahan } from '../services/tugasTambahan.service'
 import { normalizeError } from '../services/error'
@@ -204,12 +203,6 @@ const tugasList = computed(() =>
 
 const quickActions = computed(() => [
   {
-    action: 'slip',
-    icon: Download,
-    title: 'Unduh slip',
-    caption: `PDF · ${ringkasan.value?.label || 'Terbaru'}`,
-  },
-  {
     action: 'riwayat',
     icon: RotateCcwClock,
     title: 'Riwayat',
@@ -311,24 +304,11 @@ async function readNotification(item) {
 }
 
 async function handleQuickAction(action) {
-  if (action === 'slip') {
-    await handleDownloadSlip()
-    return
-  }
   if (action === 'riwayat') {
     router.push({ name: 'riwayat' })
     return
   }
   router.push({ name: 'bantuan' })
-}
-
-async function handleDownloadSlip() {
-  if (!ringkasan.value?.periode) return
-  try {
-    await downloadSlipPdf(ringkasan.value.periode)
-  } catch (error) {
-    loadError.value = normalizeError(error).message
-  }
 }
 
 function openRincian() {
@@ -738,7 +718,7 @@ onMounted(() => {
         aria-labelledby="actions-heading"
       >
         <h2 id="actions-heading" class="sr-only">Aksi cepat</h2>
-        <div class="grid grid-cols-3 gap-2.5">
+        <div class="grid grid-cols-2 gap-2.5">
           <a
             v-for="action in quickActions"
             :key="action.action"

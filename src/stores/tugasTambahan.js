@@ -1,13 +1,25 @@
 import { defineStore } from 'pinia'
-import { MOCK_TUGAS_TAMBAHAN } from '../data/tugasTambahan'
+import {
+  batalkanLaporan as batalkanLaporanApi,
+  cariPegawaiPelaksana,
+  getTugasTambahan,
+  getTugasTambahanDetail,
+  kirimDisposisi as kirimDisposisiApi,
+  kirimLaporan as kirimLaporanApi,
+  tetapkanPelaksana as tetapkanPelaksanaApi,
+} from '../services/tugasTambahan.service'
+import { normalizeError } from '../services/error'
 
-function clone(value) {
-  return JSON.parse(JSON.stringify(value))
+function idPelaksana(person) {
+  return typeof person === 'string' ? person : person?.id
 }
 
 export const useTugasTambahanStore = defineStore('tugasTambahan', {
   state: () => ({
-    tasks: clone(MOCK_TUGAS_TAMBAHAN),
+    tasks: [],
+    loading: false,
+    loaded: false,
+    error: '',
   }),
 
   getters: {
@@ -15,67 +27,67 @@ export const useTugasTambahanStore = defineStore('tugasTambahan', {
   },
 
   actions: {
-    reset() {
-      this.tasks = clone(MOCK_TUGAS_TAMBAHAN)
+    upsert(task) {
+      if (!task?.id) return null
+      const index = this.tasks.findIndex((item) => item.id === task.id)
+      if (index >= 0) {
+        this.tasks.splice(index, 1, task)
+      } else {
+        this.tasks.push(task)
+      }
+      return task
     },
 
-    kirimDisposisi(id, { penerima, catatan }) {
-      const task = this.tasks.find((item) => item.id === id)
-      if (!task) return
-      task.disposisi = {
-        diterimaKadis: true,
-        penerima: [...penerima],
-        catatan: String(catatan || '').trim(),
+    async fetchTasks(params = {}) {
+      this.loading = true
+      this.error = ''
+      try {
+        const result = await getTugasTambahan(params)
+        this.tasks = result.items
+        this.loaded = true
+        return result
+      } catch (error) {
+        this.error = normalizeError(error).message
+        throw error
+      } finally {
+        this.loading = false
       }
     },
 
-    tetapkanPelaksana(id, employees) {
-      const task = this.tasks.find((item) => item.id === id)
-      if (!task) return
-      const previousStatus = new Map(
-        task.daftarPelaksana.map((person) => [person.id, person.status]),
-      )
-      task.daftarPelaksana = employees.map((person) => ({
-        id: person.id,
-        nama: person.nama,
-        nip: person.nip,
-        jabatan: person.jabatan,
-        eselonId: person.eselonId,
-        status: previousStatus.get(person.id) || 'proses',
-      }))
-      task.jumlahPelaksana = task.daftarPelaksana.length
+    async fetchTaskDetail(id) {
+      const task = await getTugasTambahanDetail(id)
+      this.upsert(task)
+      return task
     },
 
-    kirimLaporan(id, { catatan, evidence }) {
-      const task = this.tasks.find((item) => item.id === id)
-      if (!task) return
-      task.status = 'selesai'
-      task.laporan = {
-        catatan: String(catatan || '').trim(),
-        waktuSelesai: new Date().toISOString(),
-        evidence: evidence.map((item) => ({
-          namaFile: item.namaFile,
-          tipeFile: item.tipeFile,
-          ukuran: item.ukuran,
-        })),
-      }
-      task.daftarPelaksana = task.daftarPelaksana.map((person) => ({
-        ...person,
-        status: 'selesai',
-      }))
+    async kirimDisposisi(id, { penerima, catatan }) {
+      const task = await kirimDisposisiApi(id, { penerima, catatan })
+      this.upsert(task)
+      return task
     },
 
-    batalkanLaporan(id) {
-      const task = this.tasks.find((item) => item.id === id)
-      if (!task) return null
-      const previous = task.laporan ? clone(task.laporan) : null
-      task.status = 'belum_selesai'
-      task.laporan = null
-      task.daftarPelaksana = task.daftarPelaksana.map((person) => ({
-        ...person,
-        status: 'proses',
-      }))
-      return previous
+    async cariPegawai(params = {}) {
+      return cariPegawaiPelaksana(params)
+    },
+
+    async tetapkanPelaksana(id, employees = []) {
+      const pelaksanaIds = employees.map(idPelaksana).filter(Boolean)
+      const task = await tetapkanPelaksanaApi(id, pelaksanaIds)
+      this.upsert(task)
+      return task
+    },
+
+    async kirimLaporan(id, { catatan, evidence }) {
+      const task = await kirimLaporanApi(id, { catatan, evidence })
+      this.upsert(task)
+      return task
+    },
+
+    async batalkanLaporan(id) {
+      const previous = this.findTask(id)?.laporan ?? null
+      const task = await batalkanLaporanApi(id)
+      this.upsert(task)
+      return previous || task
     },
   },
 })

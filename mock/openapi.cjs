@@ -116,7 +116,7 @@ function buildOpenApi(port) {
     description: [
       'Dokumentasi interaktif mock API e-TPP Kabupaten Gorontalo.',
       '',
-      'Mencakup endpoint biometrik perangkat WebAuthn serta endpoint data TPP, notifikasi, bantuan, dan tugas tambahan (tindak lanjut) yang disimulasikan dari `mock/db.json`.',
+      'Mencakup endpoint biometrik perangkat WebAuthn serta endpoint data TPP, notifikasi, bantuan, dan alur tugas tambahan (disposisi, penugasan tim, laporan, dan evidence) yang disimulasikan dari `mock/db.json`.',
       '',
       '**Privasi:** mock hanya menyimpan credential ID WebAuthn, kunci publik, metadata perangkat, dan audit log. Data biometrik mentah tidak pernah diterima.',
     ].join('\n'),
@@ -140,7 +140,7 @@ function buildOpenApi(port) {
     {
       name: 'Tugas Tambahan',
       description:
-        'Tugas tambahan pegawai beserta tindak lanjut pemotongan TPP berjenjang.',
+        'Alur disposisi Kepala Dinas, penunjukan tim oleh Kepala Bidang, serta pelaporan dan bukti evidence oleh pelaksana.',
     },
   ]
 
@@ -360,9 +360,9 @@ function buildOpenApi(port) {
   spec.paths['/tpp/estimasi'] = {
     get: {
       tags: ['TPP'],
-      summary: 'Estimasi ringkasan TPP',
+      summary: 'Rincian estimasi TPP bulan berjalan pegawai login',
       description:
-        'Estimasi TPP periode berjalan atau periode yang diminta sebelum finalisasi. Bulan yang sudah final mengembalikan data final.',
+        'Rincian estimasi TPP bulan berjalan untuk pegawai yang sedang login, termasuk indikator kinerja, absensi, potongan dinamis, komposisi, dan kategori potongan.',
       operationId: 'getTppEstimasi',
       parameters: [
         {
@@ -392,20 +392,165 @@ function buildOpenApi(port) {
               status: 'estimasi',
               tanggalSalur: null,
               paguMaksimal: 9655000,
-              totalPotongan: 1012500,
-              tppBersih: 8642500,
+              totalPotongan: 3451904,
+              tppBersih: 5804827,
               estimasi: true,
               final: false,
+              periodePerbup: {
+                id: 1,
+                nama: 'TPP Tahun 2026',
+                nomorPerbup: 'Perbup No 12 Tahun 2026',
+              },
+              jabatan: 'Analis Kepegawaian Ahli Muda',
+              opd: null,
+              idEselon: '98',
+              eselon: 'JF 98',
               rincian: {
+                tppIndikator: 9256731,
+                indikator: [
+                  {
+                    nama: 'Kinerja (e-Kinerja)',
+                    kode: 'KINERJA',
+                    bobot: 70,
+                    cap: 100,
+                    nilai: 6758500,
+                  },
+                  {
+                    nama: 'Absen / Disiplin Kerja',
+                    kode: 'ABSEN',
+                    bobot: 25,
+                    cap: 83.5,
+                    nilai: 2015481,
+                  },
+                  {
+                    nama: 'Absen Kegiatan',
+                    kode: 'ABSEN-KEGIATAN',
+                    bobot: 5,
+                    cap: 100,
+                    nilai: 482750,
+                  },
+                ],
+                capKinerja: 100,
+                capAbsen: 83.5,
+                capAbsenKegiatan: 100,
+                absenKegiatan: {
+                  mode: 'bagi_rata',
+                  totalKegiatan: 0,
+                  hadir: 0,
+                  persenPerKegiatan: 0,
+                  perKegiatan: [],
+                },
+                absensi: {
+                  mode: 'rekap_sikap',
+                  totalPersen: 16.5,
+                  capAbsen: 83.5,
+                  totalPotonganSikap: 16.5,
+                  hariKerja: 21,
+                },
+                potTugas: 0,
+                tugasTerlambat: [],
+                potTgr: 0,
+                potDinamis: 3451904,
+                potDinamisDetail: [
+                  {
+                    nama: 'BPJS Kesehatan',
+                    label: '1%',
+                    amt: 92567,
+                    tipe: 'persen',
+                    nilai: 1,
+                    dasar: 'bruto',
+                    idEselon: null,
+                    kelasJabatan: null,
+                    aturanTarif: 'umum',
+                  },
+                  {
+                    nama: 'Kebijakan',
+                    label: '30%',
+                    amt: 2896500,
+                    tipe: 'persen',
+                    nilai: 30,
+                    dasar: 'pagu',
+                    idEselon: null,
+                    kelasJabatan: null,
+                    aturanTarif: 'umum',
+                  },
+                  {
+                    nama: 'PPh 21 (Estimasi)',
+                    label: '5%',
+                    amt: 462837,
+                    tipe: 'persen',
+                    nilai: 5,
+                    dasar: 'bruto',
+                    idEselon: null,
+                    kelasJabatan: null,
+                    aturanTarif: 'umum',
+                  },
+                ],
                 komponenPotongan: [
                   {
-                    kode: 'TERLAMBAT_PRESENSI',
-                    label: 'Terlambat presensi',
-                    nominal: 300000,
+                    kode: 'DINAMIS',
+                    label: 'BPJS Kesehatan',
+                    detail: '1%',
+                    nominal: 92567,
+                  },
+                  {
+                    kode: 'DINAMIS',
+                    label: 'Kebijakan',
+                    detail: '30%',
+                    nominal: 2896500,
+                  },
+                  {
+                    kode: 'DINAMIS',
+                    label: 'PPh 21 (Estimasi)',
+                    detail: '5%',
+                    nominal: 462837,
                   },
                 ],
               },
               alasanDataKurang: [],
+              peringatan: [],
+              komposisi: {
+                diterimaPersen: 60.1,
+                disiplinKinerjaPersen: 0,
+                wajibPersen: 35.8,
+              },
+              kategori: [
+                {
+                  kode: 'wajib_pihak_ketiga',
+                  label: 'Potongan wajib & pihak ketiga',
+                  komponen: [
+                    {
+                      kode: 'DINAMIS',
+                      label: 'BPJS Kesehatan',
+                      ringkasan: '1%',
+                      nominal: 92567,
+                      rincian: null,
+                      dasarRegulasi: null,
+                      meta: null,
+                    },
+                    {
+                      kode: 'DINAMIS',
+                      label: 'Kebijakan',
+                      ringkasan: '30%',
+                      nominal: 2896500,
+                      rincian: null,
+                      dasarRegulasi: null,
+                      meta: null,
+                    },
+                    {
+                      kode: 'DINAMIS',
+                      label: 'PPh 21 (Estimasi)',
+                      ringkasan: '5%',
+                      nominal: 462837,
+                      rincian: null,
+                      dasarRegulasi: null,
+                      meta: null,
+                    },
+                  ],
+                  subtotal: 3451904,
+                  jumlahKomponen: 3,
+                },
+              ],
             },
             meta: metaExample,
           },
@@ -553,40 +698,6 @@ function buildOpenApi(port) {
     },
   }
 
-  spec.paths['/tpp/{periode}/slip/pdf'] = {
-    get: {
-      tags: ['TPP'],
-      summary: 'Unduh slip TPP (PDF)',
-      description:
-        'Mengunduh slip rincian TPP dalam format PDF untuk periode yang sudah disalurkan.',
-      operationId: 'getTppSlipPdf',
-      parameters: [periodeParam],
-      responses: {
-        200: {
-          description: 'Berkas PDF slip TPP.',
-          headers: {
-            'Content-Disposition': {
-              schema: { type: 'string' },
-              description: 'Nama berkas unduhan, mis. `attachment; filename="slip-tpp-2026-12.pdf"`.',
-            },
-          },
-          content: {
-            'application/pdf': {
-              schema: { type: 'string', format: 'binary' },
-            },
-          },
-        },
-        404: error('Slip belum tersedia untuk periode ini.', {
-          code: 'SLIP_NOT_AVAILABLE',
-          message: 'Slip belum tersedia untuk periode ini.',
-        }),
-        409: error('Slip belum final karena status penyaluran belum selesai.', {
-          code: 'SLIP_NOT_FINAL',
-          message: 'Slip belum final karena status penyaluran belum selesai.',
-        }),
-      },
-    },
-  }
 
   spec.paths['/tpp/{periode}'] = {
     get: {
@@ -875,9 +986,9 @@ function buildOpenApi(port) {
   spec.paths['/tugas-tambahan'] = {
     get: {
       tags: ['Tugas Tambahan'],
-      summary: 'Daftar tugas tambahan (tindak lanjut)',
+      summary: 'Daftar tugas tambahan',
       description:
-        'Daftar tugas tambahan yang ditugaskan kepada pegawai yang sedang terautentikasi, diurutkan berdasarkan status dan tenggat waktu.',
+        'Daftar tugas tambahan sesuai peran pengguna: Kadis melihat tugas OPD, Kabid melihat tugas yang sudah didisposisikan, dan Pelaksana melihat tugas yang ditugaskan kepadanya.',
       operationId: 'getTugasTambahan',
       security: [{ bearerAuth: [] }],
       parameters: [
@@ -885,7 +996,7 @@ function buildOpenApi(port) {
           name: 'status',
           in: 'query',
           required: false,
-          description: 'Filter status tindak lanjut tugas.',
+          description: 'Filter status tugas.',
           schema: {
             type: 'string',
             enum: ['belum_selesai', 'terlambat', 'selesai'],
@@ -919,9 +1030,11 @@ function buildOpenApi(port) {
                 properties: {
                   page: { type: 'integer', example: 1 },
                   per_page: { type: 'integer', example: 20 },
-                  total: { type: 'integer', example: 3 },
+                  total: { type: 'integer', example: 5 },
                   total_pages: { type: 'integer', example: 1 },
-                  belumSelesai: { type: 'integer', example: 2 },
+                  belumSelesai: { type: 'integer', example: 4 },
+                  perluDisposisi: { type: 'integer', example: 1 },
+                  requestId: { type: 'string' },
                 },
               },
             },
@@ -937,26 +1050,35 @@ function buildOpenApi(port) {
                 opd: 'Dinas Pendidikan',
                 bidang: 'Bidang Pembinaan Ketenagaan',
                 prioritas: 'tinggi',
-                tanggalMulai: '2026-12-18',
-                tenggatWaktu: '2026-12-27T16:00:00+08:00',
+                tanggalMulai: '2026-12-22',
+                tenggatWaktu: '2027-01-05T16:00:00+08:00',
                 status: 'belum_selesai',
-                peranSaya: 'Analis Kepegawaian Ahli Muda',
-                jumlahPelaksana: 3,
-                daftarPelaksana: [
-                  { id: 'pgw_001', nama: 'Rani Anggraini, S.Kom.' },
-                ],
+                disposisi: {
+                  diterimaKadis: false,
+                  penerima: [],
+                  catatan: '',
+                },
+                peranSaya: null,
+                jumlahPelaksana: 0,
+                daftarPelaksana: [],
                 laporan: null,
               },
             ],
             meta: {
               page: 1,
               per_page: 20,
-              total: 3,
+              total: 5,
               total_pages: 1,
-              belumSelesai: 2,
+              belumSelesai: 4,
+              perluDisposisi: 1,
+              requestId: 'req_mxqvyxdg',
             },
           },
         ),
+        400: error('Filter status tidak valid.', {
+          code: 'VALIDATION_ERROR',
+          message: 'Filter status tidak valid.',
+        }),
         401: error('Token tidak valid atau sudah kedaluwarsa.', {
           code: 'UNAUTHORIZED',
           message: 'Autentikasi diperlukan.',
@@ -968,9 +1090,9 @@ function buildOpenApi(port) {
   spec.paths['/tugas-tambahan/{id}'] = {
     get: {
       tags: ['Tugas Tambahan'],
-      summary: 'Detail tugas tambahan (tindak lanjut)',
+      summary: 'Detail tugas tambahan',
       description:
-        'Detail satu tugas tambahan beserta pelaksana, laporan, dan skema pemotongan TPP berjenjang.',
+        'Detail tugas beserta disposisi, pelaksana, laporan, evidence, dan skema pemotongan TPP berjenjang.',
       operationId: 'getTugasTambahanDetail',
       security: [{ bearerAuth: [] }],
       parameters: [
@@ -978,7 +1100,7 @@ function buildOpenApi(port) {
           name: 'id',
           in: 'path',
           required: true,
-          schema: { type: 'string', example: 'tt_001' },
+          schema: { type: 'string', example: 'tt_003' },
         },
       ],
       responses: {
@@ -993,31 +1115,45 @@ function buildOpenApi(port) {
           },
           {
             data: {
-              id: 'tt_001',
-              kode: 'TT-2026-001',
-              judul: 'Penyusunan Laporan Evaluasi Kinerja Triwulan IV',
+              id: 'tt_003',
+              kode: 'TT-2026-003',
+              judul: 'Rekonsiliasi Data TPP dengan SIMGAJI',
               ringkasan:
-                'Menyusun laporan evaluasi capaian kinerja pegawai triwulan IV berdasarkan data SKP, presensi, dan realisasi program pada Bidang Pembinaan Ketenagaan.',
+                'Melakukan rekonsiliasi data potongan TPP pegawai dengan data pada aplikasi SIMGAJI periode November 2026.',
               deskripsi:
-                'Menyusun laporan evaluasi capaian kinerja pegawai triwulan IV berdasarkan data SKP, presensi, dan realisasi program pada Bidang Pembinaan Ketenagaan.',
+                'Melakukan rekonsiliasi data potongan TPP pegawai dengan data pada aplikasi SIMGAJI periode November 2026 dan menyusun daftar selisih untuk ditindaklanjuti bendahara pengeluaran.',
               opd: 'Dinas Pendidikan',
               bidang: 'Bidang Pembinaan Ketenagaan',
               prioritas: 'tinggi',
-              tanggalMulai: '2026-12-18',
-              tenggatWaktu: '2026-12-27T16:00:00+08:00',
+              tanggalMulai: '2026-12-15',
+              tenggatWaktu: '2027-01-03T16:00:00+08:00',
               status: 'belum_selesai',
-              peranSaya: 'Analis Kepegawaian Ahli Muda',
-              jumlahPelaksana: 3,
-              daftarPelaksana: [
-                { id: 'pgw_001', nama: 'Rani Anggraini, S.Kom.' },
-              ],
-              laporan: null,
+              disposisi: {
+                diterimaKadis: true,
+                penerima: ['kabid'],
+                catatan:
+                  'Segera selesaikan rekonsiliasi. Koordinasikan dengan bendahara pengeluaran pembantu.',
+              },
               catatanDisposisi:
-                'Mohon utamakan penyusunan data capaian kinerja. Koordinasikan dengan seluruh pengelola kepegawaian bidang sebelum laporan diserahkan.',
+                'Segera selesaikan rekonsiliasi. Koordinasikan dengan bendahara pengeluaran pembantu.',
+              jumlahPelaksana: 2,
+              daftarPelaksana: [
+                {
+                  id: 'pgw_001',
+                  nama: 'Rani Anggraini, S.Kom.',
+                  nip: '19920315 201001 2 002',
+                  jabatan: 'Analis Kepegawaian Ahli Muda',
+                  eselonId: 98,
+                  persentase: 5,
+                  status: 'selesai',
+                },
+              ],
+              peranSaya: 'Analis Kepegawaian Ahli Muda',
+              laporan: null,
               lampiran: {
-                nama: 'Surat Tugas dan Format Laporan TT-2026-001.pdf',
-                ukuran: '248 KB',
-                url: '#',
+                nama: 'Daftar Rekening dan Data Potongan November.pdf',
+                ukuran: '890 KB',
+                url: '/tugas-tambahan/tt_003/lampiran',
               },
               kaban: {
                 nama: 'Drs. Hasanudin Mappalewa, M.Si.',
@@ -1056,6 +1192,35 @@ function buildOpenApi(port) {
                   nip: '19680512 199003 1 004',
                   persentase: 15,
                 },
+                {
+                  urutan: 2,
+                  jabatan: 'Sekretaris',
+                  nama: 'Dra. Sri Wahyuni, M.Pd.',
+                  nip: '19720308 199803 2 003',
+                  persentase: 10,
+                },
+                {
+                  urutan: 3,
+                  jabatan: 'Kabid',
+                  nama: 'Drs. Abdul Rahman, M.Pd.',
+                  nip: '19750921 200003 1 002',
+                  persentase: 10,
+                },
+                {
+                  urutan: 4,
+                  jabatan: 'Pelaksana',
+                  nama: 'Rani Anggraini, S.Kom., Dewi Lestari, S.E.',
+                  nip: null,
+                  daftar: [
+                    {
+                      id: 'pgw_001',
+                      nama: 'Rani Anggraini, S.Kom.',
+                      nip: '19920315 201001 2 002',
+                      saya: true,
+                    },
+                  ],
+                  persentase: 5,
+                },
               ],
             },
             meta: metaExample,
@@ -1065,13 +1230,522 @@ function buildOpenApi(port) {
           code: 'UNAUTHORIZED',
           message: 'Autentikasi diperlukan.',
         }),
-        403: error('Pegawai bukan pelaksana tugas tambahan ini.', {
+        403: error('Pengguna tidak berhak mengakses tugas ini.', {
+          code: 'FORBIDDEN',
+          message: 'Anda tidak berhak mengakses tugas tambahan ini.',
+        }),
+        404: error('Tugas tambahan tidak ditemukan.', {
+          code: 'TUGAS_NOT_FOUND',
+          message: 'Tugas tambahan tidak ditemukan.',
+        }),
+      },
+    },
+  }
+
+  spec.paths['/pegawai'] = {
+    get: {
+      tags: ['Tugas Tambahan'],
+      summary: 'Pencarian referensi pegawai',
+      description:
+        'Mencari pegawai aktif berdasarkan nama, NIP, jabatan, atau kode eselon untuk pemilihan tim pelaksana. Hanya untuk Kabid.',
+      operationId: 'cariPegawaiPelaksana',
+      security: [{ bearerAuth: [] }],
+      parameters: [
+        {
+          name: 'q',
+          in: 'query',
+          required: false,
+          description: 'Kata kunci pencarian.',
+          schema: { type: 'string' },
+        },
+        {
+          name: 'eselon',
+          in: 'query',
+          required: false,
+          description: 'Filter kode eselon, boleh dipisah koma.',
+          schema: { type: 'string', example: '41,98,99' },
+        },
+        {
+          name: 'page',
+          in: 'query',
+          required: false,
+          schema: { type: 'integer', minimum: 1, default: 1 },
+        },
+        {
+          name: 'per_page',
+          in: 'query',
+          required: false,
+          schema: { type: 'integer', minimum: 1, maximum: 50, default: 20 },
+        },
+      ],
+      responses: {
+        200: ok(
+          'Daftar pegawai yang cocok.',
+          {
+            type: 'object',
+            properties: {
+              data: {
+                type: 'array',
+                items: { $ref: '#/components/schemas/PegawaiReferensi' },
+              },
+              meta: {
+                type: 'object',
+                properties: {
+                  page: { type: 'integer', example: 1 },
+                  per_page: { type: 'integer', example: 20 },
+                  total: { type: 'integer', example: 1 },
+                  total_pages: { type: 'integer', example: 1 },
+                  requestId: { type: 'string' },
+                },
+              },
+            },
+          },
+          {
+            data: [
+              {
+                id: 'pgw_001',
+                nama: 'Rani Anggraini, S.Kom.',
+                nip: '19920315 201001 2 002',
+                jabatan: 'Analis Kepegawaian Ahli Muda',
+                eselonId: 98,
+                eselonLabel: 'JF Penyetaraan / Khusus (98)',
+                eselonShort: 'JF 98',
+              },
+            ],
+            meta: {
+              page: 1,
+              per_page: 20,
+              total: 1,
+              total_pages: 1,
+              requestId: 'req_mxqvyxdg',
+            },
+          },
+        ),
+        400: error('Kode eselon tidak valid.', {
+          code: 'VALIDATION_ERROR',
+          message: 'Kode eselon tidak valid.',
+        }),
+        401: error('Token tidak valid atau sudah kedaluwarsa.', {
+          code: 'UNAUTHORIZED',
+          message: 'Autentikasi diperlukan.',
+        }),
+        403: error('Pengguna bukan Kepala Bidang.', {
+          code: 'FORBIDDEN',
+          message: 'Hanya Kepala Bidang yang dapat mencari referensi pegawai.',
+        }),
+      },
+    },
+  }
+
+  spec.paths['/tugas-tambahan/{id}/disposisi'] = {
+    post: {
+      tags: ['Tugas Tambahan'],
+      summary: 'Kirim disposisi Kepala Dinas',
+      description:
+        'Menerima tugas dan meneruskan disposisi ke Sekretaris dan/atau Kepala Bidang. Disposisi terkunci setelah berhasil dikirim.',
+      operationId: 'kirimDisposisiTugasTambahan',
+      security: [{ bearerAuth: [] }],
+      parameters: [
+        {
+          name: 'id',
+          in: 'path',
+          required: true,
+          schema: { type: 'string', example: 'tt_001' },
+        },
+      ],
+      requestBody: {
+        required: true,
+        content: {
+          'application/json': {
+            schema: { $ref: '#/components/schemas/DisposisiRequest' },
+            example: {
+              penerima: ['sekretaris', 'kabid'],
+              catatan:
+                'Mohon utamakan penyusunan data capaian kinerja.',
+            },
+          },
+        },
+      },
+      responses: {
+        200: ok(
+          'Disposisi berhasil dikirim.',
+          {
+            type: 'object',
+            properties: {
+              data: { $ref: '#/components/schemas/TugasTambahanDetail' },
+              meta: { $ref: '#/components/schemas/Meta' },
+            },
+          },
+          {
+            data: {
+              id: 'tt_001',
+              disposisi: {
+                diterimaKadis: true,
+                penerima: ['sekretaris', 'kabid'],
+                catatan:
+                  'Mohon utamakan penyusunan data capaian kinerja.',
+              },
+            },
+            meta: metaExample,
+          },
+        ),
+        400: error('Data disposisi tidak valid.', {
+          code: 'VALIDATION_ERROR',
+          message: 'Pilih minimal 1 penerima disposisi.',
+        }),
+        401: error('Token tidak valid atau sudah kedaluwarsa.', {
+          code: 'UNAUTHORIZED',
+          message: 'Autentikasi diperlukan.',
+        }),
+        403: error('Pengguna bukan Kepala Dinas.', {
+          code: 'FORBIDDEN',
+          message: 'Hanya Kepala Dinas yang dapat meneruskan disposisi.',
+        }),
+        404: error('Tugas tambahan tidak ditemukan.', {
+          code: 'TUGAS_NOT_FOUND',
+          message: 'Tugas tambahan tidak ditemukan.',
+        }),
+        409: error('Disposisi sudah dikirim.', {
+          code: 'DISPOSISI_SUDAH_DIKIRIM',
+          message: 'Disposisi tugas tambahan ini sudah dikirim dan terkunci.',
+        }),
+      },
+    },
+  }
+
+  spec.paths['/tugas-tambahan/{id}/pelaksana'] = {
+    put: {
+      tags: ['Tugas Tambahan'],
+      summary: 'Tetapkan atau perbarui tim pelaksana',
+      description:
+        'Kabid mengganti daftar pelaksana. Status pelaksana lama yang tetap dipertahankan; pelaksana baru berstatus proses.',
+      operationId: 'tetapkanPelaksanaTugasTambahan',
+      security: [{ bearerAuth: [] }],
+      parameters: [
+        {
+          name: 'id',
+          in: 'path',
+          required: true,
+          schema: { type: 'string', example: 'tt_002' },
+        },
+      ],
+      requestBody: {
+        required: true,
+        content: {
+          'application/json': {
+            schema: {
+              type: 'object',
+              required: ['pelaksanaIds'],
+              properties: {
+                pelaksanaIds: {
+                  type: 'array',
+                  minItems: 1,
+                  items: { type: 'string', example: 'pgw_001' },
+                },
+              },
+            },
+            example: { pelaksanaIds: ['pgw_001', 'pgw_005'] },
+          },
+        },
+      },
+      responses: {
+        200: ok(
+          'Tim pelaksana tersimpan.',
+          {
+            type: 'object',
+            properties: {
+              data: { $ref: '#/components/schemas/TugasTambahanDetail' },
+              meta: { $ref: '#/components/schemas/Meta' },
+            },
+          },
+          {
+            data: {
+              id: 'tt_002',
+              jumlahPelaksana: 2,
+              daftarPelaksana: [
+                {
+                  id: 'pgw_001',
+                  nama: 'Rani Anggraini, S.Kom.',
+                  status: 'proses',
+                },
+              ],
+            },
+            meta: metaExample,
+          },
+        ),
+        400: error('Daftar pelaksana tidak valid.', {
+          code: 'VALIDATION_ERROR',
+          message: 'Pilih minimal 1 pegawai sebagai pelaksana.',
+        }),
+        401: error('Token tidak valid atau sudah kedaluwarsa.', {
+          code: 'UNAUTHORIZED',
+          message: 'Autentikasi diperlukan.',
+        }),
+        403: error('Panel penugasan terkunci atau pengguna bukan Kabid.', {
+          code: 'PANEL_PENUGASAN_TERKUNCI',
+          message:
+            'Panel penugasan terkunci karena disposisi belum diteruskan ke Kepala Bidang.',
+        }),
+        404: error('Tugas tambahan tidak ditemukan.', {
+          code: 'TUGAS_NOT_FOUND',
+          message: 'Tugas tambahan tidak ditemukan.',
+        }),
+        409: error('Tugas sudah selesai.', {
+          code: 'TUGAS_SUDAH_SELESAI',
+          message: 'Tugas yang sudah selesai tidak dapat diubah tim pelaksananya.',
+        }),
+      },
+    },
+  }
+
+  spec.paths['/tugas-tambahan/{id}/laporan'] = {
+    post: {
+      tags: ['Tugas Tambahan'],
+      summary: 'Kirim laporan dan evidence',
+      description:
+        'Pelaksana mengirim ringkasan hasil pekerjaan dan minimal 1 evidence. Setelah berhasil, status tugas menjadi selesai dan seluruh pelaksana berstatus selesai.',
+      operationId: 'kirimLaporanTugasTambahan',
+      security: [{ bearerAuth: [] }],
+      parameters: [
+        {
+          name: 'id',
+          in: 'path',
+          required: true,
+          schema: { type: 'string', example: 'tt_003' },
+        },
+      ],
+      requestBody: {
+        required: true,
+        content: {
+          'multipart/form-data': {
+            schema: {
+              type: 'object',
+              required: ['catatan', 'evidence'],
+              properties: {
+                catatan: {
+                  type: 'string',
+                  minLength: 1,
+                  maxLength: 1000,
+                },
+                evidence: {
+                  type: 'array',
+                  minItems: 1,
+                  items: { type: 'string', format: 'binary' },
+                },
+              },
+            },
+          },
+        },
+      },
+      responses: {
+        201: ok(
+          'Laporan berhasil dikirim.',
+          {
+            type: 'object',
+            properties: {
+              data: { $ref: '#/components/schemas/TugasTambahanDetail' },
+              meta: { $ref: '#/components/schemas/Meta' },
+            },
+          },
+          {
+            data: {
+              id: 'tt_003',
+              status: 'selesai',
+              laporan: {
+                catatan: 'Rekonsiliasi selesai.',
+                waktuSelesai: '2026-12-28T10:15:00+08:00',
+                evidence: [
+                  {
+                    id: 'ev_01JHG2A3B4C5D6E7F8G9H0J1K2',
+                    namaFile: 'laporan-rekonsiliasi.pdf',
+                    tipeFile: 'application/pdf',
+                    ukuran: 1843200,
+                    url: '/tugas-tambahan/tt_003/evidence/ev_01JHG2A3B4C5D6E7F8G9H0J1K2',
+                  },
+                ],
+              },
+            },
+            meta: metaExample,
+          },
+        ),
+        400: error('Field laporan tidak valid.', {
+          code: 'VALIDATION_ERROR',
+          message: 'Ringkasan hasil pekerjaan wajib diisi.',
+        }),
+        401: error('Token tidak valid atau sudah kedaluwarsa.', {
+          code: 'UNAUTHORIZED',
+          message: 'Autentikasi diperlukan.',
+        }),
+        403: error('Pengguna bukan pelaksana tugas ini.', {
           code: 'FORBIDDEN',
           message: 'Anda tidak terdaftar sebagai pelaksana tugas tambahan ini.',
         }),
         404: error('Tugas tambahan tidak ditemukan.', {
           code: 'TUGAS_NOT_FOUND',
           message: 'Tugas tambahan tidak ditemukan.',
+        }),
+        409: error('Laporan sudah dikirim atau pelaksana belum ditetapkan.', {
+          code: 'TUGAS_SUDAH_SELESAI',
+          message: 'Laporan untuk tugas tambahan ini sudah dikirim.',
+        }),
+        413: error('Ukuran upload melebihi batas.', {
+          code: 'PAYLOAD_TOO_LARGE',
+          message: 'Ukuran total upload melebihi batas server.',
+        }),
+        415: error('Tipe konten tidak didukung.', {
+          code: 'UNSUPPORTED_MEDIA_TYPE',
+          message: 'Upload laporan harus menggunakan multipart/form-data.',
+        }),
+        422: error('Evidence tidak valid.', {
+          code: 'EVIDENCE_INVALID',
+          message: 'Satu atau lebih bukti evidence tidak valid.',
+        }),
+      },
+    },
+    delete: {
+      tags: ['Tugas Tambahan'],
+      summary: 'Batalkan laporan untuk revisi',
+      description:
+        'Mengembalikan status tugas menjadi belum selesai, menghapus laporan aktif, dan mengembalikan seluruh pelaksana ke status proses.',
+      operationId: 'batalkanLaporanTugasTambahan',
+      security: [{ bearerAuth: [] }],
+      parameters: [
+        {
+          name: 'id',
+          in: 'path',
+          required: true,
+          schema: { type: 'string', example: 'tt_003' },
+        },
+      ],
+      responses: {
+        200: ok(
+          'Laporan dibatalkan.',
+          {
+            type: 'object',
+            properties: {
+              data: { $ref: '#/components/schemas/TugasTambahanDetail' },
+              meta: { $ref: '#/components/schemas/Meta' },
+            },
+          },
+          {
+            data: {
+              id: 'tt_003',
+              status: 'belum_selesai',
+              laporan: null,
+              daftarPelaksana: [
+                {
+                  id: 'pgw_001',
+                  nama: 'Rani Anggraini, S.Kom.',
+                  status: 'proses',
+                },
+              ],
+            },
+            meta: metaExample,
+          },
+        ),
+        401: error('Token tidak valid atau sudah kedaluwarsa.', {
+          code: 'UNAUTHORIZED',
+          message: 'Autentikasi diperlukan.',
+        }),
+        403: error('Pengguna bukan pelaksana tugas ini.', {
+          code: 'FORBIDDEN',
+          message: 'Anda tidak terdaftar sebagai pelaksana tugas tambahan ini.',
+        }),
+        404: error('Tugas tambahan tidak ditemukan.', {
+          code: 'TUGAS_NOT_FOUND',
+          message: 'Tugas tambahan tidak ditemukan.',
+        }),
+        409: error('Tidak ada laporan aktif.', {
+          code: 'LAPORAN_TIDAK_ADA',
+          message: 'Tidak ada laporan aktif untuk dibatalkan.',
+        }),
+      },
+    },
+  }
+
+  spec.paths['/tugas-tambahan/{id}/evidence/{evidenceId}'] = {
+    get: {
+      tags: ['Tugas Tambahan'],
+      summary: 'Unduh evidence',
+      description:
+        'Mengunduh bukti evidence secara terautentikasi. Pengguna harus berhak melihat detail tugas.',
+      operationId: 'getEvidenceTugasTambahan',
+      security: [{ bearerAuth: [] }],
+      parameters: [
+        {
+          name: 'id',
+          in: 'path',
+          required: true,
+          schema: { type: 'string', example: 'tt_004' },
+        },
+        {
+          name: 'evidenceId',
+          in: 'path',
+          required: true,
+          schema: { type: 'string', example: 'ev_tt004_001' },
+        },
+      ],
+      responses: {
+        200: {
+          description: 'Berkas evidence.',
+          content: {
+            'application/octet-stream': {
+              schema: { type: 'string', format: 'binary' },
+            },
+          },
+        },
+        401: error('Token tidak valid atau sudah kedaluwarsa.', {
+          code: 'UNAUTHORIZED',
+          message: 'Autentikasi diperlukan.',
+        }),
+        403: error('Pengguna tidak berhak mengakses evidence.', {
+          code: 'FORBIDDEN',
+          message: 'Anda tidak berhak mengakses evidence tugas ini.',
+        }),
+        404: error('Evidence tidak ditemukan.', {
+          code: 'EVIDENCE_NOT_FOUND',
+          message: 'Bukti evidence tidak ditemukan.',
+        }),
+      },
+    },
+  }
+
+  spec.paths['/tugas-tambahan/{id}/lampiran'] = {
+    get: {
+      tags: ['Tugas Tambahan'],
+      summary: 'Unduh lampiran pendukung',
+      description:
+        'Mengunduh lampiran pendukung dari admin. Pengguna harus berhak melihat detail tugas.',
+      operationId: 'getLampiranTugasTambahan',
+      security: [{ bearerAuth: [] }],
+      parameters: [
+        {
+          name: 'id',
+          in: 'path',
+          required: true,
+          schema: { type: 'string', example: 'tt_001' },
+        },
+      ],
+      responses: {
+        200: {
+          description: 'Berkas lampiran.',
+          content: {
+            'application/octet-stream': {
+              schema: { type: 'string', format: 'binary' },
+            },
+          },
+        },
+        401: error('Token tidak valid atau sudah kedaluwarsa.', {
+          code: 'UNAUTHORIZED',
+          message: 'Autentikasi diperlukan.',
+        }),
+        403: error('Pengguna tidak berhak mengakses lampiran.', {
+          code: 'FORBIDDEN',
+          message: 'Anda tidak berhak mengakses lampiran tugas ini.',
+        }),
+        404: error('Lampiran tidak ditemukan.', {
+          code: 'LAMPIRAN_NOT_FOUND',
+          message: 'Tugas tambahan tidak memiliki lampiran.',
         }),
       },
     },
@@ -1173,7 +1847,100 @@ function buildOpenApi(port) {
         tppBersih: { type: 'number', nullable: true },
         estimasi: { type: 'boolean' },
         final: { type: 'boolean' },
-        rincian: { type: 'object', nullable: true },
+        periodePerbup: {
+          type: 'object',
+          nullable: true,
+          properties: {
+            id: { type: 'integer', example: 1 },
+            nama: { type: 'string', example: 'TPP Tahun 2026' },
+            nomorPerbup: {
+              type: 'string',
+              example: 'Perbup No 12 Tahun 2026',
+            },
+          },
+        },
+        jabatan: { type: 'string', nullable: true },
+        opd: { type: 'string', nullable: true },
+        idEselon: { type: 'string', nullable: true },
+        eselon: { type: 'string', nullable: true },
+        rincian: {
+          type: 'object',
+          nullable: true,
+          properties: {
+            tppIndikator: { type: 'number', example: 9256731 },
+            indikator: {
+              type: 'array',
+              items: {
+                type: 'object',
+                properties: {
+                  nama: { type: 'string', example: 'Kinerja (e-Kinerja)' },
+                  kode: { type: 'string', example: 'KINERJA' },
+                  bobot: { type: 'number', example: 70 },
+                  cap: { type: 'number', example: 100 },
+                  nilai: { type: 'number', example: 6758500 },
+                },
+              },
+            },
+            capKinerja: { type: 'number', nullable: true },
+            capAbsen: { type: 'number', nullable: true },
+            capAbsenKegiatan: { type: 'number', nullable: true },
+            absenKegiatan: {
+              type: 'object',
+              nullable: true,
+              properties: {
+                mode: { type: 'string', example: 'bagi_rata' },
+                totalKegiatan: { type: 'integer', example: 0 },
+                hadir: { type: 'integer', example: 0 },
+                persenPerKegiatan: { type: 'number', example: 0 },
+                perKegiatan: { type: 'array', items: { type: 'object' } },
+              },
+            },
+            absensi: {
+              type: 'object',
+              nullable: true,
+              properties: {
+                mode: { type: 'string', example: 'rekap_sikap' },
+                totalPersen: { type: 'number', example: 16.5 },
+                capAbsen: { type: 'number', example: 83.5 },
+                totalPotonganSikap: { type: 'number', example: 16.5 },
+                hariKerja: { type: 'integer', example: 21 },
+              },
+            },
+            potTugas: { type: 'number', example: 0 },
+            tugasTerlambat: { type: 'array', items: { type: 'object' } },
+            potTgr: { type: 'number', example: 0 },
+            potDinamis: { type: 'number', example: 3451904 },
+            potDinamisDetail: {
+              type: 'array',
+              items: {
+                type: 'object',
+                properties: {
+                  nama: { type: 'string', example: 'BPJS Kesehatan' },
+                  label: { type: 'string', nullable: true, example: '1%' },
+                  amt: { type: 'number', example: 92567 },
+                  tipe: { type: 'string', example: 'persen' },
+                  nilai: { type: 'number', example: 1 },
+                  dasar: { type: 'string', example: 'bruto' },
+                  idEselon: { type: 'string', nullable: true },
+                  kelasJabatan: { type: 'string', nullable: true },
+                  aturanTarif: { type: 'string', example: 'umum' },
+                },
+              },
+            },
+            komponenPotongan: {
+              type: 'array',
+              items: {
+                type: 'object',
+                properties: {
+                  kode: { type: 'string', example: 'DINAMIS' },
+                  label: { type: 'string', example: 'BPJS Kesehatan' },
+                  detail: { type: 'string', nullable: true, example: '1%' },
+                  nominal: { type: 'number', example: 92567 },
+                },
+              },
+            },
+          },
+        },
         alasanDataKurang: {
           type: 'array',
           items: {
@@ -1181,6 +1948,48 @@ function buildOpenApi(port) {
             properties: {
               field: { type: 'string' },
               alasan: { type: 'string' },
+            },
+          },
+        },
+        peringatan: {
+          type: 'array',
+          items: { type: 'string' },
+        },
+        komposisi: {
+          type: 'object',
+          properties: {
+            diterimaPersen: { type: 'number', example: 60.1 },
+            disiplinKinerjaPersen: { type: 'number', example: 0 },
+            wajibPersen: { type: 'number', example: 35.8 },
+          },
+        },
+        kategori: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              kode: { type: 'string', example: 'wajib_pihak_ketiga' },
+              label: {
+                type: 'string',
+                example: 'Potongan wajib & pihak ketiga',
+              },
+              komponen: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: {
+                    kode: { type: 'string', example: 'DINAMIS' },
+                    label: { type: 'string', example: 'BPJS Kesehatan' },
+                    ringkasan: { type: 'string', nullable: true, example: '1%' },
+                    nominal: { type: 'number', example: 92567 },
+                    rincian: { type: 'string', nullable: true },
+                    dasarRegulasi: { type: 'string', nullable: true },
+                    meta: { type: 'object', nullable: true },
+                  },
+                },
+              },
+              subtotal: { type: 'number', example: 3451904 },
+              jumlahKomponen: { type: 'integer', example: 3 },
             },
           },
         },
@@ -1395,6 +2204,43 @@ function buildOpenApi(port) {
         definisi: { type: 'string' },
       },
     },
+    Disposisi: {
+      type: 'object',
+      properties: {
+        diterimaKadis: { type: 'boolean', example: true },
+        penerima: {
+          type: 'array',
+          items: { type: 'string', enum: ['sekretaris', 'kabid'] },
+          example: ['sekretaris', 'kabid'],
+        },
+        catatan: { type: 'string', example: 'Mohon segera ditindaklanjuti.' },
+      },
+    },
+    DisposisiRequest: {
+      type: 'object',
+      required: ['penerima'],
+      properties: {
+        penerima: {
+          type: 'array',
+          minItems: 1,
+          uniqueItems: true,
+          items: { type: 'string', enum: ['sekretaris', 'kabid'] },
+        },
+        catatan: { type: 'string', maxLength: 500 },
+      },
+    },
+    PegawaiReferensi: {
+      type: 'object',
+      properties: {
+        id: { type: 'string', example: 'pgw_001' },
+        nama: { type: 'string', example: 'Rani Anggraini, S.Kom.' },
+        nip: { type: 'string', example: '19920315 201001 2 002' },
+        jabatan: { type: 'string', example: 'Analis Kepegawaian Ahli Muda' },
+        eselonId: { type: 'integer', example: 98 },
+        eselonLabel: { type: 'string', example: 'JF Penyetaraan / Khusus (98)' },
+        eselonShort: { type: 'string', example: 'JF 98' },
+      },
+    },
     TugasTambahanRingkas: {
       type: 'object',
       properties: {
@@ -1414,25 +2260,16 @@ function buildOpenApi(port) {
           type: 'string',
           enum: ['belum_selesai', 'terlambat', 'selesai'],
         },
+        disposisi: { $ref: '#/components/schemas/Disposisi' },
         peranSaya: { type: 'string', nullable: true },
-        jumlahPelaksana: { type: 'integer', example: 3 },
+        jumlahPelaksana: { type: 'integer', example: 0 },
         daftarPelaksana: {
           type: 'array',
-          items: {
-            type: 'object',
-            properties: {
-              id: { type: 'string', example: 'pgw_001' },
-              nama: { type: 'string' },
-            },
-          },
+          items: { $ref: '#/components/schemas/TugasPelaksana' },
         },
         laporan: {
           nullable: true,
-          type: 'object',
-          properties: {
-            ringkasanHasil: { type: 'string' },
-            tanggalSelesai: { type: 'string', format: 'date-time' },
-          },
+          allOf: [{ $ref: '#/components/schemas/TugasLaporan' }],
         },
       },
     },
@@ -1452,7 +2289,9 @@ function buildOpenApi(port) {
         nama: { type: 'string' },
         nip: { type: 'string' },
         jabatan: { type: 'string' },
+        eselonId: { type: 'integer', example: 98 },
         persentase: { type: 'number', example: 5 },
+        status: { type: 'string', enum: ['proses', 'selesai'] },
         saya: { type: 'boolean' },
       },
     },
@@ -1478,20 +2317,39 @@ function buildOpenApi(port) {
         },
       },
     },
+    TugasEvidence: {
+      type: 'object',
+      properties: {
+        id: { type: 'string', example: 'ev_01JHG2A3B4C5D6E7F8G9H0J1K2' },
+        namaFile: { type: 'string', example: 'laporan-rekonsiliasi.pdf' },
+        tipeFile: { type: 'string', example: 'application/pdf' },
+        ukuran: { type: 'integer', example: 1843200 },
+        url: {
+          type: 'string',
+          example: '/tugas-tambahan/tt_003/evidence/ev_01JHG2A3B4C5D6E7F8G9H0J1K2',
+        },
+      },
+    },
     TugasLaporan: {
       nullable: true,
       type: 'object',
       properties: {
-        ringkasanHasil: { type: 'string' },
-        tanggalSelesai: { type: 'string', format: 'date-time' },
+        catatan: { type: 'string' },
+        waktuSelesai: { type: 'string', format: 'date-time' },
+        evidence: {
+          type: 'array',
+          items: { $ref: '#/components/schemas/TugasEvidence' },
+        },
+        ringkasanHasil: { type: 'string', description: 'Alias kompatibilitas UI.' },
+        tanggalSelesai: {
+          type: 'string',
+          format: 'date-time',
+          description: 'Alias kompatibilitas UI.',
+        },
         bukti: {
           nullable: true,
-          type: 'object',
-          properties: {
-            nama: { type: 'string' },
-            ukuran: { type: 'string' },
-            url: { type: 'string' },
-          },
+          allOf: [{ $ref: '#/components/schemas/TugasEvidence' }],
+          description: 'Alias kompatibilitas UI untuk evidence pertama.',
         },
         statusVerifikasi: {
           type: 'string',
@@ -1523,7 +2381,6 @@ function buildOpenApi(port) {
               type: 'array',
               items: { $ref: '#/components/schemas/TugasPelaksana' },
             },
-            laporan: { $ref: '#/components/schemas/TugasLaporan' },
             statusPemotongan: {
               type: 'string',
               enum: ['bersyarat', 'berlaku', 'tidak_berlaku'],

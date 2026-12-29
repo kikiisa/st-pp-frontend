@@ -3,16 +3,14 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import {
   ArrowLeft,
-  Download,
   Info,
   LoaderCircle,
-  ReceiptText,
   ShieldCheck,
   TriangleAlert,
 } from '@lucide/vue'
 import AppShell from '../components/AppShell.vue'
 import BottomNav from '../components/BottomNav.vue'
-import { downloadSlipPdf, getPeriode, getRingkasan } from '../services/tpp.service'
+import { getEstimasi } from '../services/tpp.service'
 import { normalizeError } from '../services/error'
 
 const route = useRoute()
@@ -21,8 +19,6 @@ const router = useRouter()
 const detail = ref(null)
 const loading = ref(true)
 const error = ref('')
-const downloading = ref(false)
-const downloadError = ref('')
 
 const rupiah = (value) =>
   'Rp ' + new Intl.NumberFormat('id-ID').format(value ?? 0)
@@ -55,36 +51,17 @@ const komposisi = computed(() => [
   },
 ])
 
-async function resolvePeriode() {
-  const param = periodeParam.value
-  if (param && param !== 'terbaru') return param
-  const latest = await getRingkasan()
-  return latest.periode
-}
-
 async function loadDetail() {
   loading.value = true
   error.value = ''
   try {
-    const periode = await resolvePeriode()
-    detail.value = await getPeriode(periode)
+    const param = periodeParam.value
+    const periode = param && param !== 'terbaru' ? param : undefined
+    detail.value = await getEstimasi(periode)
   } catch (err) {
     error.value = normalizeError(err).message
   } finally {
     loading.value = false
-  }
-}
-
-async function downloadSlip() {
-  if (!detail.value?.periode) return
-  downloading.value = true
-  downloadError.value = ''
-  try {
-    await downloadSlipPdf(detail.value.periode)
-  } catch (err) {
-    downloadError.value = normalizeError(err).message
-  } finally {
-    downloading.value = false
   }
 }
 
@@ -112,20 +89,6 @@ watch(periodeParam, loadDetail)
           {{ detail?.label || 'Memuat…' }}
         </h1>
       </div>
-      <button
-        type="button"
-        class="icon-btn shrink-0"
-        :aria-label="downloading ? 'Mengunduh slip' : 'Unduh slip PDF'"
-        :disabled="downloading"
-        @click="downloadSlip"
-      >
-        <LoaderCircle
-          v-if="downloading"
-          class="h-5 w-5 animate-spin"
-          aria-hidden="true"
-        />
-        <Download v-else class="h-5 w-5" aria-hidden="true" />
-      </button>
     </header>
 
     <main class="app-scroll flex-1 overflow-y-auto px-5 pt-2 pb-8">
@@ -136,15 +99,6 @@ watch(periodeParam, loadDetail)
       >
         <TriangleAlert class="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
         <span>{{ error }}</span>
-      </div>
-
-      <div
-        v-if="downloadError"
-        class="enter mb-3 flex items-start gap-2 rounded-2xl border border-danger/20 bg-danger-soft/60 p-3 text-[11px] leading-relaxed text-danger"
-        role="alert"
-      >
-        <TriangleAlert class="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-        <span>{{ downloadError }}</span>
       </div>
 
       <div
@@ -171,8 +125,10 @@ watch(periodeParam, loadDetail)
             {{ rupiah(detail.tppBersih) }}
           </p>
           <p class="mt-2 text-[10.5px] text-brand-100/80">
-            Status {{ detail.status }} · disalurkan
-            {{ detail.tanggalSalur }}
+            Status {{ detail.status }}
+            <template v-if="detail.tanggalSalur">
+              · disalurkan {{ detail.tanggalSalur }}
+            </template>
           </p>
 
           <div class="mt-4 grid grid-cols-2 gap-2.5">
@@ -268,10 +224,14 @@ watch(periodeParam, loadDetail)
                   −{{ rupiah(komponen.nominal) }}
                 </p>
               </div>
-              <p class="mt-1.5 text-[10px] leading-relaxed text-muted">
+              <p
+                v-if="komponen.rincian"
+                class="mt-1.5 text-[10px] leading-relaxed text-muted"
+              >
                 {{ komponen.rincian }}
               </p>
               <p
+                v-if="komponen.dasarRegulasi"
                 class="mt-1.5 flex items-center gap-1 text-[9px] font-semibold tracking-wide text-brand/70 uppercase"
               >
                 <Info class="h-3 w-3" aria-hidden="true" />
@@ -295,20 +255,6 @@ watch(periodeParam, loadDetail)
         </div>
 
         <div class="enter mt-4 grid gap-2">
-          <button
-            type="button"
-            class="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand text-[13px] font-bold text-paper transition hover:bg-brand-600 active:scale-[.99]"
-            :disabled="downloading"
-            @click="downloadSlip"
-          >
-            <LoaderCircle
-              v-if="downloading"
-              class="h-4 w-4 animate-spin"
-              aria-hidden="true"
-            />
-            <ReceiptText v-else class="h-4 w-4" aria-hidden="true" />
-            {{ downloading ? 'Menyiapkan slip…' : 'Unduh slip PDF' }}
-          </button>
           <button
             type="button"
             class="h-11 w-full rounded-xl border border-line bg-white text-[12px] font-bold text-ink transition hover:bg-brand-50"

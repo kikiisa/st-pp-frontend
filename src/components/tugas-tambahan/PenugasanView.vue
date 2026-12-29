@@ -1,20 +1,22 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import {
   ArrowLeft,
   CheckCircle2,
+  LoaderCircle,
   Lock,
   MessageSquareText,
   Plus,
   Search,
   Send,
+  TriangleAlert,
   UserPlus,
   Users,
   X,
 } from '@lucide/vue'
 import { useTugasTambahanStore } from '../../stores/tugasTambahan'
-import { PEGAWAI_REFERENSI } from '../../data/tugasTambahan'
-import { getEselonLabel, getEselonOption } from '../../data/eselon'
+import { getEselonLabel } from '../../data/eselon'
+import { normalizeError } from '../../services/error'
 import TaskListCard from './TaskListCard.vue'
 import TaskSummaryCard from './TaskSummaryCard.vue'
 import WorkflowStepper from './WorkflowStepper.vue'
@@ -25,8 +27,14 @@ const store = useTugasTambahanStore()
 const selectedId = ref(null)
 const searchQuery = ref('')
 const selectedIds = ref([])
+const selectedEmployees = ref([])
+const employeeResults = ref([])
+const employeeLoading = ref(false)
+const employeeError = ref('')
 const errorMessage = ref('')
 const infoMessage = ref('')
+const submitting = ref(false)
+let searchTimer = null
 
 const selectedTask = computed(() => store.findTask(selectedId.value))
 const accessible = computed(() => {
@@ -61,37 +69,11 @@ const listItems = computed(() =>
     }),
 )
 
-const selectedEmployees = computed(() =>
-  selectedIds.value
-    .map((id) => PEGAWAI_REFERENSI.find((person) => person.id === id))
-    .filter(Boolean),
+const filteredEmployees = computed(() =>
+  employeeResults.value.filter(
+    (person) => !selectedIds.value.includes(person.id),
+  ),
 )
-
-const filteredEmployees = computed(() => {
-  const term = searchQuery.value.trim().toLowerCase()
-  const nipTerm = term.replace(/\s+/g, '')
-
-  return PEGAWAI_REFERENSI.filter((person) => {
-    if (selectedIds.value.includes(person.id)) return false
-    if (!term) return true
-
-    const eselonLabel = getEselonLabel(person.eselonId).toLowerCase()
-    const haystack = [
-      person.nama,
-      person.nip,
-      person.jabatan,
-      String(person.eselonId),
-      eselonLabel,
-      getEselonOption(person.eselonId)?.short || '',
-    ]
-      .join(' ')
-      .toLowerCase()
-
-    if (haystack.includes(term)) return true
-    if (!nipTerm) return false
-    return person.nip.toLowerCase().replace(/\s+/g, '').includes(nipTerm)
-  })
-})
 
 function initials(name = '') {
   return (
@@ -114,15 +96,23 @@ function scrollTop() {
 
 function openTask(task) {
   selectedId.value = task.id
-  selectedIds.value = (task.daftarPelaksana ?? []).map((person) => person.id)
+  selectedEmployees.value = [...(task.daftarPelaksana ?? [])]
+  selectedIds.value = selectedEmployees.value.map((person) => person.id)
   searchQuery.value = ''
+  employeeResults.value = []
+  employeeError.value = ''
   errorMessage.value = ''
   infoMessage.value = ''
+  loadEmployees()
   scrollTop()
 }
 
 function closeTask() {
   selectedId.value = null
+  selectedEmployees.value = []
+  selectedIds.value = []
+  employeeResults.value = []
+  employeeError.value = ''
   errorMessage.value = ''
   infoMessage.value = ''
   scrollTop()
@@ -131,28 +121,76 @@ function closeTask() {
 function addEmployee(person) {
   if (!selectedIds.value.includes(person.id)) {
     selectedIds.value.push(person.id)
+    selectedEmployees.value.push(person)
   }
-  searchQuery.value = ''
   errorMessage.value = ''
   infoMessage.value = ''
 }
 
 function removeEmployee(id) {
   selectedIds.value = selectedIds.value.filter((item) => item !== id)
+  selectedEmployees.value = selectedEmployees.value.filter(
+    (person) => person.id !== id,
+  )
   errorMessage.value = ''
   infoMessage.value = ''
 }
 
-function submitPenugasan() {
+async function loadEmployees() {
+  employeeLoading.value = true
+  employeeError.value = ''
+  try {
+    const result = await store.cariPegawai({
+      q: searchQuery.value.trim() || undefined,
+      per_page: 50,
+    })
+    employeeResults.value = result.items
+  } catch (error) {
+    employeeResults.value = []
+    employeeError.value = normalizeError(error).message
+  } finally {
+    employeeLoading.value = false
+  }
+}
+
+async function submitPenugasan() {
   if (!selectedEmployees.value.length) {
     errorMessage.value =
       'Pilih minimal 1 pegawai sebagai pelaksana sebelum menyimpan penugasan.'
     return
   }
-  store.tetapkanPelaksana(selectedTask.value.id, selectedEmployees.value)
+  submitting.value = true
   errorMessage.value = ''
-  infoMessage.value = `Tim pelaksana berhasil disimpan (${selectedEmployees.value.length} orang).`
+  try {
+    const task = await store.tetapkanPelaksana(
+      selectedTask.value.id,
+      selectedEmployees.value,
+    )
+    selectedEmployees.value = [...(task.daftarPelaksana ?? [])]
+    selectedIds.value = selectedEmployees.value.map((person) => person.id)
+    infoMessage.value = `Tim pelaksana berhasil disimpan (${selectedEmployees.value.length} orang).`
+  } catch (error) {
+    errorMessage.value = normalizeError(error).message
+  } finally {
+    submitting.value = false
+  }
 }
+
+async function loadTasks() {
+  try {
+    await store.fetchTasks()
+  } catch {
+    // Pesan kesalahan ditampilkan dari state store.
+  }
+}
+
+watch(searchQuery, () => {
+  if (!selectedTask.value) return
+  if (searchTimer) clearTimeout(searchTimer)
+  searchTimer = setTimeout(loadEmployees, 250)
+})
+
+onMounted(loadTasks)
 </script>
 
 <template>
@@ -167,6 +205,21 @@ function submitPenugasan() {
     </div>
 
     <div class="space-y-2.5">
+      <div
+        v-if="store.error"
+        class="flex items-start gap-2 rounded-2xl border border-danger/20 bg-danger-soft/60 p-3 text-[10.5px] leading-relaxed text-danger"
+        role="alert"
+      >
+        <TriangleAlert class="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+        <span>{{ store.error }}</span>
+      </div>
+      <div
+        v-else-if="store.loading && !store.tasks.length"
+        class="flex items-center justify-center gap-2 rounded-3xl border border-line bg-white p-5 text-[11px] font-semibold text-muted shadow-soft"
+      >
+        <LoaderCircle class="h-4 w-4 animate-spin text-brand" aria-hidden="true" />
+        Memuat tugas tambahan…
+      </div>
       <TaskListCard
         v-for="item in listItems"
         :key="item.task.id"
@@ -178,7 +231,7 @@ function submitPenugasan() {
         @open="openTask"
       />
       <p
-        v-if="!listItems.length"
+        v-if="!store.loading && !store.error && !listItems.length"
         class="rounded-3xl border border-line bg-white p-4 text-center text-[11px] text-muted shadow-soft"
       >
         Belum ada tugas yang didisposisikan oleh Kepala Dinas.
@@ -365,11 +418,29 @@ function submitPenugasan() {
             <span>Referensi eselon 21 · 22 · 31 · 41 · 98 · 99</span>
           </div>
 
+          <p
+            v-if="employeeError"
+            class="mt-2 rounded-xl border border-danger/20 bg-danger-soft/60 px-3 py-2 text-[10px] leading-relaxed font-semibold text-danger"
+            role="alert"
+          >
+            {{ employeeError }}
+          </p>
+
           <div
             class="app-scroll mt-1.5 max-h-64 overflow-y-auto rounded-2xl border border-line bg-white"
           >
+            <div
+              v-if="employeeLoading"
+              class="flex items-center justify-center gap-2 p-4 text-[10px] font-semibold text-muted"
+            >
+              <LoaderCircle
+                class="h-3.5 w-3.5 animate-spin text-brand"
+                aria-hidden="true"
+              />
+              Mencari pegawai…
+            </div>
             <ul
-              v-if="filteredEmployees.length"
+              v-else-if="filteredEmployees.length"
               class="divide-line/80 divide-y"
             >
               <li v-for="person in filteredEmployees" :key="person.id">
@@ -448,10 +519,15 @@ function submitPenugasan() {
         <button
           type="button"
           class="pressable mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand text-[12.5px] font-bold text-paper transition disabled:cursor-not-allowed disabled:opacity-40"
-          :disabled="!selectedEmployees.length"
+          :disabled="!selectedEmployees.length || submitting"
           @click="submitPenugasan"
         >
-          <Send class="h-4 w-4" aria-hidden="true" />
+          <LoaderCircle
+            v-if="submitting"
+            class="h-4 w-4 animate-spin"
+            aria-hidden="true"
+          />
+          <Send v-else class="h-4 w-4" aria-hidden="true" />
           {{
             selectedTask.jumlahPelaksana > 0
               ? 'Perbarui Tim Pelaksana'
