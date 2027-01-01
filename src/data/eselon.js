@@ -85,36 +85,62 @@ const ESELON_KEYS = [
   'id_eselon_pegawai',
   'kodeEselonId',
   'eselon',
+  'eselonLabel',
+  'eselon_label',
+  'namaEselon',
+  'nama_eselon',
+  'eselonShort',
+  'eselon_short',
   'levelEselon',
   'level_eselon',
 ]
 
+// API staging mengembalikan label seperti "Eselon III.a (31)" dan
+// eselonShort "III.a 31", jadi pola harus menerima awalan "Eselon",
+// kode numerik di dalam kurung, dan kode numerik di akhir string.
 const ESELON_ALIASES = [
-  [/^ii\.?\s*a$/i, 21],
-  [/^ii\.?\s*b$/i, 22],
-  [/^iii\.?\s*a$/i, 31],
-  [/^iii\.?\s*b$/i, 32],
-  [/^iii$/i, 31],
-  [/^iv\.?\s*a$/i, 41],
-  [/^iv\.?\s*b$/i, 42],
-  [/^iv$/i, 41],
-  [/^jf(?:\s*98)?$/i, 98],
+  [/\bii\.?\s*a\b/i, 21],
+  [/\bii\.?\s*b\b/i, 22],
+  [/\biii\.?\s*a\b/i, 31],
+  [/\biii\.?\s*b\b/i, 32],
+  [/\biv\.?\s*a\b/i, 41],
+  [/\biv\.?\s*b\b/i, 42],
+  [/\bjf(?:\s*98)?\b/i, 98],
   [/^(?:99|pelaksana|fungsional)$/i, 99],
 ]
+
+const ROLE_TO_ESELON = {
+  kadis: 22,
+  kaban: 22,
+  'kepala dinas': 22,
+  'kepala badan': 22,
+  sekretaris: 31,
+  kabid: 32,
+  'kepala bidang': 32,
+  pelaksana: 99,
+}
 
 export function normalizeEselonId(value) {
   if (value === null || value === undefined) return null
 
   if (typeof value === 'object') {
-    return normalizeEselonId(
-      value.id ??
-        value.idEselon ??
-        value.id_eselon ??
-        value.eselonId ??
-        value.eselon_id ??
-        value.kode ??
-        value.value,
-    )
+    for (const key of [
+      'id',
+      'idEselon',
+      'id_eselon',
+      'eselonId',
+      'eselon_id',
+      'kode',
+      'value',
+      'label',
+      'eselonLabel',
+      'eselonShort',
+      'nama',
+    ]) {
+      const id = normalizeEselonId(value[key])
+      if (id) return id
+    }
+    return null
   }
 
   const raw = String(value).trim()
@@ -127,8 +153,20 @@ export function normalizeEselonId(value) {
   )
   if (option) return option.id
 
+  // Kode eksplisit di dalam kurung, mis. "Eselon III.a (31)".
+  const parenthesized = raw.match(/\((\d{2})\)/)
+  if (parenthesized && ESELON_BY_ID.has(parenthesized[1])) {
+    return Number(parenthesized[1])
+  }
+
   const alias = ESELON_ALIASES.find(([pattern]) => pattern.test(raw))
-  return alias ? alias[1] : null
+  if (alias) return alias[1]
+
+  // Kode di akhir string, mis. eselonShort "III.a 31" / "JF 98".
+  const trailing = raw.match(/\b(21|22|31|32|41|42|98|99)\s*$/)
+  if (trailing) return Number(trailing[1])
+
+  return ROLE_TO_ESELON[raw.toLowerCase()] ?? null
 }
 
 export function getEselonOption(value) {
@@ -137,27 +175,57 @@ export function getEselonOption(value) {
   return ESELON_BY_ID.get(String(id)) || null
 }
 
-export function extractEselonValue(source) {
-  if (!source) return null
+function eselonFromJabatan(jabatan) {
+  const text = String(jabatan || '').toLowerCase()
+  if (!text) return null
+  if (/\bsekretaris daerah\b/.test(text)) return 21
+  if (/\bkepala bidang\b/.test(text)) return 32
+  if (/\b(kepala dinas|kepala badan|kadis|kaban)\b/.test(text)) return 22
+  if (/\bsekretaris (dinas|badan)\b/.test(text)) return 31
+  return null
+}
 
-  const candidates = [
-    source,
-    source.user,
-    source.pegawai,
-    source.profil,
-    source.data,
-    source.atribut,
-  ]
+// Cari eselon secara rekursif (profil bisa bersarang di user/pegawai/
+// data/jabatan/eselon) dan kembalikan nilai pertama yang benar-benar
+// terbaca. Nilai yang tidak terbaca tidak boleh menutupi field lain.
+export function extractEselonValue(source, depth = 0) {
+  if (!source || depth > 4) return null
+  if (typeof source !== 'object') {
+    return getEselonOption(source) ? source : null
+  }
 
-  for (const candidate of candidates) {
-    if (!candidate || typeof candidate !== 'object') continue
-
-    for (const key of ESELON_KEYS) {
-      const value = candidate[key]
-      if (value !== undefined && value !== null && value !== '') {
-        return value
-      }
+  for (const key of ESELON_KEYS) {
+    const value = source[key]
+    if (value !== undefined && value !== null && value !== '') {
+      if (getEselonOption(value)) return value
+      const nested = extractEselonValue(value, depth + 1)
+      if (nested !== null) return nested
     }
+  }
+
+  for (const key of ['peranSaya', 'peran', 'role', 'jenisPenerima']) {
+    const value = source[key]
+    if (value && getEselonOption(value)) return value
+  }
+
+  const fromJabatan = eselonFromJabatan(
+    typeof source.jabatan === 'string'
+      ? source.jabatan
+      : source.jabatan?.nama,
+  )
+  if (fromJabatan) return fromJabatan
+
+  for (const key of [
+    'user',
+    'pegawai',
+    'profil',
+    'data',
+    'atribut',
+    'jabatan',
+    'unitKerja',
+  ]) {
+    const nested = extractEselonValue(source[key], depth + 1)
+    if (nested !== null) return nested
   }
 
   return null

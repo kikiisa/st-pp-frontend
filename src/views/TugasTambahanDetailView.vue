@@ -42,6 +42,7 @@ const profileEselon = ref(null)
 const penerima = ref([])
 const penerimaLoading = ref(false)
 const penerimaError = ref('')
+const penerimaLoaded = ref(false)
 const selectedRecipientIds = ref([])
 const catatanDisposisi = ref('')
 const submittingDisposisi = ref(false)
@@ -64,6 +65,10 @@ const statusInfo = computed(
   () => statusMap[detail.value?.status] || statusMap.belum_selesai,
 )
 const isKadis = computed(() => getEselonOption(profileEselon.value)?.role === 'kadis')
+// Checklist tidak boleh hilang hanya karena eselon di profil tidak
+// terbaca: endpoint penerima-disposisi sendiri yang mengesahkan peran
+// Kadis di server, jadi keberhasilan memuatnya juga membuka checklist.
+const showChecklist = computed(() => isKadis.value || penerimaLoaded.value)
 const recipientOptions = computed(() =>
   penerima.value
     .filter((person) => person?.id !== null && person?.id !== undefined)
@@ -150,14 +155,20 @@ async function loadKadisProfile() {
 }
 
 async function loadPenerima() {
-  if (!detail.value?.id || !isKadis.value || detail.value.disposisi?.diterimaKadis) return
+  // Ambil penerima berdasarkan id tugas dari respons tugas tambahan.
+  // Jangan gerbangi dengan isKadis: bila eselon profil tidak terbaca,
+  // checklist tetap harus muncul untuk akun Kadis yang sah. Untuk akun
+  // non-Kadis server menolak (403) dan panel tetap tersembunyi.
+  if (!detail.value?.id || detail.value.disposisi?.diterimaKadis) return
   penerimaLoading.value = true
   penerimaError.value = ''
   try {
     const result = await getPenerimaDisposisi(detail.value.id)
     penerima.value = result.items
+    penerimaLoaded.value = true
   } catch (err) {
-    penerimaError.value = normalizeError(err).message
+    penerimaLoaded.value = false
+    if (isKadis.value) penerimaError.value = normalizeError(err).message
   } finally {
     penerimaLoading.value = false
   }
@@ -321,7 +332,7 @@ onMounted(async () => {
         </section>
 
         <section
-          v-if="isKadis"
+          v-if="showChecklist"
           class="enter mt-4 rounded-3xl border border-line bg-white p-4 shadow-soft"
           aria-label="Checklist disposisi Kepala Dinas"
         >

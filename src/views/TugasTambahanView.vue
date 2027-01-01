@@ -15,6 +15,10 @@ import PelaporanView from '../components/tugas-tambahan/PelaporanView.vue'
 import { useAuthStore } from '../stores/auth'
 import { getLoginInfo, getProfil } from '../services/app.service'
 import {
+  getPenerimaDisposisi,
+  getTugasTambahan,
+} from '../services/tugasTambahan.service'
+import {
   ROLE_META,
   extractEselonValue,
   getEselonOption,
@@ -69,6 +73,26 @@ async function loadUserEselon() {
     const authEselon = extractEselonValue(auth.user)
     if (getEselonOption(authEselon)) {
       eselonValue = authEselon
+    }
+  }
+
+  // Cadangan terakhir: eselon profil tidak terbaca, tetapi akun Kadis
+  // tetap harus melihat checklist disposisi. Server yang mengesahkan
+  // peran, jadi coba ambil penerima disposisi dari tugas yang belum
+  // didisposisikan (tugasId dari respons daftar tugas tambahan).
+  if (!getEselonOption(eselonValue)) {
+    try {
+      const { items } = await getTugasTambahan({ page: 1, per_page: 20 })
+      const pending = items.find(
+        (task) => task?.id && !task.disposisi?.diterimaKadis,
+      )
+      if (pending) {
+        await getPenerimaDisposisi(pending.id)
+        eselonValue = 22
+      }
+    } catch {
+      // Bukan Kadis / tidak ada tugas pending: tetap tampilkan
+      // pemberitahuan akses seperti sebelumnya.
     }
   }
 
