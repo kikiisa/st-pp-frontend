@@ -24,10 +24,13 @@ import PayloadPreview from './PayloadPreview.vue'
 const store = useTugasTambahanStore()
 
 const selectedId = ref(null)
-const disposisiForm = ref({ penerima: [], catatan: '' })
+const disposisiForm = ref({ penerimaPegawaiIds: [], catatan: '' })
 const formError = ref('')
 const infoMessage = ref('')
 const submitting = ref(false)
+const recipientResults = ref([])
+const recipientLoading = ref(false)
+const recipientError = ref('')
 
 const selectedTask = computed(() => store.findTask(selectedId.value))
 
@@ -51,37 +54,99 @@ const listItems = computed(() =>
   }),
 )
 
-const recipientOptions = computed(() => {
-  const task = selectedTask.value
-  return [
-    {
-      key: 'sekretaris',
-      title: 'Sekretaris',
-      subtitle: 'Eselon II.a · Sekretaris Daerah / Sekretaris Dinas',
-      eselon: '21',
-      icon: UserRound,
-    },
-    {
-      key: 'kabid',
-      title: task?.bidang ? `Kepala ${task.bidang}` : 'Kepala Bidang',
-      subtitle: 'Eselon III.a / III.b · Penanggung jawab bidang terkait',
-      eselon: '31',
-      icon: Users,
-    },
-  ]
-})
+const recipientOptions = computed(() =>
+  recipientResults.value
+    .filter((person) => person?.id !== null && person?.id !== undefined)
+    .map((person) => {
+      const jenis = person.jenisPenerima || person.penerima || ''
+      return {
+        key: String(person.id),
+        title: person.nama || person.nip || person.id,
+        subtitle: [person.jabatan, person.nip ? `NIP ${person.nip}` : null]
+          .filter(Boolean)
+          .join(' · '),
+        eselon: person.eselonShort || person.eselonLabel || '',
+        roleLabel:
+          jenis === 'sekretaris'
+            ? 'Sekretaris'
+            : jenis === 'kabid'
+              ? 'Kepala Bidang'
+              : 'Penerima disposisi',
+        jenis,
+        icon: jenis === 'sekretaris' ? UserRound : Users,
+      }
+    }),
+)
 
-function recipientName(key, task) {
-  if (key === 'sekretaris') return 'Sekretaris'
-  if (key === 'kabid' && task?.bidang) return `Kepala ${task.bidang}`
-  if (key === 'kabid') return 'Kepala Bidang'
-  return key
+function jenisLabel(value) {
+  if (value === 'sekretaris') return 'Sekretaris'
+  if (value === 'kabid') return 'Kepala Bidang'
+  return ''
+}
+
+function recipientName(value) {
+  if (value && typeof value === 'object') {
+    return (
+      value.nama ||
+      value.namaPegawai ||
+      jenisLabel(value.jenisPenerima || value.penerima) ||
+      value.id ||
+      'Penerima'
+    )
+  }
+
+  const key = String(value ?? '')
+  const person = recipientResults.value.find(
+    (item) => item.id === key || item.nip === key,
+  )
+  if (person) return person.nama || person.nip || key
+
+  const label = jenisLabel(key)
+  if (label) return label
+  if (key.startsWith('pgw_')) return 'Pejabat penerima'
+  return key || '—'
+}
+
+function taskRecipientValues(task) {
+  const disposisi = task?.disposisi ?? {}
+  const ids = Array.isArray(disposisi.penerimaPegawaiIds)
+    ? disposisi.penerimaPegawaiIds
+    : []
+  if (ids.length) return ids
+
+  const penerima = Array.isArray(disposisi.penerima) ? disposisi.penerima : []
+  const specific = penerima.filter(
+    (item) =>
+      typeof item !== 'string' || !['sekretaris', 'kabid'].includes(item),
+  )
+  return specific.length ? specific : penerima
 }
 
 function recipientLabelList(task) {
-  const recipients = task.disposisi?.penerima ?? []
+  const recipients = taskRecipientValues(task)
   if (!recipients.length) return '—'
-  return recipients.map((key) => recipientName(key, task)).join(', ')
+  return [...new Set(recipients.map((item) => recipientName(item)))].join(', ')
+}
+
+function initialRecipientIds(task) {
+  const disposisi = task?.disposisi ?? {}
+  if (Array.isArray(disposisi.penerimaPegawaiIds)) {
+    return disposisi.penerimaPegawaiIds.map(String)
+  }
+
+  const penerima = Array.isArray(disposisi.penerima) ? disposisi.penerima : []
+  return [
+    ...new Set(
+      penerima
+        .map((item) => (typeof item === 'string' ? item : item?.id))
+        .map((value) =>
+          value === null || value === undefined ? '' : String(value),
+        )
+        .filter(
+          (value) => value && !['sekretaris', 'kabid'].includes(value),
+        ),
+    ),
+  ]
 }
 
 function scrollTop() {
@@ -91,48 +156,78 @@ function scrollTop() {
   })
 }
 
+async function loadRecipients(taskId) {
+  recipientLoading.value = true
+  recipientError.value = ''
+  recipientResults.value = []
+  try {
+    const result = await store.fetchPenerimaDisposisi(taskId)
+    if (selectedId.value !== taskId) return
+    recipientResults.value = result.items
+  } catch (error) {
+    if (selectedId.value !== taskId) return
+    recipientError.value = normalizeError(error).message
+  } finally {
+    if (selectedId.value === taskId) recipientLoading.value = false
+  }
+}
+
 function openTask(task) {
   selectedId.value = task.id
   disposisiForm.value = {
-    penerima: [...(task.disposisi?.penerima ?? [])],
+    penerimaPegawaiIds: initialRecipientIds(task),
     catatan: task.disposisi?.catatan || '',
   }
   formError.value = ''
   infoMessage.value = ''
+  recipientResults.value = []
+  recipientError.value = ''
+  loadRecipients(task.id)
   scrollTop()
 }
 
 function closeTask() {
   selectedId.value = null
+  recipientResults.value = []
+  recipientError.value = ''
+  recipientLoading.value = false
   formError.value = ''
   infoMessage.value = ''
   scrollTop()
 }
 
 function toggleRecipient(key) {
-  const index = disposisiForm.value.penerima.indexOf(key)
+  const normalizedKey = String(key)
+  const index = disposisiForm.value.penerimaPegawaiIds.indexOf(normalizedKey)
   if (index >= 0) {
-    disposisiForm.value.penerima.splice(index, 1)
+    disposisiForm.value.penerimaPegawaiIds.splice(index, 1)
   } else {
-    disposisiForm.value.penerima.push(key)
+    disposisiForm.value.penerimaPegawaiIds.push(normalizedKey)
   }
   formError.value = ''
 }
 
 async function submitDisposisi() {
-  if (!disposisiForm.value.penerima.length) {
+  const selected = recipientOptions.value.filter((option) =>
+    disposisiForm.value.penerimaPegawaiIds.includes(option.key),
+  )
+  if (!selected.length) {
     formError.value = 'Pilih minimal 1 penerima disposisi sebelum meneruskan tugas.'
     return
   }
   submitting.value = true
   formError.value = ''
   try {
+    const jenis = [
+      ...new Set(selected.map((option) => option.jenis).filter(Boolean)),
+    ]
     await store.kirimDisposisi(selectedTask.value.id, {
-      penerima: disposisiForm.value.penerima,
+      penerima: jenis.length ? jenis : undefined,
+      penerimaPegawaiIds: selected.map((option) => option.key),
       catatan: disposisiForm.value.catatan,
     })
     infoMessage.value =
-      'Disposisi berhasil diteruskan. Akses panel Kepala Bidang yang dipilih sudah dibuka.'
+      'Disposisi berhasil diteruskan ke pejabat yang dipilih.'
   } catch (error) {
     formError.value = normalizeError(error).message
   } finally {
@@ -258,11 +353,11 @@ onMounted(loadTasks)
         </p>
         <div class="mt-1.5 flex flex-wrap gap-1.5">
           <span
-            v-for="key in selectedTask.disposisi.penerima"
-            :key="key"
+            v-for="(value, index) in taskRecipientValues(selectedTask)"
+            :key="index"
             class="rounded-full bg-brand-50 px-2.5 py-1 text-[9.5px] font-bold text-brand"
           >
-            {{ recipientName(key, selectedTask) }}
+            {{ recipientName(value) }}
           </span>
         </div>
       </div>
@@ -290,8 +385,8 @@ onMounted(loadTasks)
       >
         <ShieldCheck class="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         <span>
-          Panel Kepala Bidang yang dipilih telah aktif. Penerima dapat
-          melanjutkan penunjukan tim pelaksana.
+          Disposisi sudah dikunci. Hanya pejabat yang dicentang yang dapat
+          melanjutkan penugasan pada akunnya masing-masing.
         </span>
       </p>
     </section>
@@ -310,29 +405,43 @@ onMounted(loadTasks)
         <div>
           <h2 class="text-[12.5px] font-extrabold">Checklist Disposisi</h2>
           <p class="mt-0.5 text-[9.5px] leading-relaxed text-muted">
-            Pilih minimal satu pejabat penerima sebelum meneruskan tugas.
+            Centang pejabat yang akan melaksanakan tugas tambahan.
           </p>
         </div>
       </div>
 
-      <div class="mt-3 space-y-2">
+      <div
+        v-if="recipientLoading"
+        class="mt-3 flex items-center justify-center gap-2 rounded-2xl border border-line bg-paper/50 p-4 text-[10px] font-semibold text-muted"
+      >
+        <LoaderCircle class="h-3.5 w-3.5 animate-spin text-brand" aria-hidden="true" />
+        Memuat daftar penerima disposisi…
+      </div>
+      <p
+        v-else-if="recipientError"
+        class="mt-3 rounded-2xl border border-danger/20 bg-danger-soft/60 p-3 text-[10px] leading-relaxed font-semibold text-danger"
+        role="alert"
+      >
+        {{ recipientError }}
+      </p>
+      <div v-else-if="recipientOptions.length" class="mt-3 space-y-2">
         <button
           v-for="option in recipientOptions"
           :key="option.key"
           type="button"
           class="flex w-full items-center gap-2.5 rounded-2xl border p-3 text-left transition"
           :class="
-            disposisiForm.penerima.includes(option.key)
+            disposisiForm.penerimaPegawaiIds.includes(option.key)
               ? 'border-brand bg-brand-50/60'
               : 'border-line bg-white hover:bg-paper/60'
           "
-          :aria-pressed="disposisiForm.penerima.includes(option.key)"
+          :aria-pressed="disposisiForm.penerimaPegawaiIds.includes(option.key)"
           @click="toggleRecipient(option.key)"
         >
           <span
             class="grid h-9 w-9 shrink-0 place-items-center rounded-xl"
             :class="
-              disposisiForm.penerima.includes(option.key)
+              disposisiForm.penerimaPegawaiIds.includes(option.key)
                 ? 'bg-brand text-paper'
                 : 'bg-brand-50 text-brand'
             "
@@ -346,25 +455,34 @@ onMounted(loadTasks)
             <span class="mt-0.5 block text-[9px] leading-relaxed text-muted">
               {{ option.subtitle }}
             </span>
+            <span
+              class="mt-1 inline-flex rounded-full bg-paper px-2 py-0.5 text-[8.5px] font-semibold text-muted"
+            >
+              {{ option.roleLabel }}
+              <template v-if="option.eselon"> · {{ option.eselon }}</template>
+            </span>
           </span>
           <span
             class="grid h-5 w-5 shrink-0 place-items-center rounded-md border"
             :class="
-              disposisiForm.penerima.includes(option.key)
+              disposisiForm.penerimaPegawaiIds.includes(option.key)
                 ? 'border-brand bg-brand text-paper'
                 : 'border-line bg-white'
             "
           >
             <Check
-              v-if="disposisiForm.penerima.includes(option.key)"
+              v-if="disposisiForm.penerimaPegawaiIds.includes(option.key)"
               class="h-3 w-3"
               aria-hidden="true"
             />
           </span>
         </button>
       </div>
-      <p class="mt-1.5 text-[9px] text-muted">
-        Kode eselon penerima: 21 (Sekda) dan 31 (Kabag / Sekdis).
+      <p
+        v-else
+        class="mt-3 rounded-2xl border border-line bg-paper/50 p-3 text-[10px] leading-relaxed text-muted"
+      >
+        Tidak ada pejabat penerima disposisi untuk OPD tugas ini.
       </p>
 
       <label class="mt-3 block">
@@ -392,7 +510,11 @@ onMounted(loadTasks)
       <button
         type="button"
         class="pressable mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand text-[12.5px] font-bold text-paper transition disabled:cursor-not-allowed disabled:opacity-40"
-        :disabled="!disposisiForm.penerima.length || submitting"
+        :disabled="
+          !disposisiForm.penerimaPegawaiIds.length ||
+          submitting ||
+          recipientLoading
+        "
         @click="submitDisposisi"
       >
         <LoaderCircle

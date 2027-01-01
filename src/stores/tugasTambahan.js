@@ -4,6 +4,7 @@ import {
   cariPegawaiPelaksana,
   getTugasTambahan,
   getTugasTambahanDetail,
+  getPenerimaDisposisi,
   kirimDisposisi as kirimDisposisiApi,
   kirimLaporan as kirimLaporanApi,
   tetapkanPelaksana as tetapkanPelaksanaApi,
@@ -60,8 +61,16 @@ export const useTugasTambahanStore = defineStore('tugasTambahan', {
       return task
     },
 
-    async kirimDisposisi(id, { penerima, catatan }) {
-      const task = await kirimDisposisiApi(id, { penerima, catatan })
+    async fetchPenerimaDisposisi(tugasId) {
+      return getPenerimaDisposisi(tugasId)
+    },
+
+    async kirimDisposisi(id, { penerima, penerimaPegawaiIds, catatan }) {
+      const task = await kirimDisposisiApi(id, {
+        penerima,
+        penerimaPegawaiIds,
+        catatan,
+      })
       this.upsert(task)
       return task
     },

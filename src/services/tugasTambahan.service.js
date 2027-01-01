@@ -22,10 +22,32 @@ export async function getTugasTambahanDetail(id) {
   return data?.data ?? data
 }
 
-export async function kirimDisposisi(id, { penerima, catatan } = {}) {
+export async function getPenerimaDisposisi(tugasId, { q } = {}) {
+  const { data } = await http.get('/tugas-tambahan/penerima-disposisi', {
+    params: {
+      ...(tugasId ? { tugasId } : {}),
+      ...(q ? { q } : {}),
+    },
+  })
+
+  return {
+    items: Array.isArray(data?.data) ? data.data : [],
+    meta: data?.meta ?? {
+      total: 0,
+      tugasId: tugasId ?? null,
+      jumlahSekretaris: 0,
+      jumlahKabid: 0,
+    },
+  }
+}
+
+export async function kirimDisposisi(
+  id,
+  { penerima, penerimaPegawaiIds, catatan } = {},
+) {
   const { data } = await http.post(
     `/tugas-tambahan/${encodeURIComponent(id)}/disposisi`,
-    { penerima, catatan },
+    { penerima, penerimaPegawaiIds, catatan },
   )
   return data?.data ?? data
 }

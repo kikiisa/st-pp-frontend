@@ -4,6 +4,7 @@ import { RouterLink, useRoute } from 'vue-router'
 import {
   ArrowLeft,
   CalendarClock,
+  Check,
   CircleCheck,
   ClipboardList,
   Clock,
@@ -11,21 +12,41 @@ import {
   Flag,
   Info,
   LoaderCircle,
+  Lock,
   MapPin,
   Paperclip,
   Percent,
+  Send,
+  ShieldCheck,
   TriangleAlert,
   UserRound,
   Users,
 } from '@lucide/vue'
 import AppShell from '../components/AppShell.vue'
-import { getTugasTambahanDetail } from '../services/tugasTambahan.service'
+import {
+  getPenerimaDisposisi,
+  getTugasTambahanDetail,
+  kirimDisposisi,
+} from '../services/tugasTambahan.service'
 import { normalizeError } from '../services/error'
+import { getLoginInfo, getProfil } from '../services/app.service'
+import { extractEselonValue, getEselonOption } from '../data/eselon'
+import { useAuthStore } from '../stores/auth'
 
 const route = useRoute()
+const auth = useAuthStore()
 const detail = ref(null)
 const loading = ref(true)
 const error = ref('')
+const profileEselon = ref(null)
+const penerima = ref([])
+const penerimaLoading = ref(false)
+const penerimaError = ref('')
+const selectedRecipientIds = ref([])
+const catatanDisposisi = ref('')
+const submittingDisposisi = ref(false)
+const disposisiError = ref('')
+const disposisiSuccess = ref('')
 
 const statusMap = {
   belum_selesai: { label: 'Berjalan', tone: 'bg-brand-50 text-brand' },
@@ -41,6 +62,12 @@ const prioritasMap = {
 
 const statusInfo = computed(
   () => statusMap[detail.value?.status] || statusMap.belum_selesai,
+)
+const isKadis = computed(() => getEselonOption(profileEselon.value)?.role === 'kadis')
+const recipientOptions = computed(() =>
+  penerima.value
+    .filter((person) => person?.id !== null && person?.id !== undefined)
+    .map((person) => ({ ...person, id: String(person.id) })),
 )
 const prioritasInfo = computed(
   () => prioritasMap[detail.value?.prioritas] || prioritasMap.sedang,
@@ -100,7 +127,73 @@ async function loadDetail() {
   }
 }
 
-onMounted(loadDetail)
+async function loadKadisProfile() {
+  let value = null
+  try {
+    const profile = await getProfil()
+    value = extractEselonValue(profile?.user ?? profile?.pegawai ?? profile)
+  } catch {
+    // Try the login information endpoint below.
+  }
+
+  if (!getEselonOption(value)) {
+    try {
+      const loginInfo = await getLoginInfo()
+      value = extractEselonValue(loginInfo?.user ?? loginInfo?.pegawai ?? loginInfo)
+    } catch {
+      // Use the authenticated user as the final available source.
+    }
+  }
+
+  if (!getEselonOption(value)) value = extractEselonValue(auth.user)
+  profileEselon.value = value
+}
+
+async function loadPenerima() {
+  if (!detail.value?.id || !isKadis.value || detail.value.disposisi?.diterimaKadis) return
+  penerimaLoading.value = true
+  penerimaError.value = ''
+  try {
+    const result = await getPenerimaDisposisi(detail.value.id)
+    penerima.value = result.items
+  } catch (err) {
+    penerimaError.value = normalizeError(err).message
+  } finally {
+    penerimaLoading.value = false
+  }
+}
+
+async function submitDisposisi() {
+  const selected = recipientOptions.value.filter((person) =>
+    selectedRecipientIds.value.includes(person.id),
+  )
+  if (!selected.length) {
+    disposisiError.value = 'Pilih minimal satu Sekretaris atau Kepala Bidang.'
+    return
+  }
+
+  submittingDisposisi.value = true
+  disposisiError.value = ''
+  disposisiSuccess.value = ''
+  try {
+    const jenis = [...new Set(selected.map((person) => person.jenisPenerima || person.penerima).filter(Boolean))]
+    detail.value = await kirimDisposisi(detail.value.id, {
+      penerima: jenis.length ? jenis : undefined,
+      penerimaPegawaiIds: selected.map((person) => person.id),
+      catatan: catatanDisposisi.value,
+    })
+    disposisiSuccess.value = 'Disposisi berhasil diteruskan ke pejabat yang dipilih.'
+  } catch (err) {
+    disposisiError.value = normalizeError(err).message
+  } finally {
+    submittingDisposisi.value = false
+  }
+}
+
+onMounted(async () => {
+  await Promise.all([loadDetail(), loadKadisProfile()])
+  await loadPenerima()
+})
 </script>
 
 <template>
@@ -225,6 +318,101 @@ onMounted(loadDetail)
               {{ detail.catatanDisposisi }}
             </p>
           </div>
+        </section>
+
+        <section
+          v-if="isKadis"
+          class="enter mt-4 rounded-3xl border border-line bg-white p-4 shadow-soft"
+          aria-label="Checklist disposisi Kepala Dinas"
+        >
+          <template v-if="detail.disposisi?.diterimaKadis">
+            <div class="flex items-center gap-2">
+              <span class="grid h-9 w-9 place-items-center rounded-xl bg-[#e7f3ee] text-ok">
+                <Lock class="h-4 w-4" aria-hidden="true" />
+              </span>
+              <div>
+                <h2 class="text-[12.5px] font-extrabold">Disposisi Terkunci</h2>
+                <p class="mt-0.5 text-[9.5px] text-muted">
+                  Tugas ini sudah diteruskan ke pejabat yang dipilih.
+                </p>
+              </div>
+            </div>
+          </template>
+
+          <template v-else>
+            <div class="flex items-start gap-2">
+              <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand">
+                <ShieldCheck class="h-4 w-4" aria-hidden="true" />
+              </span>
+              <div>
+                <h2 class="text-[12.5px] font-extrabold">Checklist Disposisi</h2>
+                <p class="mt-0.5 text-[9.5px] leading-relaxed text-muted">
+                  Centang Sekretaris atau Kepala Bidang yang akan melaksanakan tugas tambahan.
+                </p>
+              </div>
+            </div>
+
+            <div
+              v-if="penerimaLoading"
+              class="mt-3 flex items-center justify-center gap-2 rounded-2xl border border-line bg-paper/50 p-4 text-[10px] font-semibold text-muted"
+            >
+              <LoaderCircle class="h-3.5 w-3.5 animate-spin text-brand" aria-hidden="true" />
+              Memuat daftar penerima disposisi…
+            </div>
+            <p
+              v-else-if="penerimaError"
+              class="mt-3 rounded-2xl border border-danger/20 bg-danger-soft/60 p-3 text-[10px] leading-relaxed font-semibold text-danger"
+              role="alert"
+            >
+              {{ penerimaError }}
+            </p>
+            <div v-else-if="recipientOptions.length" class="mt-3 space-y-2">
+              <button
+                v-for="person in recipientOptions"
+                :key="person.id"
+                type="button"
+                class="flex w-full items-center gap-2.5 rounded-2xl border p-3 text-left transition"
+                :class="selectedRecipientIds.includes(person.id) ? 'border-brand bg-brand-50/60' : 'border-line bg-white hover:bg-paper/60'"
+                :aria-pressed="selectedRecipientIds.includes(person.id)"
+                @click="selectedRecipientIds = selectedRecipientIds.includes(person.id) ? selectedRecipientIds.filter((id) => id !== person.id) : [...selectedRecipientIds, person.id]"
+              >
+                <span class="min-w-0 flex-1">
+                  <span class="block text-[11px] leading-tight font-bold">{{ person.nama }}</span>
+                  <span class="mt-0.5 block text-[9px] leading-relaxed text-muted">{{ person.jabatan }} · NIP {{ person.nip }}</span>
+                  <span class="mt-1 inline-flex rounded-full bg-paper px-2 py-0.5 text-[8.5px] font-semibold text-muted">
+                    {{ person.jenisPenerima === 'sekretaris' ? 'Sekretaris' : 'Kepala Bidang' }} · {{ person.eselonShort || person.eselonLabel }}
+                  </span>
+                </span>
+                <span class="grid h-5 w-5 shrink-0 place-items-center rounded-md border" :class="selectedRecipientIds.includes(person.id) ? 'border-brand bg-brand text-paper' : 'border-line bg-white'">
+                  <Check v-if="selectedRecipientIds.includes(person.id)" class="h-3 w-3" aria-hidden="true" />
+                </span>
+              </button>
+            </div>
+            <p v-else class="mt-3 rounded-2xl border border-line bg-paper/50 p-3 text-[10px] leading-relaxed text-muted">
+              Tidak ada pejabat penerima disposisi untuk OPD tugas ini.
+            </p>
+
+            <label class="mt-3 block">
+              <span class="text-[10.5px] font-bold">Catatan Instruksi <span class="font-medium text-muted">(opsional)</span></span>
+              <textarea v-model="catatanDisposisi" rows="3" maxlength="500" placeholder="Tuliskan instruksi untuk pejabat yang dipilih…" class="mt-1.5 w-full resize-none rounded-2xl border border-line bg-paper/60 px-3 py-2.5 text-[11px] leading-relaxed outline-none focus:border-brand"></textarea>
+            </label>
+            <p v-if="disposisiError" class="mt-2 rounded-xl border border-danger/20 bg-danger-soft/60 px-3 py-2 text-[10px] leading-relaxed font-semibold text-danger" role="alert">
+              {{ disposisiError }}
+            </p>
+            <p v-if="disposisiSuccess" class="mt-2 rounded-xl border border-ok/25 bg-[#eef7f2] px-3 py-2 text-[10px] leading-relaxed font-semibold text-ok" role="status">
+              {{ disposisiSuccess }}
+            </p>
+            <button
+              type="button"
+              class="pressable mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand text-[12.5px] font-bold text-paper transition disabled:cursor-not-allowed disabled:opacity-40"
+              :disabled="!selectedRecipientIds.length || submittingDisposisi || penerimaLoading"
+              @click="submitDisposisi"
+            >
+              <LoaderCircle v-if="submittingDisposisi" class="h-4 w-4 animate-spin" aria-hidden="true" />
+              <Send v-else class="h-4 w-4" aria-hidden="true" />
+              Terima &amp; Teruskan Disposisi
+            </button>
+          </template>
         </section>
 
         <section class="enter mt-5" aria-label="Daftar pelaksana tugas">

@@ -13,14 +13,26 @@ export const ESELON_LIST = [
   },
   {
     id: 31,
-    short: 'III',
-    label: 'Eselon III.a / III.b (Kabag / Sekdis)',
+    short: 'III.a',
+    label: 'Eselon III.a (Sekretaris / Kabag)',
+    role: 'kabid',
+  },
+  {
+    id: 32,
+    short: 'III.b',
+    label: 'Eselon III.b (Kepala Bidang)',
     role: 'kabid',
   },
   {
     id: 41,
     short: 'IV',
     label: 'Eselon IV.a / IV.b (Kasubag / Kasi)',
+    role: 'pelaksana',
+  },
+  {
+    id: 42,
+    short: 'IV.b',
+    label: 'Eselon IV.b (Kasubag / Kasi)',
     role: 'pelaksana',
   },
   {
@@ -42,7 +54,7 @@ export const ROLE_META = {
     eyebrow: 'Pimpinan · Eselon II',
     title: 'Disposisi Tugas',
     subtitle:
-      'Terima tugas tambahan, pilih penerima disposisi, dan teruskan ke Sekretaris atau Kepala Bidang terkait.',
+      'Periksa daftar pejabat penerima disposisi lalu centang siapa yang akan melaksanakan tugas tambahan.',
   },
   kabid: {
     eyebrow: 'Kepala Bidang · Eselon III',
@@ -80,8 +92,12 @@ const ESELON_KEYS = [
 const ESELON_ALIASES = [
   [/^ii\.?\s*a$/i, 21],
   [/^ii\.?\s*b$/i, 22],
-  [/^iii(\.[ab])?$/i, 31],
-  [/^iv(\.[ab])?$/i, 41],
+  [/^iii\.?\s*a$/i, 31],
+  [/^iii\.?\s*b$/i, 32],
+  [/^iii$/i, 31],
+  [/^iv\.?\s*a$/i, 41],
+  [/^iv\.?\s*b$/i, 42],
+  [/^iv$/i, 41],
   [/^jf(?:\s*98)?$/i, 98],
   [/^(?:99|pelaksana|fungsional)$/i, 99],
 ]

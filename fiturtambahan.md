@@ -558,7 +558,17 @@ Mengembalikan satu tugas lengkap untuk semua peran yang berhak. Respons berupa s
 
 ---
 
-### 6.3 Kirim Disposisi Kepala Dinas
+### 6.3 Daftar Penerima Disposisi
+
+`GET /tugas-tambahan/penerima-disposisi?tugasId={id}`
+
+Mengambil Sekretaris dan seluruh Kepala Bidang dalam OPD yang terkait dengan tugas. Kepala Dinas memilih penerima berdasarkan ID pegawai dari respons endpoint ini.
+
+**Autentikasi:** Bearer JWT — peran Kadis
+
+**Respons `200`:** `data` berupa array pegawai dengan field `id`, `nama`, `nip`, `jabatan`, `eselonId`, `eselonLabel`, `eselonShort`, `jenisPenerima`, dan `penerima`. Eselon III.a (31) ditandai `sekretaris`; Eselon III.b (32) ditandai `kabid`.
+
+### 6.4 Kirim Disposisi Kepala Dinas
 
 `POST /tugas-tambahan/{id}/disposisi`
 
@@ -572,12 +582,14 @@ Menerima tugas dan meneruskan disposisi ke Sekretaris dan/atau Kepala Bidang. Se
 
 | Field | Tipe | Wajib | Keterangan |
 | --- | --- | --- | --- |
-| `penerima` | string[] | Ya | Minimal 1 item unik; nilai: `sekretaris` \| `kabid` |
+| `penerima` | string[] | Ya | Jenis penerima terpilih; nilai: `sekretaris` \| `kabid` |
+| `penerimaPegawaiIds` | string[] | Ya | ID pegawai yang dicentang dari `GET /tugas-tambahan/penerima-disposisi` |
 | `catatan` | string | Tidak | Instruksi opsional, maksimal 500 karakter; default `""` |
 
 ```json
 {
   "penerima": ["sekretaris", "kabid"],
+  "penerimaPegawaiIds": ["pgw_197808222006042015", "pgw_197708162006042030"],
   "catatan": "Mohon utamakan penyusunan data capaian kinerja. Koordinasikan dengan seluruh pengelola kepegawaian bidang sebelum laporan diserahkan."
 }
 ```
@@ -635,7 +647,7 @@ Contoh error validasi:
 
 ---
 
-### 6.4 Pencarian Referensi Pegawai
+### 6.5 Pencarian Referensi Pegawai
 
 `GET /pegawai`
 
@@ -690,7 +702,7 @@ Contoh: `GET /pegawai?q=rani&eselon=41,98,99&page=1&per_page=20`
 
 ---
 
-### 6.5 Tetapkan / Perbarui Tim Pelaksana
+### 6.6 Tetapkan / Perbarui Tim Pelaksana
 
 `PUT /tugas-tambahan/{id}/pelaksana`
 
@@ -769,7 +781,7 @@ Kabid menetapkan daftar pelaksana. Bersifat **replace** (idempotent): daftar yan
 
 ---
 
-### 6.6 Kirim Laporan & Bukti Evidence
+### 6.7 Kirim Laporan & Bukti Evidence
 
 `POST /tugas-tambahan/{id}/laporan`
 
@@ -941,7 +953,7 @@ Contoh error file:
 
 ---
 
-### 6.7 Batalkan Laporan (Revisi)
+### 6.8 Batalkan Laporan (Revisi)
 
 `DELETE /tugas-tambahan/{id}/laporan`
 
@@ -995,7 +1007,7 @@ Membatalkan laporan yang sudah dikirim untuk keperluan revisi. Status tugas kemb
 
 ---
 
-### 6.8 Unduh Evidence
+### 6.9 Unduh Evidence
 
 `GET /tugas-tambahan/{id}/evidence/{evidenceId}`
 
@@ -1031,7 +1043,7 @@ Body berupa biner file.
 | 404 | `EVIDENCE_NOT_FOUND` | Evidence tidak ada atau sudah dihapus karena laporan dibatalkan |
 | 500 | `INTERNAL_ERROR` | Kesalahan server |
 
-### 6.9 Unduh Lampiran Pendukung
+### 6.10 Unduh Lampiran Pendukung
 
 `GET /tugas-tambahan/{id}/lampiran`
 

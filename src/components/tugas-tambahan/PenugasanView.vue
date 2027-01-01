@@ -36,20 +36,42 @@ const infoMessage = ref('')
 const submitting = ref(false)
 let searchTimer = null
 
+function hasKabidRecipient(task) {
+  const disposisi = task?.disposisi ?? {}
+  const penerima = Array.isArray(disposisi.penerima) ? disposisi.penerima : []
+  if (penerima.includes('kabid')) return true
+  if (
+    penerima.some(
+      (item) =>
+        item &&
+        typeof item === 'object' &&
+        (item.jenisPenerima === 'kabid' || item.penerima === 'kabid'),
+    )
+  ) {
+    return true
+  }
+  if (
+    Array.isArray(disposisi.penerimaPegawaiIds) &&
+    disposisi.penerimaPegawaiIds.length
+  ) {
+    return true
+  }
+  return penerima.some(
+    (item) => typeof item === 'string' && item.startsWith('pgw_'),
+  )
+}
+
 const selectedTask = computed(() => store.findTask(selectedId.value))
 const accessible = computed(() => {
   const task = selectedTask.value
-  return Boolean(
-    task?.disposisi?.diterimaKadis &&
-      task.disposisi.penerima?.includes('kabid'),
-  )
+  return Boolean(task?.disposisi?.diterimaKadis && hasKabidRecipient(task))
 })
 
 const listItems = computed(() =>
   store.tasks
     .filter((task) => task.disposisi?.diterimaKadis)
     .map((task) => {
-      const ready = task.disposisi.penerima?.includes('kabid')
+      const ready = hasKabidRecipient(task)
       const hasTeam = task.jumlahPelaksana > 0
       let statusLabel = 'Siap ditugaskan'
       let statusTone = 'bg-brand-50 text-brand'
@@ -142,7 +164,9 @@ async function loadEmployees() {
   try {
     const result = await store.cariPegawai({
       q: searchQuery.value.trim() || undefined,
-      per_page: 50,
+      eselon: '99',
+      page: 1,
+      per_page: 20,
     })
     employeeResults.value = result.items
   } catch (error) {
@@ -415,7 +439,7 @@ onMounted(loadTasks)
             <span>
               {{ filteredEmployees.length }} pegawai dapat dipilih
             </span>
-            <span>Referensi eselon 21 · 22 · 31 · 41 · 98 · 99</span>
+            <span>Calon pelaksana · Eselon 99</span>
           </div>
 
           <p
