@@ -12,6 +12,7 @@ import {
 } from '@lucide/vue'
 import { useRoute, useRouter } from 'vue-router'
 import AppShell from '../components/AppShell.vue'
+import AppFooter from '../components/AppFooter.vue'
 import logoKabGor from '../assets/logokabgor.png'
 import { getInstallHint, installApp, pwaState } from '../services/pwa'
 import { useAuthStore } from '../stores/auth'
@@ -369,9 +370,7 @@ onMounted(() => {
         <p class="text-[10px] font-semibold text-muted">
           Sumber data: EKINERJA &amp; SAKIP
         </p>
-        <p class="mt-1 text-[10px] text-muted/80">
-          ST-PP v1.0.0
-        </p>
+        <AppFooter />
         <p class="mt-2">
           <a
             href="#"

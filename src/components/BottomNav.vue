@@ -1,6 +1,7 @@
 <script setup>
 import { RouterLink } from 'vue-router'
 import { House, ReceiptText, RotateCcwClock, UserRound } from '@lucide/vue'
+import AppFooter from './AppFooter.vue'
 
 const items = [
   { label: 'Beranda', icon: House, to: { name: 'beranda' } },
@@ -31,5 +32,6 @@ const items = [
         </a>
       </template>
     </div>
+    <AppFooter compact />
   </nav>
 </template>

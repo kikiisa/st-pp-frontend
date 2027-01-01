@@ -21,6 +21,7 @@ import {
 } from '@lucide/vue'
 import AppShell from '../components/AppShell.vue'
 import BottomNav from '../components/BottomNav.vue'
+import { APP_VERSION } from '../version'
 import { useAuthStore } from '../stores/auth'
 import { getAppInfo, getProfil } from '../services/app.service'
 import { getBiometricStatus } from '../services/biometric.service'
@@ -90,7 +91,7 @@ function formatDate(value) {
 }
 
 const aboutRows = computed(() => [
-  { term: 'Versi aplikasi', value: appInfo.value?.versi || '1.0.0' },
+  { term: 'Versi aplikasi', value: APP_VERSION },
   {
     term: 'Sumber data',
     value: (appInfo.value?.sumberData ?? []).join(' & ') || 'SIMGAJI & SIMPEG',
@@ -494,7 +495,7 @@ onMounted(() => {
           Keluar
         </button>
         <p class="mt-3 text-center text-[9px] text-muted">
-          e-TPP v{{ appInfo?.versi || '1.0.0' }} · Data SIMGAJI &amp; SIMPEG
+          e-TPP v{{ APP_VERSION }} · Data SIMGAJI &amp; SIMPEG
         </p>
       </div>
     </main>

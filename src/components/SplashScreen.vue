@@ -1,5 +1,6 @@
 <script setup>
 import AppShell from './AppShell.vue'
+import AppFooter from './AppFooter.vue'
 import logoKabGor from '../assets/logokabgor.png'
 
 defineEmits(['skip'])
@@ -66,10 +67,9 @@ defineEmits(['skip'])
       </div>
     </main>
 
-    <footer class="relative shrink-0 pb-8 text-center">
-      <p class="text-[9px] text-paper/45">ST-PP v1.0.0 </p>
-     
-    </footer>
+    <div class="relative shrink-0 pb-8">
+      <AppFooter tone="dark" />
+    </div>
   </AppShell>
 </template>
 
